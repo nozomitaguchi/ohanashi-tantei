@@ -23,6 +23,7 @@ function refreshVoiceButton() {
   if (!button) return;
   const available = narratedQuestions.has(sequence[pos]) || canReadStory();
   button.disabled = !available;
+  OhanashiUI.setAudioPlayingState(button, Boolean(activeVoice));
   button.textContent = activeVoice ? '■ とめる' : available ? '▶ おはなしを聞く' : 'この端末では 音声を使えません';
   addRuby(button);
 }

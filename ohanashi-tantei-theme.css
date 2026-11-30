@@ -1,0 +1,787 @@
+/* ==========================================================================
+   おはなし探偵 — Editorial Picture-Book & Field Notebook Theme
+   Concept: 絵本と探偵手帳 (Warm Cotton Paper + Charcoal Ink + Risograph Accents)
+   Drop-in stylesheet for https://nozomitaguchi.github.io/ohanashi-tantei/
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+
+:root {
+  /* Paper & Surface */
+  --ot-bg: #FAF7F0;
+  --ot-surface: #FFFFFF;
+  --ot-surface-warm: #F4EFE4;
+  --ot-surface-tint: #F9F5EB;
+
+  /* Ink & Borders */
+  --ot-ink: #1E2430;
+  --ot-ink-soft: #4F5665;
+  --ot-ink-muted: #7C828F;
+  --ot-border: rgba(30, 36, 48, 0.14);
+  --ot-border-strong: rgba(30, 36, 48, 0.28);
+
+  /* Risograph-inspired Accents (Restrained & Harmonious) */
+  --ot-ochre: #D99B26;
+  --ot-ochre-soft: #FBF1DA;
+  --ot-sage: #3B8A72;
+  --ot-sage-soft: #E5F3EE;
+  --ot-vermilion: #D95D39;
+  --ot-vermilion-soft: #FCECE6;
+  --ot-slate: #4A6FA5;
+  --ot-slate-soft: #E9F0F8;
+  --ot-plum: #7A5C8F;
+  --ot-plum-soft: #F1ECF5;
+
+  /* Typography */
+  --ot-font-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  --ot-font-body: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+
+  /* Radii & Elevation */
+  --ot-radius-sm: 10px;
+  --ot-radius-md: 16px;
+  --ot-radius-lg: 24px;
+  --ot-radius-pill: 999px;
+  --ot-shadow-card: 0 2px 10px rgba(30, 36, 48, 0.05), 0 1px 2px rgba(30, 36, 48, 0.04);
+  --ot-shadow-hover: 0 8px 24px rgba(30, 36, 48, 0.08), 0 2px 6px rgba(30, 36, 48, 0.05);
+  --ot-shadow-tile: 0 3px 0 rgba(30, 36, 48, 0.16);
+
+  /* Layout */
+  --ot-max-width: 980px;
+  --ot-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Base Reset & Paper Canvas */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--ot-bg);
+  color: var(--ot-ink);
+  font-family: var(--ot-font-display);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+  /* Subtle warm notebook paper texture via radial grain */
+  background-image:
+    radial-gradient(rgba(30, 36, 48, 0.03) 1px, transparent 0);
+  background-size: 20px 20px;
+  line-height: 1.9;
+}
+
+/* Grade-1 Ruby (ふりがな) Typography — Never Collides */
+ruby {
+  ruby-align: center;
+  ruby-position: over;
+}
+
+rt {
+  font-size: 0.52em;
+  font-weight: 500;
+  color: var(--ot-ink-soft);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* Seamless Illustration Blend on Paper Background */
+.ot-illust-blend {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Container */
+.ot-container {
+  width: 100%;
+  max-width: var(--ot-max-width);
+  margin: 0 auto;
+  padding: 0 20px 64px;
+}
+
+/* --------------------------------------------------------------------------
+   1. Header (Minimal Editorial Masthead)
+   -------------------------------------------------------------------------- */
+.ot-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(250, 247, 240, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--ot-border);
+}
+
+.ot-header-inner {
+  max-width: var(--ot-max-width);
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ot-ink);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.ot-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+.ot-brand-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.ot-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--ot-radius-pill);
+  border: 1px solid var(--ot-border-strong);
+  background: var(--ot-surface);
+  color: var(--ot-ink);
+  font-family: var(--ot-font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s var(--ot-ease), transform 0.18s var(--ot-ease), border-color 0.18s;
+}
+
+.ot-ghost-btn:hover {
+  background: var(--ot-surface-warm);
+  border-color: var(--ot-ink);
+}
+
+.ot-ghost-btn:active {
+  transform: translateY(1px);
+}
+
+/* --------------------------------------------------------------------------
+   2. Home Hero (Picture-Book Cover Layout — No Heavy Yellow Box)
+   -------------------------------------------------------------------------- */
+.ot-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 28px;
+  padding: 36px 0 40px;
+  border-bottom: 1px dashed var(--ot-border-strong);
+}
+
+.ot-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--ot-radius-pill);
+  background: var(--ot-ochre-soft);
+  color: #8A5D0A;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 14px;
+}
+
+.ot-hero-title {
+  margin: 0 0 14px;
+  font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+}
+
+.ot-hero-sub {
+  margin: 0 0 26px;
+  font-size: 1.05rem;
+  color: var(--ot-ink-soft);
+  line-height: 2;
+}
+
+.ot-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.ot-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: var(--ot-radius-pill);
+  background: var(--ot-ink);
+  color: #FFFFFF;
+  font-family: var(--ot-font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(30, 36, 48, 0.18);
+  transition: transform 0.18s var(--ot-ease), box-shadow 0.18s var(--ot-ease), background 0.18s;
+}
+
+.ot-primary-btn rt {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ot-primary-btn:hover {
+  background: #2C3445;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(30, 36, 48, 0.22);
+}
+
+.ot-primary-btn:active {
+  transform: translateY(0);
+}
+
+.ot-primary-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.ot-hero-note {
+  font-size: 0.9rem;
+  color: var(--ot-ink-muted);
+}
+
+.ot-hero-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ot-hero-visual img {
+  width: 100%;
+  max-width: 360px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Level Selection (Field Notebook Index Cards)
+   -------------------------------------------------------------------------- */
+.ot-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 36px 0 18px;
+}
+
+.ot-section-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ot-section-meta {
+  font-size: 0.9rem;
+  color: var(--ot-ink-muted);
+}
+
+.ot-level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.ot-level-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: var(--ot-radius-md);
+  border: 1px solid var(--ot-border);
+  background: var(--ot-surface);
+  box-shadow: var(--ot-shadow-card);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s var(--ot-ease), box-shadow 0.2s var(--ot-ease), border-color 0.2s;
+}
+
+.ot-level-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--ot-shadow-hover);
+  border-color: var(--ot-border-strong);
+}
+
+/* Level-specific restrained ink badge accents */
+.ot-level-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 11px;
+  border-radius: var(--ot-radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ot-level-card[data-level="1"] .ot-level-badge { background: var(--ot-ochre-soft); color: #8A5D0A; }
+.ot-level-card[data-level="2"] .ot-level-badge { background: var(--ot-sage-soft); color: #256350; }
+.ot-level-card[data-level="3"] .ot-level-badge { background: var(--ot-vermilion-soft); color: #9E3A1E; }
+.ot-level-card[data-level="4"] .ot-level-badge { background: var(--ot-slate-soft); color: #2F4F7D; }
+.ot-level-card[data-level="5"] .ot-level-badge { background: var(--ot-plum-soft); color: #563C6B; }
+
+.ot-level-name {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.65;
+  color: var(--ot-ink);
+}
+
+.ot-progress-wrap {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.ot-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--ot-ink-muted);
+  margin-bottom: 6px;
+}
+
+.ot-progress-track {
+  height: 7px;
+  border-radius: var(--ot-radius-pill);
+  background: var(--ot-surface-warm);
+  overflow: hidden;
+}
+
+.ot-progress-fill {
+  height: 100%;
+  border-radius: var(--ot-radius-pill);
+  background: var(--ot-sage);
+  transition: width 0.5s var(--ot-ease);
+}
+
+/* --------------------------------------------------------------------------
+   4. Play Screen (2-Column Editorial Spread: Story Page + Detective Notebook)
+   -------------------------------------------------------------------------- */
+.ot-play-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 14px;
+}
+
+.ot-play-progress {
+  margin-bottom: 22px;
+}
+
+.ot-play-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Left Card: Story Book Page */
+.ot-story-page {
+  background: var(--ot-surface);
+  border: 1px solid var(--ot-border);
+  border-radius: var(--ot-radius-lg);
+  padding: 28px 26px;
+  box-shadow: var(--ot-shadow-card);
+  position: relative;
+}
+
+.ot-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  margin-bottom: 20px;
+  border-radius: var(--ot-radius-pill);
+  border: 1px solid var(--ot-border-strong);
+  background: var(--ot-surface-tint);
+  color: var(--ot-ink);
+  font-family: var(--ot-font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.ot-audio-btn:hover {
+  background: var(--ot-ochre-soft);
+  border-color: var(--ot-ochre);
+}
+
+.ot-audio-btn.is-playing {
+  background: var(--ot-ochre-soft);
+  border-color: var(--ot-ochre);
+  color: #8A5D0A;
+}
+
+.ot-story-body {
+  font-size: 1.22rem;
+  line-height: 2.35;
+  letter-spacing: 0.03em;
+  color: var(--ot-ink);
+  margin: 0;
+}
+
+.ot-story-question {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--ot-border-strong);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 2.3;
+  color: var(--ot-ink);
+}
+
+/* Right Card: Detective Notebook (3-Step Solving Area) */
+.ot-notebook-card {
+  background: var(--ot-surface);
+  border: 1px solid var(--ot-border);
+  border-radius: var(--ot-radius-lg);
+  padding: 24px 24px 28px;
+  box-shadow: var(--ot-shadow-card);
+}
+
+/* 3-Step Indicator */
+.ot-step-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 5px;
+  border-radius: var(--ot-radius-md);
+  background: var(--ot-surface-warm);
+}
+
+.ot-step-tab {
+  text-align: center;
+  padding: 8px 6px;
+  border-radius: 11px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ot-ink-muted);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.ot-step-tab.is-active {
+  background: var(--ot-surface);
+  color: var(--ot-ink);
+  box-shadow: 0 1px 4px rgba(30, 36, 48, 0.08);
+}
+
+.ot-step-tab.is-done {
+  color: var(--ot-sage);
+}
+
+.ot-step-heading {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.75;
+}
+
+/* Step 1: Choice Cards */
+.ot-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.ot-choice-btn {
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 18px;
+  border-radius: var(--ot-radius-md);
+  border: 1.5px solid var(--ot-border-strong);
+  background: var(--ot-surface);
+  color: var(--ot-ink);
+  font-family: var(--ot-font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: left;
+  line-height: 1.9;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s, transform 0.14s var(--ot-ease);
+}
+
+.ot-choice-btn:hover {
+  border-color: var(--ot-ink);
+  background: var(--ot-surface-tint);
+}
+
+.ot-choice-btn.is-selected {
+  border-color: var(--ot-ink);
+  background: var(--ot-ochre-soft);
+  box-shadow: inset 0 0 0 1px var(--ot-ink);
+}
+
+/* Step 2: Formula Builder Slots & Tactile Tiles */
+.ot-formula-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px 14px;
+  margin-bottom: 18px;
+  border-radius: var(--ot-radius-md);
+  background: var(--ot-surface-tint);
+  border: 1px dashed var(--ot-border-strong);
+}
+
+.ot-formula-slot {
+  min-width: 54px;
+  height: 54px;
+  padding: 0 12px;
+  border-radius: var(--ot-radius-sm);
+  border: 1.5px dashed var(--ot-border-strong);
+  background: var(--ot-surface);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ot-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.ot-formula-slot.is-filled {
+  border-style: solid;
+  border-color: var(--ot-ink);
+  background: var(--ot-ochre-soft);
+}
+
+.ot-tile-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.ot-tile-btn {
+  min-width: 56px;
+  min-height: 54px;
+  padding: 8px 16px;
+  border-radius: var(--ot-radius-sm);
+  border: 1.5px solid var(--ot-border-strong);
+  background: var(--ot-surface);
+  color: var(--ot-ink);
+  font-family: var(--ot-font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  box-shadow: var(--ot-shadow-tile);
+  cursor: pointer;
+  transition: transform 0.12s var(--ot-ease), box-shadow 0.12s, background 0.15s;
+}
+
+.ot-tile-btn:hover {
+  background: var(--ot-surface-tint);
+}
+
+.ot-tile-btn:active,
+.ot-tile-btn.is-popping {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(30, 36, 48, 0.16);
+}
+
+.ot-tile-btn--op {
+  background: var(--ot-slate-soft);
+  border-color: rgba(74, 111, 165, 0.35);
+  color: #2F4F7D;
+}
+
+/* Step 3: Number Pad */
+.ot-numpad {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Feedback Modal & Detective Stamp
+   -------------------------------------------------------------------------- */
+.ot-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(30, 36, 48, 0.42);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ot-modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--ot-surface);
+  border-radius: var(--ot-radius-lg);
+  border: 1px solid var(--ot-border);
+  padding: 28px 26px;
+  box-shadow: 0 20px 50px rgba(30, 36, 48, 0.22);
+  text-align: center;
+}
+
+.ot-stamp-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 18px;
+  border-radius: var(--ot-radius-pill);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+
+.ot-stamp-badge--ok {
+  border: 2px solid var(--ot-sage);
+  background: var(--ot-sage-soft);
+  color: #256350;
+}
+
+.ot-stamp-badge--retry {
+  border: 2px solid var(--ot-vermilion);
+  background: var(--ot-vermilion-soft);
+  color: #9E3A1E;
+}
+
+/* --------------------------------------------------------------------------
+   6. Result Screen & Parent Guide
+   -------------------------------------------------------------------------- */
+.ot-result-card {
+  max-width: 640px;
+  margin: 28px auto 0;
+  background: var(--ot-surface);
+  border: 1px solid var(--ot-border);
+  border-radius: var(--ot-radius-lg);
+  padding: 36px 28px;
+  box-shadow: var(--ot-shadow-card);
+  text-align: center;
+}
+
+.ot-result-illust {
+  width: 210px;
+  margin: 0 auto 12px;
+}
+
+.ot-result-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 24px 0 28px;
+}
+
+.ot-stat-box {
+  padding: 16px;
+  border-radius: var(--ot-radius-md);
+  background: var(--ot-surface-tint);
+  border: 1px solid var(--ot-border);
+}
+
+.ot-parent-article {
+  max-width: 680px;
+  margin: 28px auto 0;
+  background: var(--ot-surface);
+  border: 1px solid var(--ot-border);
+  border-radius: var(--ot-radius-lg);
+  padding: 32px 30px;
+  font-family: var(--ot-font-body);
+  line-height: 1.95;
+  box-shadow: var(--ot-shadow-card);
+}
+
+/* --------------------------------------------------------------------------
+   7. Micro-Animations & Responsive
+   -------------------------------------------------------------------------- */
+@keyframes ot-stamp-in {
+  0% { opacity: 0; transform: scale(1.22) rotate(-6deg); }
+  70% { opacity: 1; transform: scale(0.96) rotate(-2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-2deg); }
+}
+
+.ot-animate-stamp {
+  animation: ot-stamp-in 0.34s var(--ot-ease) forwards;
+}
+
+@keyframes ot-view-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ot-view-enter {
+  animation: ot-view-in 0.28s var(--ot-ease) forwards;
+}
+
+@media (max-width: 780px) {
+  .ot-hero {
+    grid-template-columns: 1fr;
+    text-align: left;
+    padding: 24px 0 30px;
+  }
+
+  .ot-hero-visual {
+    order: -1;
+  }
+
+  .ot-hero-visual img {
+    max-width: 240px;
+  }
+
+  .ot-play-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .ot-story-page,
+  .ot-notebook-card {
+    padding: 20px 18px;
+  }
+
+  .ot-result-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

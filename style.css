@@ -57,3 +57,26 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-o
 @media(max-width:780px) and (max-height:700px){
   .ot-hero-visual img{width:160px}
 }
+
+/* Text and ruby must share one inline formatting context inside each label. */
+.ot-primary-btn,.ot-ghost-btn,.ot-audio-btn,.ot-eyebrow,.ot-level-badge{
+  display:inline-block;line-height:1.85;letter-spacing:normal
+}
+.ot-progress-label{display:block}
+.ot-brand-title{line-height:1.85}
+.step-short{display:none}
+[hidden]{display:none!important}
+@media(max-width:600px){
+  .step-short{display:inline}.step-full{display:none}
+  .ot-step-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+  .ot-step-tab{line-height:1.9;padding:7px 2px}
+  .ot-story-body,.ot-story-question,.ot-choice-btn{line-height:2.35;line-break:strict}
+  .ot-level-name,.ot-step-heading{line-height:1.95}
+  .ot-brand-title,#parent{white-space:nowrap}
+  .ot-notebook-card{padding-inline:12px}
+  .formula-input{display:grid;grid-template-columns:repeat(var(--slots),minmax(0,1fr));gap:4px;padding:10px 4px}
+  .formula-input .ot-formula-slot{min-width:0;width:100%;height:48px;padding:0}
+  .formula-input>span{grid-column:1/-1;text-align:right;padding-right:5px}
+  .ot-tile-grid,.ot-numpad{gap:6px}
+  .ot-numpad{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+}

@@ -121,14 +121,14 @@ function renderStep() {
   } else if (step === 1) {
     const pieces = [...new Set([...expectedFormula(q).filter(Number.isInteger), ...(q.extra || [])])].sort((a,b) => a-b);
     task = `<p class="muted">わくに 入れる 数字や 記号を えらぼう。</p>
-      <div class="ot-formula-bar">${formula.map((_,i) => `<button class="ot-formula-slot" data-slot="${i}"></button>`).join('')}<span>＝ ？</span></div>
+      <div class="ot-formula-bar formula-input" style="--slots:${formula.length}">${formula.map((_,i) => `<button class="ot-formula-slot" data-slot="${i}"></button>`).join('')}<span>＝ ？</span></div>
       <div class="ot-tile-grid">${[...pieces, '＋', '−'].map(v => `<button class="ot-tile-btn ${typeof v === 'string' ? 'ot-tile-btn--op' : ''}" data-piece="${v}">${v}</button>`).join('')}</div>
       <p class="muted">同じ 数字も 使えるよ。わくを おすと 入れなおせるよ。</p>`;
   } else {
     task = `<div class="ot-formula-bar">${formula.join(' ')} ＝ ？</div><div class="ot-numpad">
       ${Array.from({length:q.level >= 3 ? 21 : 11}, (_,i) => `<button class="ot-tile-btn" data-choice="${i}">${i}</button>`).join('')}</div>`;
   }
-  solve.innerHTML = `<div class="ot-step-tabs">${stepNames.map((s,i) => `<span class="ot-step-tab ${i === step ? 'is-active' : i < step ? 'is-done' : ''}" ${i === step ? 'aria-current="step"' : ''}>${['①','②','③'][i]} ${s}</span>`).join('')}</div>
+  solve.innerHTML = `<div class="ot-step-tabs">${stepNames.map((s,i) => `<span class="ot-step-tab ${i === step ? 'is-active' : i < step ? 'is-done' : ''}" ${i === step ? 'aria-current="step"' : ''}>${['①','②','③'][i]} <span class="step-full">${s}</span><span class="step-short">${['なにを？','式','答え'][i]}</span></span>`).join('')}</div>
     <h2 class="ot-step-heading" tabindex="-1">${['何を 答えれば いいかな？','おはなしから 式をつくろう','答えは いくつ？'][step]}</h2>
     ${task}<div class="actions"><button class="ot-primary-btn" id="check">これにする</button>
     ${step === 2 ? '<button class="ot-ghost-btn" id="back-formula">式から 考える</button>' : ''}</div>`;

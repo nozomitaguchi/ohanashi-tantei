@@ -28,6 +28,15 @@ for (const [id, q] of questions.entries()) {
   if (expr.every((v,i) => i % 2 === 0 || v === '＋')) assert.ok(validFormula(q, [...expr].reverse()));
 }
 for (const id of recorded) assert.ok(fs.existsSync('audio/' + String(id+1).padStart(2,'0') + '.wav'));
+for (const [i, name] of levels.entries()) {
+  const sets = sessions(i+1);
+  assert.deepEqual(Array.from(sets, ids => ids.length), [5,5], name);
+}
+for (const q of questions.filter(q => q.level === 4)) {
+  assert.ok(q.extra.some(value => !expectedFormula(q).includes(value)));
+}
+for (const q of questions.filter(q => q.level === 5)) assert.equal(expectedFormula(q).length, 5);
+for (const id of recorded) assert.equal(questions[id].legacy, id);
 const last = sessions(4)[0][0];
 const nextQuestions = vm.runInContext('nextQuestions',context);
 assert.deepEqual(nextQuestions({[last]: {helped:false}}, String(last)), sessions(4)[0].slice(1));

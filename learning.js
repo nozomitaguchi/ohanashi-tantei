@@ -1,6 +1,6 @@
 const groups=['ふえる・へる','ぜんぶと一部','くらべる'];
 const narratedQuestions=new Set([0,2,3,4,6,7,8,9,10]);
-const levels=["まずは １回の計算","全体と 一部","大事な 数を選ぶ","２回の 出来事","ふえたり へったり"];
+const levels = ["ふえた？ へった？","ぜんぶ・のこり・ちがい","はじめはいくつ？ かわったのはいくつ？","使う 数を えらぼう","２つの 出来事を たどろう"];
 
 function sessions(level) {
   const ids = questions.map((q, id) => ({q, id})).filter(({q}) => q.level === level)
@@ -26,6 +26,11 @@ function validFormula(q, input) {
   const expected = expectedFormula(q);
   if (expected.length !== input.length) return false;
   if (expected.every((value, i) => value === input[i])) return true;
+  // Removing two separate groups gives the same remainder in either order.
+  if (expected.length === 5 && expected[1] === '−' && expected[3] === '−' &&
+      input[0] === expected[0] && input[1] === '−' && input[3] === '−') {
+    return input[2] === expected[4] && input[4] === expected[2];
+  }
   const additions = expr => expr.every((value, i) => i % 2 === 0 || value === '＋');
   const numbers = expr => expr.filter((_, i) => i % 2 === 0).sort((a,b) => a-b);
   const actual = numbers(input);

@@ -2,9 +2,9 @@ let chimeContext;
 function playCorrectChime(){try{chimeContext ||= new (window.AudioContext||window.webkitAudioContext)();const ctx=chimeContext;ctx.resume();const start=ctx.currentTime+.02;[880,1174.66].forEach((frequency,i)=>{const tone=ctx.createOscillator(),volume=ctx.createGain();tone.type='sine';tone.frequency.value=frequency;const time=start+i*.18;volume.gain.setValueAtTime(0,time);volume.gain.linearRampToValueAtTime(.13,time+.012);volume.gain.exponentialRampToValueAtTime(.001,time+.36);tone.connect(volume);volume.connect(ctx.destination);tone.start(time);tone.stop(time+.38)})}catch{}}
 
 const app = document.querySelector('#app');
-const storageKey = 'storyDetectiveV1';
+const storageKey = 'storyDetectiveV2';
 let saved = readProgress();
-const lastSetKey = 'storyDetectiveLastSet';
+const lastSetKey = 'storyDetectiveLastSetV2';
 let lastSet = null;
 try { lastSet = localStorage.getItem(lastSetKey); } catch {}
 let sequence = [], pos = 0, step = 0, formula = [], slot = 0;
@@ -12,7 +12,16 @@ let selected = null, helped = false, solved = false, results = [];
 
 function readProgress() {
   try {
-    const data = JSON.parse(localStorage.getItem(storageKey));
+    let raw = localStorage.getItem(storageKey);
+    if (raw === null) {
+      const old = JSON.parse(localStorage.getItem('storyDetectiveV1')) || {};
+      const retained = {};
+      questions.forEach((q, id) => {
+        if (q.legacy !== undefined && typeof old[q.legacy]?.helped === 'boolean') retained[id] = old[q.legacy];
+      });
+      raw = JSON.stringify(retained);
+    }
+    const data = JSON.parse(raw);
     if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
     return Object.fromEntries(Object.entries(data).filter(([key, value]) =>
       /^(0|[1-9]\d*)$/.test(key) && Number(key) < questions.length && typeof value?.helped === 'boolean'));
@@ -248,7 +257,7 @@ function parents() {
   updateCount();
   clear.onclick = () => {
     if (!window.confirm('このブラウザの学習記録をすべて消しますか？')) return;
-    try { localStorage.removeItem(lastSetKey); localStorage.removeItem(storageKey); }
+    try { localStorage.removeItem(lastSetKey); localStorage.setItem(storageKey, '{}'); }
     catch { count.textContent = '記録を消せませんでした。ブラウザの設定を確認してください。'; return; }
     lastSet = null;
     saved = {};

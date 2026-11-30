@@ -1,7 +1,8 @@
 // Expected readings are independent fixtures, including contextual homographs.
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const source=fs.readFileSync('app.js','utf8'),context={};vm.createContext(context);
-vm.runInContext(fs.readFileSync('questions.js','utf8')+source.slice(0,source.indexOf('function mini'))+source.slice(source.indexOf('const readings='),source.indexOf('function addRuby'))+'globalThis.questionsForAudit=questions;globalThis.readingsForAudit=readings',context);
+const context = vm.createContext({});
+vm.runInContext(fs.readFileSync('questions.js', 'utf8') + fs.readFileSync('readings.js', 'utf8')
+  + 'globalThis.questionsForAudit=questions;globalThis.readingsForAudit=readings', context);
 const readings=context.readingsForAudit,pattern=new RegExp(Object.keys(readings).sort((a,b)=>b.length-a.length).join('|'),'g');
 const read=text=>text.replace(pattern,key=>readings[key]);
 const cases={
@@ -12,7 +13,7 @@ const cases={
 '1本':'いっぽん','2本':'にほん','3本':'さんぼん','4本':'よんほん','5本':'ごほん','6本':'ろっぽん','7本':'ななほん','8本':'はっぽん','9本':'きゅうほん','10本':'じゅっぽん',
 '11本':'じゅういっぽん','16本':'じゅうろっぽん','18本':'じゅうはっぽん','20本':'にじゅっぽん','本を かります':'ほんを かります',
 '1回':'いっかい','3回':'さんかい','6回':'ろっかい','8回':'はっかい','10回':'じゅっかい','11回':'じゅういっかい','16回':'じゅうろっかい','18回':'じゅうはっかい','20回':'にじゅっかい',
-'何度でも':'なんどでも','もう一度':'もういちど','準備中':'じゅんびちゅう'};
+'来るまえ':'くるまえ','入っている':'はいっている','入れた':'いれた','取り組んだ':'とりくんだ','何度でも':'なんどでも','もう一度':'もういちど','準備中':'じゅんびちゅう'};
 for(const [text,expected]of Object.entries(cases))assert.strictEqual(read(text),expected,text);
 let fields=0;const missing=[];
 for(const [i,q]of context.questionsForAudit.entries())for(const text of [q.t,q.why,q.ex,...q.ask]){fields++;const remaining=read(text).match(/[一-龯]+/g);if(remaining)missing.push({question:i+1,text,remaining})}

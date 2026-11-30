@@ -1,59 +1,274 @@
-const groups=['ふえる・へる','ぜんぶと一部','くらべる'];
-const questions=[
-{g:0,t:'バスに ７人 のっています。\nつぎの バスていで、３人 おりました。\nバスには、いま 何人 のっていますか。',a:4,n:7,b:3,icon:'👤',type:'minus',ask:['はじめに のっていた 人数','おりた 人数','いま のっている 人数'],target:2,ex:'「おりました」だから、バスから３人が出ていきます。',why:'聞かれているのは、バスに残っている人数です。'},
-{g:0,t:'こうえんで 子どもが ４人 あそんでいます。\nあとから ２人 来ました。\n子どもは、ぜんぶで 何人に なりましたか。',a:6,n:4,b:2,icon:'👤',type:'plus',ask:['あとから 来た 人数','いま いる 子どもの 人数','はじめに いた 人数'],target:1,ex:'あとから２人来たので、もとの４人に加わります。',why:'はじめの４人と、あとから来た２人を合わせます。'},
-{g:0,t:'おさらに クッキーが ９こ あります。\nそのうち ４こを 食べました。\nおさらに 何こ のこっていますか。',a:5,n:9,b:4,icon:'🍪',type:'minus',ask:['食べた クッキーの 数','のこった クッキーの 数','はじめの クッキーの 数'],target:1,ex:'９このうち４こを食べたので、その４こはなくなります。',why:'食べた数ではなく、おさらに残った数を求めます。'},
-{g:0,t:'木に とりが ３わ とまっています。\nそこへ ５わ とんできました。\n木に とりは 何わ いますか。',a:8,n:3,b:5,icon:'🐦',type:'plus',ask:['木に いる とりの 数','とんできた とりの 数','はじめに いた とりの 数'],target:0,ex:'５わがとんできて、はじめの３わと一緒になります。',why:'いま木にいるとりを、全部数えます。'},
-{g:1,t:'花が ８本 あります。\nそのうち 赤い花は ３本です。のこりは 白い花です。\n白い花は 何本 ありますか。',a:5,n:8,b:3,icon:'🌼',part:'🌹',type:'part',ask:['花 ぜんぶの 数','赤い花の 数','白い花の 数'],target:2,ex:'８本は全部の花の数です。その中に赤い花３本が含まれています。',why:'全部の８本から赤い３本を除くと、白い花がわかります。'},
-{g:1,t:'いぬと ねこが、あわせて ７ひき います。\nいぬは ４ひきです。\nねこは 何びき いますか。',a:3,n:7,b:4,icon:'🐱',part:'🐶',type:'part',ask:['ねこの 数','いぬの 数','どうぶつ ぜんぶの 数'],target:0,ex:'７ひきは、いぬとねこを合わせた数。いぬ４ひきはその一部です。',why:'全部の７ひきのうち、いぬではない分がねこです。'},
-{g:1,t:'はこに ボールが １０こ あります。\n赤いボールが ６こで、のこりは 青いボールです。\n青いボールは 何こ ありますか。',a:4,n:10,b:6,icon:'🔵',part:'🔴',type:'part',ask:['赤い ボールの 数','青い ボールの 数','ボール ぜんぶの 数'],target:1,ex:'全部で１０こ。その中の６こが赤いボールです。',why:'赤いボール以外の、残りの青いボールを求めます。'},
-{g:1,t:'子どもが ９人 います。\n５人は なわとびをしています。のこりは おにごっこをしています。\nおにごっこをしているのは 何人ですか。',a:4,n:9,b:5,icon:'👤',part:'👤',type:'part',ask:['なわとびを している 人数','子ども ぜんぶの 人数','おにごっこを している 人数'],target:2,ex:'９人の中に、なわとびの５人と、おにごっこの人がいます。',why:'９人からなわとびの５人を除いた人数を求めます。'},
-{g:2,t:'りんごが ６こ、みかんが ４こ あります。\nりんごは みかんより 何こ 多いですか。',a:2,n:6,b:4,icon:'🍎',part:'🍊',type:'compare',ask:['くだもの ぜんぶの 数','りんごが 多い分の 数','みかんの 数'],target:1,ex:'りんごとみかんを１こずつペアにすると、多い分が見つかります。',why:'全部の数ではなく、りんごが多い分を求めます。'},
-{g:2,t:'りんごが ６こ、みかんが ４こ あります。\nくだものは ぜんぶで 何こ ありますか。',a:10,n:6,b:4,icon:'🍎',part:'🍊',type:'total',ask:['くだもの ぜんぶの 数','りんごが 多い分の 数','りんごの 数'],target:0,ex:'今回は「ぜんぶで」と聞かれています。２種類のくだものをまとめます。',why:'前の問題と同じ数でも、今回は全部を合わせた数を求めます。'},
-{g:2,t:'ゆいさんは シールを ８まい、そうたさんは ５まい 持っています。\nそうたさんの シールは、ゆいさんより 何まい 少ないですか。',a:3,n:8,b:5,icon:'⭐',part:'⭐',type:'compare',ask:['ゆいさんの シールの 数','２人の シール ぜんぶの 数','そうたさんが 少ない分の 数'],target:2,ex:'２人のシールを１まいずつペアにして、差を見つけます。',why:'そうたさんの５まいではなく、２人の数の違いを求めます。'},
-{g:2,t:'子どもが ７人 います。\nコップは ４こ あります。\n１人に １こずつ わたすには、あと 何こ いりますか。',a:3,n:7,b:4,icon:'👤',part:'🥛',type:'compare',ask:['いま ある コップの 数','あと 必要な コップの 数','子どもの 人数'],target:1,ex:'子ども１人にコップ１こを対応させると、足りない分がわかります。',why:'７人みんなに渡すために、４こからあといくつ必要かを考えます。'}
-];
-const storyUpdates=[{"t": "ゆうさんは、ともだちと バスで こうえんへ 行きます。\nバスには ７人 のっていました。つぎの バスていで ２人 おり、そのあと １人 おりました。\nだれも のってきませんでした。いま バスには 何人 のっていますか。", "expr": [7, "−", 2, "−", 1], "a": 4, "ex": "はじめの７人から、先におりた２人と、そのあとおりた１人を引きます。"}, {"t": "あきの こうえんで、子どもが ４人 おにごっこを していました。\nそこへ、どんぐりを ひろっていた 子どもが ２人 来て、いっしょに あそびはじめました。\n木の下には、ベンチが ３つ あります。おにごっこを している 子どもは、ぜんぶで 何人ですか。", "extra": [3]}, {"t": "はなさんは、えんそくに クッキーを ９こ 持っていきました。\nおひるに、そのうち ４こを 食べました。のこりは、おうちに 持ってかえることに しました。\nふくろの中に クッキーは 何こ のこっていますか。"}, {"t": "れんさんが 木を 見上げると、とりが ３わ とまっていました。\nそこへ ２わ とんできました。しばらくすると、さらに ３わ とんできました。\nとりは １わも とんでいきませんでした。木には、ぜんぶで 何わ いますか。", "expr": [3, "＋", 2, "＋", 3], "a": 8, "ex": "はじめの３わに、先に来た２わと、あとから来た３わを加えます。"}, {"t": "あおいさんは、花やさんで 花を ８本 えらびました。\nそのうち ３本は 赤い花で、のこりは ぜんぶ 白い花です。\n店の人が 花を １つの たばに してくれました。このたばに 白い花は 何本 ありますか。"}, {"t": "まちの どうぶつびょういんに、いぬと ねこが あわせて ７ひき 来ています。\nいぬは ４ひきで、いぬと ねこの ほかには どうぶつは いません。\nまちあいしつには いすが ６こ あります。ねこは 何びき 来ていますか。", "extra": [6]}, {"t": "うんどうかいの じゅんびで、先生が ボールを １０こ はこに 入れました。\n赤いボールは ６こで、のこりは 青いボールです。\n子どもたちは、赤と青の ボールを 使って あそびます。青いボールは 何こ ありますか。"}, {"t": "こうていで、子どもが ９人 あそんでいました。\nそのうち ３人が なわとびを はじめ、さらに ２人が なわとびに 加わりました。\nのこりの 子どもは、おにごっこを しています。おにごっこを しているのは 何人ですか。", "expr": [9, "−", 3, "−", 2], "a": 4, "ex": "全部の９人から、なわとびを始めた３人と、加わった２人を除きます。"}, {"t": "くだものやさんで、りんごが ６こ、みかんが ４こ ならんでいます。\nりんごも みかんも、１こずつ かうことが できます。\nりんごは みかんより 何こ 多く ならんでいますか。"}, {"t": "くだものやさんで、りんごが ６こ、みかんが ４こ ならんでいます。\nお店の人は、このりんごと みかんを ぜんぶ １つの かごに 入れました。\nかごの中の くだものは、あわせて 何こですか。"}, {"t": "ゆいさんと そうたさんは、こうかんする シールを 見せあいました。\nゆいさんは ８まい、そうたさんは ５まい 持っています。\nまだ こうかんは していません。そうたさんの シールは、ゆいさんより 何まい 少ないですか。"}, {"t": "子どもが ７人で、おやつを 食べる じゅんびを しています。\nテーブルには コップが ４こ、おさらが ８まい あります。\n子ども１人に コップを１こずつ わたしたいです。コップは あと 何こ いりますか。", "extra": [8]}];
-questions.forEach((q,i)=>Object.assign(q,storyUpdates[i]));
-questions.forEach((q,i)=>{q.level=[4,3,2,4,2,3,2,4,2,1,2,3][i];q.order=1000+i});
-questions[1].t='あきの こうえんで、子どもが ４人 おにごっこを していました。\nどんぐりを ひろっていた ２人が 来て、いっしょに あそびはじめました。ふたりは どんぐりを ３こずつ 持っています。\nおにごっこを している 子どもは、ぜんぶで 何人ですか。';
-questions[5].t='どうぶつびょういんに、いぬと ねこが あわせて ７ひき 来ています。\nいぬは ４ひきです。ねこを はこに 入れて 来た 人も います。\nねこは 何びき 来ていますか。';questions[5].extra=[];
-questions[11].t='子どもが ７人で、おやつの じゅんびを しています。\nコップは ４こ あります。おさらを ８まい ならべて、おかしを のせました。\n子ども１人に コップを１こずつ わたすには、あと 何こ いりますか。';
-questions.push(...additionalQuestions);
-questions.forEach(q=>{q.ask=q.ask.map(a=>a.replace(/^いま(?:の|\s+)/,''))});
-const narratedQuestions=new Set([0,2,3,4,6,7,8,9,10]);
-const levels=["まずは １回の計算","全体と 一部","大事な 数を選ぶ","２回の 出来事","ふえたり へったり"];
-function mini(i){const drawings=[`<rect x="9" y="14" width="79" height="38" rx="9" fill="#7c9e90"/><rect x="18" y="21" width="18" height="15" rx="3" fill="#f9f5e9"/><rect x="42" y="21" width="18" height="15" rx="3" fill="#f9f5e9"/><rect x="66" y="21" width="13" height="26" rx="3" fill="#f9f5e9"/><circle cx="27" cy="53" r="8" fill="#294f58"/><circle cx="70" cy="53" r="8" fill="#294f58"/>`,`<path d="M49 37v25m0-10 20-13m-20 9-15-8" stroke="#769780" stroke-width="4"/><g fill="#d5a35f"><circle cx="49" cy="16" r="9"/><circle cx="64" cy="25" r="9"/><circle cx="59" cy="40" r="9"/><circle cx="40" cy="40" r="9"/><circle cx="34" cy="25" r="9"/></g><circle cx="49" cy="28" r="10" fill="#fff4ce"/>`,`<path d="M28 23c-23-12-30 15-13 31 8 9 15 3 17 3 3 2 12 6 19-8 12-21-6-33-19-25" fill="#d5816b"/><path d="M30 24l3-13" stroke="#55776c" stroke-width="3"/><path d="M34 12q12-9 15 1-10 6-15-1" fill="#7f9b73"/><circle cx="76" cy="40" r="19" fill="#dca85a"/><path d="M70 27l7-4" stroke="#fae0a4" stroke-width="3" stroke-linecap="round"/>`];return `<svg viewBox="0 0 105 70" aria-hidden="true">${drawings[i]}</svg>`}
-const app=document.querySelector('#app');let sequence=[],pos=0,step=0,selected=null,feedback='',error=false,helped=false,results=[];let saved={};try{saved=JSON.parse(localStorage.getItem('storyDetectiveV1')||'{}')}catch{};
-function token(s){const shapes={'👤':'<circle cx="16" cy="9" r="6" fill="#789b90"/><path d="M5 31v-7c0-13 22-13 22 0v7" fill="#789b90"/>','🍎':'<path d="M15 11C1 2 0 22 10 30c4 3 6 1 7 0 12 6 19-21 7-22-4-1-6 1-7 3" fill="#d5816b"/><path d="M16 11l2-8" stroke="#55776c" stroke-width="2"/>','🍊':'<circle cx="16" cy="20" r="13" fill="#dfad5d"/><path d="M12 10l6-3" stroke="#fff1ce" stroke-width="2"/>','🔴':'<circle cx="16" cy="18" r="13" fill="#d5816b"/>','🔵':'<circle cx="16" cy="18" r="13" fill="#7b9bb4"/>','🍪':'<circle cx="16" cy="18" r="13" fill="#d7b47b"/><g fill="#836c53"><circle cx="12" cy="12" r="2"/><circle cx="21" cy="17" r="2"/><circle cx="12" cy="24" r="2"/></g>','⭐':'<path d="M16 3l4 10 11 1-8 8 2 11-9-6-10 6 2-11-8-8 12-1z" fill="#d8aa5e"/>','🥛':'<path d="M6 7h20l-3 25H9z" fill="#e6ece1" stroke="#78958b" stroke-width="2"/>'};return `<svg class="token" viewBox="0 0 34 36" role="img" aria-label="${s}">${shapes[s]||`<text x="0" y="29" font-size="28">${s}</text>`}</svg>`}const dots=(s,n)=>Array.from({length:n},()=>token(s)).join('');const row=(label,s,n)=>`<div class="row"><small>${label}</small>${dots(s,n)}</div>`;
-function diagram(q,kind){let x=q.icon,y=q.part||x; if(kind==='plus')return row('はじめ',x,q.n)+`<div>＋ ${dots(y,q.b)}</div><small>あとから なかま入り</small>`;if(kind==='minus')return row('はじめ',x,q.n)+`<div>→ <span class="removed">${dots(x,q.b)}</span></div><small>ここから 出ていく</small>`;if(kind==='part')return `<small>ぜんぶで ${q.n}</small><div class="row">${dots(y,q.b)} │ ${dots(x,q.n-q.b)}</div><small>その中の ${q.b} と、のこり</small>`;if(kind==='total')return row('ひとつめ',x,q.n)+row('ふたつめ',y,q.b)+'<small>２つを あわせる</small>';return `<small>１つずつ ペアにして くらべる</small>${Array.from({length:q.n},(_,i)=>`<div>${token(x)}　${i<q.b?token(y):'○'}</div>`).join('')}`}
-function options(q){let kinds=q.type==='plus'?['plus','minus','part']:q.type==='minus'?['minus','plus','total']:q.type==='part'?['part','total','compare']:['compare','total','part'];if(q.type==='total')kinds=['compare','total','part'];const shift=sequence[pos]%3;return kinds.slice(shift).concat(kinds.slice(0,shift));}
-let narration=null;function stopVoice(){if(narration){narration.pause();narration=null}if('speechSynthesis'in window)speechSynthesis.cancel()}
-function levelIds(level){return questions.map((q,i)=>q.level===level?i:-1).filter(i=>i>=0).sort((a,b)=>questions[a].order-questions[b].order)}
-function home(){stopVoice();app.innerHTML=`<section class="hero"><div><div class="eyebrow">ことばから、答えを見つけよう。</div><h1>おはなしの中に、<br>ヒントがある。</h1><p>よんで、式をつくって、考える。<br>きみも今日から、おはなし探偵。</p><button class="primary" id="start">５問から はじめる →</button><p class="muted">声で聞くこともできます · 途中でやめても大丈夫</p></div><div class="art"><svg viewBox="0 0 420 360" role="img" aria-label="ノートと虫めがね。くだものの数を調べる探偵の机"><g transform="rotate(-8 200 180)"><rect x="62" y="56" width="268" height="257" rx="14" fill="#c9ba98"/><rect x="54" y="46" width="268" height="257" rx="14" fill="#fffdf4" stroke="#3d5658" stroke-width="3"/><path d="M91 47v255" stroke="#d6a08a" stroke-width="2"/><path d="M106 95h190M106 130h190M106 165h190M106 200h190M106 235h190M106 270h190" stroke="#d9e1d6" stroke-width="2"/><g fill="#587376"><circle cx="72" cy="82" r="4"/><circle cx="72" cy="124" r="4"/><circle cx="72" cy="166" r="4"/><circle cx="72" cy="208" r="4"/><circle cx="72" cy="250" r="4"/></g><text x="113" y="85" font-size="13" fill="#587376" font-family="sans-serif" letter-spacing="3">CASE 01</text><g fill="#db8068" stroke="#ae6153" stroke-width="2"><path d="M145 111c-22-13-35 10-21 29 12 16 21 10 24 8 4 3 14 8 24-9 13-22-5-39-22-28z"/><path d="M209 111c-22-13-35 10-21 29 12 16 21 10 24 8 4 3 14 8 24-9 13-22-5-39-22-28z"/></g><path d="M147 112l3-13m62 13 3-13" stroke="#587376" stroke-width="3"/><path d="M151 100q14-10 18 0-12 7-18 0m64 0q14-10 18 0-12 7-18 0" fill="#7e9b72"/><circle cx="143" cy="192" r="20" fill="#dfad5d"/><circle cx="209" cy="192" r="20" fill="#dfad5d"/><path d="M137 177l8-4m58 4 8-4" stroke="#f7d08a" stroke-width="3" stroke-linecap="round"/><text x="116" y="259" font-size="19" fill="#587376" font-family="sans-serif">ぜんぶ？　ちがい？</text></g><g transform="rotate(28 303 208)"><rect x="291" y="237" width="26" height="98" rx="12" fill="#294f58"/><circle cx="304" cy="202" r="58" fill="#a7c3b6" fill-opacity=".5" stroke="#294f58" stroke-width="12"/><circle cx="304" cy="202" r="47" fill="#fff" fill-opacity=".3"/><path d="M280 175q12-14 29-10" fill="none" stroke="#fffdf4" stroke-width="7" stroke-linecap="round"/></g><path d="M352 64l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#fffdf4"/><circle cx="30" cy="226" r="7" fill="#d08068"/></svg></div></section><div class="topline"><h2>少しずつ レベルアップ</h2><span class="muted">小１の 文章題</span></div><div class="grid level-grid">${levels.map((name,i)=>`<button class="card" data-level="${i}"><span class="badge">LEVEL ${i+1} · ${levelIds(i+1).length}問</span><strong>${name}</strong><p class="muted">取り組んだ問題 ${questions.filter((q,j)=>q.level===i+1&&saved[j]).length} / ${levelIds(i+1).length}</p></button>`).join('')}</div>`;document.querySelector('#start').onclick=()=>start(levelIds(1).slice(0,5));document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>chooseLevel(+b.dataset.level))}
-function chooseLevel(level){stopVoice();const ids=levelIds(level+1);app.innerHTML=`<div class="topline"><span class="eyebrow">LEVEL ${level+1} / ${ids.length}問</span><button id="level-back">もどる</button></div><h1 class="level-heading">${levels[level]}</h1><p>５問ずつ、ゆっくり 考えてみよう。</p><div class="grid session-grid">${Array.from({length:Math.ceil(ids.length/5)},(_,i)=>`<button class="card" data-session="${i}"><span class="badge">おはなし ${i*5+1}〜${Math.min(i*5+5,ids.length)}</span><strong>チャレンジ ${i+1}</strong><p class="muted">取り組んだ問題 ${ids.slice(i*5,i*5+5).filter(id=>saved[id]).length} / ${ids.slice(i*5,i*5+5).length}</p></button>`).join('')}</div>`;document.querySelector('#level-back').onclick=home;document.querySelectorAll('[data-session]').forEach(b=>b.onclick=()=>{const offset=+b.dataset.session*5;start(ids.slice(offset,offset+5))})}
-function start(ids){sequence=ids;pos=0;results=[];newQuestion()}
-let formula=[null,null,null],slot=0;
-function newQuestion(){formula=Array((questions[sequence[pos]].expr||[0,0,0]).length).fill(null);slot=0;step=0;selected=null;feedback='';error=false;helped=false;render()}
-function validFormula(q,f){const expected=q.expr||[q.n,['plus','total'].includes(q.type)?'＋':'−',q.b];if(expected.every((v,i)=>v===f[i]))return true;if(expected.filter((v,i)=>i%2===1).every(v=>v==='＋')&&f.filter((v,i)=>i%2===1).every(v=>v==='＋'))return JSON.stringify(expected.filter((v,i)=>i%2===0).sort((a,b)=>a-b))===JSON.stringify(f.filter((v,i)=>i%2===0).sort((a,b)=>a-b));return false}
-function formulaMeaning(q){if(q.expr)return q.ex+' 式は '+q.expr.join(' ')+' です。';const plus=['plus','total'].includes(q.type);return plus?`${q.n}と${q.b}を合わせるので「＋」を使います。`:q.type==='compare'?`${q.n}と${q.b}の違いや足りない分を求めるので「−」を使います。`:q.ex+` ${q.n}から${q.b}を引くので「−」を使います。`}
-// タップ操作の中で音を開始し、iPadでも再生できるようにする。
 let chimeContext;
 function playCorrectChime(){try{chimeContext ||= new (window.AudioContext||window.webkitAudioContext)();const ctx=chimeContext;ctx.resume();const start=ctx.currentTime+.02;[880,1174.66].forEach((frequency,i)=>{const tone=ctx.createOscillator(),volume=ctx.createGain();tone.type='sine';tone.frequency.value=frequency;const time=start+i*.18;volume.gain.setValueAtTime(0,time);volume.gain.linearRampToValueAtTime(.13,time+.012);volume.gain.exponentialRampToValueAtTime(.001,time+.36);tone.connect(volume);volume.connect(ctx.destination);tone.start(time);tone.stop(time+.38)})}catch{}}
-function formulaHint(q){if(q.expr&&q.expr.length>3)return q.ex+' はじめの数から、おはなしの順に考えよう。';return q.why+' '+(['plus','total'].includes(q.type)?'２つの数を合わせるには、どの記号かな？':'多い数・全部の数をはじめに置いて、引く式にしてみよう。')}
-function render(){const q=questions[sequence[pos]];app.innerHTML=`<div class="topline"><span class="eyebrow">${groups[q.g]} / ${pos+1}問目・${sequence.length}問</span><button id="quit">もどる</button></div><div class="progress"><div style="width:${pos/sequence.length*100}%"></div></div><div class="workspace"><section class="story"><button id="listen" ${narratedQuestions.has(sequence[pos])?'':'disabled'}>${!narratedQuestions.has(sequence[pos])?'音声は 準備中':narration&&!narration.paused?'■ とめる':'▶ おはなしを聞く'}</button><p>${q.t.replaceAll('\n',q.level?' ':'<br>')}</p></section><section class="solve"><div class="steps">${['① 何を求める？','② 式をつくる','③ 答えを見つける'].map((s,i)=>`<span class="${step===i?'active':''}">${s}</span>`).join('')}</div><h2>${['何を 答えれば いいかな？','おはなしから 式をつくろう','答えは いくつ？'][step]||'見つけたね！'}</h2>${step===0?`<div class="choices">${q.ask.map((s,i)=>`<button class="choice ${selected===i?'selected':''}" data-choice="${i}">${s}</button>`).join('')}</div>`:step===1?`<p class="muted">わくを えらんで、下の 数字や 記号を 入れよう。</p><div class="formula">${formula.map((v,i)=>`<button class="slot ${slot===i?'active':''}" data-slot="${i}" aria-label="${i%2===1?'計算の記号':i===0?'はじめの数':'つぎの数'}">${v===null?'？':v}</button>`).join('')}<span>＝ ？</span></div><div class="pieces">${[...new Set([...(q.expr?q.expr.filter(v=>typeof v==='number'):[q.n,q.b]),...(q.extra||[])]),'＋','−'].map(v=>`<button data-piece="${v}">${v}</button>`).join('')}</div><p class="muted">数字は 何度でも 使えるよ。入れなおしても 大丈夫。</p>`:`<div class="built-equation">${formula.join(' ')} ＝ ？</div><div class="numbers">${Array.from({length:q.level>=3?21:11},(_,i)=>`<button data-choice="${i}" class="${selected===i?'selected':''}">${i}</button>`).join('')}</div>`}<div class="actions"><button class="primary" id="check" ${(step===1?formula.includes(null):selected===null)?'disabled':''}>これにする</button>${step===2?'<button id="backdiagram">式から 考える</button>':''}</div></section></div>${feedback?`<dialog class="feedback-dialog" aria-labelledby="feedback-title"><div class="feedback-mark ${error?'retry':''}" aria-hidden="true">${error?'↻':'✓'}</div><h2 id="feedback-title">${error?'もう一度 考えてみよう':step===2?'見つけたね！':'手がかりが 見つかった！'}</h2><p>${feedback}</p><div class="dialog-actions">${error?'<button class="primary" id="retry">もう一度 考える</button>':`<button class="primary" id="next">${step===2?'つぎの おはなしへ →':'つぎの手がかりへ →'}</button><button id="review">おはなしを 見る</button>`}</div></dialog>`:''}`;const dialog=app.querySelector('.feedback-dialog');if(dialog){dialog.showModal();const dismiss=()=>{feedback='';render()};dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});const retry=app.querySelector('#retry');if(retry)retry.onclick=dismiss;const review=app.querySelector('#review');if(review)review.onclick=dismiss;addRuby(dialog)}document.querySelector('#quit').onclick=home;document.querySelector('#listen').onclick=async()=>{if(narration&&!narration.paused){stopVoice();document.querySelector('#listen').textContent='▶ おはなしを聞く';return}stopVoice();const button=document.querySelector('#listen');const player=new Audio('audio/'+String(sequence[pos]+1).padStart(2,'0')+'.wav');narration=player;button.textContent='■ とめる';player.onended=()=>{if(narration===player){narration=null;const current=document.querySelector('#listen');if(current)current.textContent='▶ おはなしを聞く'}};try{await player.play()}catch{if(narration!==player)return;stopVoice();feedback='音声を再生できませんでした。もう一度「おはなしを聞く」を押してね。';error=true;render()}};document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{selected=+b.dataset.choice;feedback='';render()}) ;document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{slot=+b.dataset.slot;render()});document.querySelectorAll('[data-piece]').forEach(b=>b.onclick=()=>{const v=b.dataset.piece;if((slot%2===1)!==['＋','−'].includes(v)){feedback=slot%2===1?'ここには ＋ か − を入れてね。':'ここには 数字を入れてね。';error=true;render();return}formula[slot]=slot%2===1?v:+v;slot=(slot+1)%formula.length;feedback='';error=false;render()});const check=document.querySelector('#check');if(check)check.onclick=()=>{const plus=['plus','total'].includes(q.type);let correct=step===0?selected===q.target:step===1?validFormula(q,formula):selected===q.a;error=!correct;if(correct)playCorrectChime();if(!correct)helped=true;feedback=correct?(step===0?'そう！ '+q.why:step===1?'式ができたね。 '+formulaMeaning(q):'見つけたね！ 答えは '+q.a+'。 '+q.why):(step===0?'最後の文を読んでみよう。 '+q.why:step===1?'数と記号を、もう一度考えよう。 '+formulaHint(q):'作った式を使って、もう一度考えてみよう。 '+q.why);render()};const next=document.querySelector('#next');if(next)next.onclick=()=>{if(step<2){step++;selected=null;feedback='';render()}else{saved[sequence[pos]]={helped,date:new Date().toISOString()};try{localStorage.setItem('storyDetectiveV1',JSON.stringify(saved))}catch{}results.push({helped});pos++;stopVoice();if(pos<sequence.length)newQuestion();else finish()}};const direct=document.querySelector('#direct');if(direct)direct.onclick=()=>{step=2;selected=null;feedback='';render()};const back=document.querySelector('#backdiagram');if(back)back.onclick=()=>{step=1;selected=null;feedback='';render()}}
-function finish(){app.innerHTML=`<div class="eyebrow">調査 おしまい！</div><h1>おはなしのヒント、<br>見つけられたね。</h1><div class="score">${results.length}問</div><p>最後まで 考えた おはなしの数</p><div class="note"><p>そのまま見つけた：${results.filter(r=>!r.helped).length}問<br>もう一度考えて見つけた：${results.filter(r=>r.helped).length}問</p><p class="muted">考え直すことも、探偵の大事な仕事です。</p></div><div class="actions"><button class="primary" id="again">おはなしを えらぶ →</button></div>`;document.querySelector('#again').onclick=home}
-document.querySelector('#home').onclick=e=>{e.preventDefault();home()};document.querySelector('#parent').onclick=()=>{stopVoice();app.innerHTML=`<h1>おうちの方へ</h1><div class="note"><h2>計算の前の「読み解く」を練習します</h2><p>小学校１年生・２学期程度の文章を参考にした、オリジナルの112問です。112問すべてを５段階にまとめています。場面の説明、計算に使わない数、２回の出来事を含めています。追加問題は20以内の数で、文章の情報量と出来事を増やしています。聞かれていることを選び、数字と記号で式を組み立て、答えを考えます。読字の負担を減らしたいときは音声をご利用ください。音声がある問題はGoogle Geminiの読み聞かせを利用できます。追加問題の音声は順次準備中です。</p><p>「この数字は何の数？」「どうしてこの記号にしたの？」と、子どもの説明を聞いてみてください。式の正誤だけでは考え方のすべてはわかりません。数字の意味を子どもの言葉で確かめてください。</p><p>最後の２種類のりんご問題は、数字が同じでも問いによって考え方が変わることを扱います。足し算では、２つの数の順序を入れ替えた式も正解になります。</p><h2>この端末の記録</h2><p>${Object.keys(saved).length} / ${questions.length}問に取り組みました。</p><p class="muted">記録はこのブラウザだけに保存します。氏名の入力や外部への成績送信はありません。「そのまま見つけた」は、答えを確定した際の誤答がなかったことを意味し、読解力の診断ではありません。</p><button id="clear">記録を消す</button></div><div class="actions"><button id="return" class="primary">もどる</button></div>`;document.querySelector('#return').onclick=home;document.querySelector('#clear').onclick=()=>{saved={};try{localStorage.removeItem('storyDetectiveV1')}catch{}document.querySelector('#clear').textContent='記録を消しました'}};home();
 
-// 子ども向け画面の漢字にルビを付ける。読み上げ用の原文は変更しない。
-const readings={'１人':'ひとり','見上げ':'みあげ','先生':'せんせい','店':'みせ','先':'さき','見上':'みあ','行':'い','見せ':'みせ','始':'はじ','全':'ぜん','期':'き','学':'がく','小':'しょう','引':'ひ','減':'へ','使':'つか','置':'お','記号':'きごう','計算':'けいさん','数字':'すうじ','式':'しき','下':'した','順':'じゅん','選':'えら','作':'つく','度':'ど','問目':'もんめ','問':'もん','入':'い','渡':'わた','種':'しゅ','類':'るい','２人':'ふたり','再':'さい','生':'せい','消':'け','以外':'いがい','対応':'たいおう','足':'た','確':'たし','意':'い','味':'み','おはなし探偵':'おはなしたんてい','最後':'さいご','一緒':'いっしょ','一部':'いちぶ','全部':'ぜんぶ','人数':'にんずう','子ども':'こども','必要':'ひつよう','問題':'もんだい','調査':'ちょうさ','仕事':'しごと','大事':'だいじ','今日':'きょう','声':'こえ','聞':'き','答':'こた','見':'み','考':'かんが','絵':'え','何':'なん','人':'ひと','来':'き','木':'き','数':'かず','花':'はな','本':'ほん','赤':'あか','白':'しろ','近':'ちか','教室':'きょうしつ','日':'にち','全体':'ぜんたい','青':'あお','食':'た','持':'も','少':'すく','多':'おお','分':'ぶん','中':'なか','合':'あ','方':'かた','取':'と','組':'く','手':'て','残':'のこ','出':'で','加':'くわ','除':'のぞ','求':'もと','違':'ちが','変':'か','前':'まえ','回':'かい','種類':'しゅるい','同':'おな','端末':'たんまつ','記録':'きろく','保存':'ほぞん','途中':'とちゅう','大丈夫':'だいじょうぶ'};
-// 単語と助数詞を先に照合し、一字ずつの読みの誤りを防ぐ。
-Object.assign(readings,{'大人':'おとな','茶色':'ちゃいろ','書':'か','母':'かあ','向':'む','集':'あつ','新':'あたら','学校':'がっこう','配':'くば','用意':'ようい','用':'よう','紙':'かみ','星':'ほし','形':'かたち','何を':'なにを','何が':'なにが','数える':'かぞえる','数え':'かぞえ','今回':'こんかい','含':'ふく','差':'さ','音声':'おんせい','準備中':'じゅんびちゅう','ビー玉':'びーだま','動':'うご','春':'はる','夏':'なつ','秋':'あき','冬':'ふゆ','雪だるま':'ゆきだるま','雪':'ゆき','広場':'ひろば','花びら':'はなびら','水':'みず','お花見':'おはなみ','街':'まち','町':'まち','店の人':'みせのひと','街の人':'まちのひと','町の人':'まちのひと','少し':'すこし','出来事':'できごと','何度':'なんど','一度':'いちど','何本':'なんぼん','何人':'なんにん','何回':'なんかい','何こ':'なんこ','何わ':'なんわ','何まい':'なんまい','何さつ':'なんさつ','文章題':'ぶんしょうだい','文章':'ぶんしょう','読み':'よみ','読む':'よむ','文':'ぶん','本を':'ほんを','教室':'きょうしつ','日よう日':'にちようび','日曜日':'にちようび','日よう':'にちよう','日':'ひ','取り出':'とりだ','見上げ':'みあげ','全体':'ぜんたい'});
-const counterNumbers=['','いち','に','さん','よん','ご','ろく','なな','はち','きゅう','じゅう','じゅういち','じゅうに','じゅうさん','じゅうよん','じゅうご','じゅうろく','じゅうなな','じゅうはち','じゅうきゅう','にじゅう'];
-const honReadings=['','いっぽん','にほん','さんぼん','よんほん','ごほん','ろっぽん','ななほん','はっぽん','きゅうほん','じゅっぽん','じゅういっぽん','じゅうにほん','じゅうさんぼん','じゅうよんほん','じゅうごほん','じゅうろっぽん','じゅうななほん','じゅうはっぽん','じゅうきゅうほん','にじゅっぽん'];
-for(let n=1;n<=20;n++){for(const number of [String(n),String(n).replace(/[0-9]/g,c=>String.fromCharCode(c.charCodeAt(0)+65248))]){readings[number+'人']=n===1?'ひとり':n===2?'ふたり':n===4?'よにん':n===14?'じゅうよにん':counterNumbers[n]+'にん';readings[number+'本']=honReadings[n];readings[number+'回']=n===1?'いっかい':n===6?'ろっかい':n===8?'はっかい':n===10?'じゅっかい':n===11?'じゅういっかい':n===16?'じゅうろっかい':n===18?'じゅうはっかい':n===20?'にじゅっかい':counterNumbers[n]+'かい'}}
-function addRuby(root){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);const keys=Object.keys(readings).sort((a,b)=>b.length-a.length);const pattern=new RegExp(keys.join('|'),'g');for(const node of nodes){if(node.parentElement.closest('ruby,rt,svg,script,style'))continue;const text=node.textContent;if(!/[一-龯]/.test(text))continue;const frag=document.createDocumentFragment();let last=0;for(const match of text.matchAll(pattern)){frag.append(document.createTextNode(text.slice(last,match.index)));const ruby=document.createElement('ruby');ruby.append(document.createTextNode(match[0]));const rt=document.createElement('rt');rt.textContent=readings[match[0]];ruby.append(rt);frag.append(ruby);last=match.index+match[0].length}if(last){frag.append(document.createTextNode(text.slice(last)));node.replaceWith(frag)}}}
-const rubyObserver=new MutationObserver(()=>{rubyObserver.disconnect();if(!app.querySelector('#clear'))addRuby(app);addRuby(document.querySelector('header'));rubyObserver.observe(app,{childList:true,subtree:true})});addRuby(app);addRuby(document.querySelector('header'));rubyObserver.observe(app,{childList:true,subtree:true});
+const app = document.querySelector('#app');
+const storageKey = 'storyDetectiveV1';
+let saved = readProgress();
+const lastSetKey = 'storyDetectiveLastSet';
+let lastSet = null;
+try { lastSet = localStorage.getItem(lastSetKey); } catch {}
+let sequence = [], pos = 0, step = 0, formula = [], slot = 0;
+let selected = null, helped = false, solved = false, results = [];
 
-// 子どものピンチ操作で学習画面が拡大されないようにする。
-for(const event of ['gesturestart','gesturechange'])document.addEventListener(event,e=>e.preventDefault(),{passive:false});
+function readProgress() {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey));
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+    return Object.fromEntries(Object.entries(data).filter(([key, value]) =>
+      /^(0|[1-9]\d*)$/.test(key) && Number(key) < questions.length && typeof value?.helped === 'boolean'));
+  } catch { return {}; }
+}
+
+function recordAnswer() {
+  const id = sequence[pos];
+  const current = readProgress();
+  saved = {...saved, ...current, [id]: {helped, date: new Date().toISOString()}};
+  try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch {}
+}
+
+function show(html, focusSelector) {
+  app.innerHTML = html;
+  addRuby(app);
+  const heading = app.querySelector(focusSelector || 'h1');
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+  }
+  window.scrollTo(0, 0);
+}
+
+function card(kind, value, label, name, ids) {
+  const done = ids.filter(id => saved[id]).length;
+  return `<button class="card" data-${kind}="${value}"><span class="badge">${label}</span>
+    <strong>${name}</strong><span class="card-count">とけた おはなし　${done} / ${ids.length}</span>
+    <progress value="${done}" max="${ids.length}" aria-hidden="true"></progress></button>`;
+}
+
+function home() {
+  stopVoice();
+  const next = nextQuestions(saved, lastSet);
+  const started = lastSet !== null || Object.keys(saved).length > 0;
+  show(`<section class="hero"><div><div class="eyebrow">ことばから、答えを見つけよう。</div>
+    <h1>おはなしの中に、<br>ヒントがある。</h1><p>よんで、式をつくって、考える。<br>きみも今日から、おはなし探偵。</p>
+    <button class="primary" id="start">${!next.length ? 'もう一度 あそぶ' : started ? 'つづきから はじめる' : '５問から はじめる'}</button>
+    <p class="muted">${next.length && started ? 'つぎは レベル ' + questions[next[0]].level + ' の ' + next.length + '問' : 'じぶんの ペースで、１問ずつ。'}</p></div>
+    <div class="art"><img src="assets/notebook.svg" alt="くだものをかいたノートと虫めがね"></div></section>
+    <div class="topline"><h2>少しずつ レベルアップ</h2><span class="muted">小１の 文章題</span></div>
+    <div class="grid level-grid">${levels.map((name, i) => card('level', i + 1, 'LEVEL ' + (i + 1), name, sessions(i + 1).flat())).join('')}</div>`);
+  app.querySelector('#start').onclick = () => start(next.length ? next : sessions(1)[0]);
+  app.querySelectorAll('[data-level]').forEach(b => b.onclick = () => chooseLevel(Number(b.dataset.level)));
+}
+
+function chooseLevel(level) {
+  stopVoice();
+  const sets = sessions(level);
+  show(`<div class="topline"><span class="eyebrow">LEVEL ${level} / ${sets.flat().length}問</span><button id="level-back">もどる</button></div>
+    <h1 class="level-heading">${levels[level - 1]}</h1><p>チャレンジを えらぼう。とけた 問題も、もう一度 あそべるよ。</p>
+    <div class="grid session-grid">${sets.map((ids, i) => card('session', i, 'おはなし ' + (5*i+1) + '〜' + (5*i+ids.length), 'チャレンジ ' + (i+1), ids)).join('')}</div>`);
+  app.querySelector('#level-back').onclick = home;
+  app.querySelectorAll('[data-session]').forEach(b => b.onclick = () => start(sets[Number(b.dataset.session)]));
+}
+
+function start(ids) {
+  stopVoice();
+  const set = sessions(questions[ids[0]].level).find(group => group.includes(ids[0]));
+  lastSet = String(set[0]);
+  try { localStorage.setItem(lastSetKey, lastSet); } catch {}
+  sequence = ids;
+  pos = 0;
+  results = [];
+  newQuestion();
+}
+
+function newQuestion() {
+  const q = questions[sequence[pos]];
+  step = 0;
+  formula = Array(expectedFormula(q).length).fill(null);
+  slot = 0;
+  selected = null;
+  helped = solved = false;
+  show(`<div class="topline"><span class="eyebrow">レベル ${q.level} ・ ${groups[q.g]}</span><button id="quit">一覧に もどる</button></div>
+    <div class="session-status">${pos+1}問目 / ${sequence.length}問</div>
+    <div class="progress" aria-hidden="true"><div style="width:${(pos+1)/sequence.length*100}%"></div></div>
+    <div class="workspace"><section class="story" aria-label="おはなし">
+    <button id="listen"></button><span role="status" id="voice-status"></span>
+    ${q.t.split('\n').map(line => '<p>' + line + '</p>').join('')}</section>
+    <section class="solve" aria-label="問題"></section></div>`, '.session-status');
+  app.querySelector('#quit').onclick = () => chooseLevel(q.level);
+  app.querySelector('#listen').onclick = listen;
+  refreshVoiceButton();
+  renderStep();
+}
+
+const stepNames = ['何を求める？', '式をつくる', '答えを見つける'];
+function renderStep() {
+  const solve = app.querySelector('.solve');
+  const q = questions[sequence[pos]];
+  let task;
+  if (step === 0) {
+    task = `<div class="choices">${q.ask.map((s,i) => `<button class="choice" data-choice="${i}">${s}</button>`).join('')}</div>`;
+  } else if (step === 1) {
+    const pieces = [...new Set([...expectedFormula(q).filter(Number.isInteger), ...(q.extra || [])])].sort((a,b) => a-b);
+    task = `<p class="muted">わくに 入れる 数字や 記号を えらぼう。</p>
+      <div class="formula">${formula.map((_,i) => `<button class="slot" data-slot="${i}"></button>`).join('')}<span>＝ ？</span></div>
+      <div class="pieces">${[...pieces, '＋', '−'].map(v => `<button data-piece="${v}">${v}</button>`).join('')}</div>
+      <p class="muted">同じ 数字も 使えるよ。わくを おすと 入れなおせるよ。</p>`;
+  } else {
+    task = `<div class="built-equation">${formula.join(' ')} ＝ ？</div><div class="numbers">
+      ${Array.from({length:q.level >= 3 ? 21 : 11}, (_,i) => `<button data-choice="${i}">${i}</button>`).join('')}</div>`;
+  }
+  solve.innerHTML = `<div class="steps">${stepNames.map((s,i) => `<span ${i === step ? 'class="active" aria-current="step"' : ''}>${['①','②','③'][i]} ${s}</span>`).join('')}</div>
+    <h2 tabindex="-1">${['何を 答えれば いいかな？','おはなしから 式をつくろう','答えは いくつ？'][step]}</h2>
+    ${task}<div class="actions"><button class="primary" id="check">これにする</button>
+    ${step === 2 ? '<button id="back-formula">式から 考える</button>' : ''}</div>`;
+  addRuby(solve);
+  solve.onclick = event => {
+    const b = event.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.hasAttribute('data-choice')) selected = Number(b.dataset.choice);
+    else if (b.hasAttribute('data-slot')) slot = Number(b.dataset.slot);
+    else if (b.hasAttribute('data-piece')) {
+      formula[slot] = slot % 2 ? b.dataset.piece : Number(b.dataset.piece);
+      slot = (slot + 1) % formula.length;
+    } else if (b.id === 'back-formula') return changeStep(1);
+    else if (b.id === 'check') return solved ? advance() : checkAnswer();
+    syncControls();
+    if (b.disabled) solve.querySelector('[data-piece]:not(:disabled)')?.focus({preventScroll:true});
+  };
+  syncControls();
+}
+
+function syncControls() {
+  app.querySelectorAll('[data-choice]').forEach(b => {
+    const chosen = Number(b.dataset.choice) === selected;
+    b.classList.toggle('selected', chosen);
+    b.setAttribute('aria-pressed', chosen);
+    b.disabled = solved;
+  });
+  app.querySelectorAll('[data-slot]').forEach((b,i) => {
+    b.textContent = formula[i] ?? '？';
+    b.classList.toggle('active', i === slot);
+    b.setAttribute('aria-pressed', i === slot);
+    b.setAttribute('aria-label', (i+1) + '番目のわく、' + (i % 2 ? '記号' : '数字') + '、' + (formula[i] ?? 'から'));
+  });
+  app.querySelectorAll('[data-piece]').forEach(b => {
+    b.disabled = (slot % 2 === 1) !== ['＋', '−'].includes(b.dataset.piece);
+  });
+  const check = app.querySelector('#check');
+  check.disabled = step === 1 ? formula.includes(null) : selected === null;
+  if (solved) {
+    check.textContent = nextLabel();
+    addRuby(check);
+    app.querySelector('#back-formula').hidden = true;
+  }
+}
+
+function nextLabel() {
+  return pos + 1 === sequence.length ? '結果を 見る' : 'つぎの おはなしへ';
+}
+
+function changeStep(next) {
+  step = next;
+  selected = null;
+  renderStep();
+  app.querySelector('.solve h2').focus();
+}
+
+function advance() {
+  stopVoice();
+  results.push({helped});
+  pos++;
+  if (pos < sequence.length) newQuestion();
+  else finish();
+}
+
+function checkAnswer() {
+  const q = questions[sequence[pos]];
+  const correct = step === 0 ? selected === q.target : step === 1 ? validFormula(q, formula) : selected === q.a;
+  stopVoice();
+  refreshVoiceButton();
+  if (correct) playCorrectChime();
+  else helped = true;
+  if (correct && step === 2) {
+    solved = true;
+    recordAnswer();
+    syncControls();
+  }
+  const detail = correct
+    ? [q.why, q.ex + ' 式は ' + formula.join(' ') + ' です。', formula.join(' ') + ' ＝ ' + q.a + '。 ' + q.why][step]
+    : ['最後の 文を よんでみよう。 ' + q.why, q.ex, 'つくった 式を 見て、もう一度 かぞえてみよう。'][step];
+  const dialog = document.createElement('dialog');
+  dialog.className = 'feedback-dialog';
+  dialog.setAttribute('aria-labelledby', 'feedback-title');
+  dialog.innerHTML = `<div class="feedback-mark ${correct ? '' : 'retry'}" aria-hidden="true">${correct ? '✓' : '↻'}</div>
+    <h2 id="feedback-title">${correct ? (step === 2 ? '見つけたね！' : '手がかりが 見つかった！') : 'もう一度 考えてみよう'}</h2>
+    <p>${detail}</p><div class="dialog-actions"><button class="primary" id="dialog-primary">${correct ? (step === 2 ? nextLabel() : 'つぎの 手がかりへ') : 'もう一度 考える'}</button>
+    ${correct ? '<button id="review">おはなしを 見る</button>' : ''}</div>`;
+  app.append(dialog);
+  addRuby(dialog);
+  dialog.onclose = () => {
+    const next = dialog.returnValue === 'next';
+    dialog.remove();
+    if (next && correct) step === 2 ? advance() : changeStep(step + 1);
+    else app.querySelector('#check')?.focus({preventScroll:true});
+  };
+  dialog.querySelector('#dialog-primary').onclick = () => dialog.close('next');
+  const review = dialog.querySelector('#review');
+  if (review) review.onclick = () => dialog.close();
+  dialog.showModal();
+}
+
+function finish() {
+  const level = questions[sequence[0]].level;
+  const next = nextQuestions(saved, lastSet);
+  show(`<div class="eyebrow">調査 おしまい！</div><h1>おはなしのヒント、<br>見つけられたね。</h1>
+    <div class="score">${results.length}問</div><p>最後まで 考えた おはなしの数</p>
+    <div class="note"><p>そのまま 見つけた　${results.filter(r=>!r.helped).length}問<br>考えなおして 見つけた　${results.filter(r=>r.helped).length}問</p></div>
+    <div class="actions">${next.length ? '<button class="primary" id="continue">つぎの チャレンジへ</button>' : ''}
+    <button id="again">おはなしを えらぶ</button></div>`);
+  if (next.length) app.querySelector('#continue').onclick = () => start(next);
+  app.querySelector('#again').onclick = () => chooseLevel(level);
+}
+
+function parents() {
+  stopVoice();
+  app.innerHTML = `<h1 tabindex="-1">おうちの方へ</h1><div class="note"><h2>計算の前に、何を聞かれたか考える</h2>
+    <p>小学１年生向けの文章題${questions.length}問を５段階に分けました。１回のチャレンジは最大５問です。聞かれていることを選び、式を組み立ててから答えます。足し算だけの式は、数字の順序を入れ替えても正解です。</p>
+    <p>「この数字は何の数？」「どうしてこの記号にしたの？」と聞いてみてください。同じりんごとみかんでも、全部の数と、どちらがいくつ多いかでは式が変わります。</p>
+    <h2>読み聞かせ</h2><p>「おはなしを聞く」で問題文を再生します。${narratedQuestions.size}問には録音があり、ほかの問題にはブラウザの日本語読み上げを使います。使える音声は端末によって異なります。</p>
+    <h2>この端末の記録</h2><p id="record-count" role="status"></p><p class="muted">答えに正解すると、このブラウザに記録します。「そのまま見つけた」は３段階を通して誤答がなかった問題です。</p>
+    <button id="clear">記録を消す</button></div><div class="actions"><button id="return" class="primary">もどる</button></div>`;
+  const count = app.querySelector('#record-count');
+  const clear = app.querySelector('#clear');
+  function updateCount() {
+    const total = Object.keys(saved).length;
+    count.textContent = total + ' / ' + questions.length + '問に正解しました。';
+    clear.disabled = total === 0;
+  }
+  updateCount();
+  clear.onclick = () => {
+    if (!window.confirm('このブラウザの学習記録をすべて消しますか？')) return;
+    try { localStorage.removeItem(lastSetKey); localStorage.removeItem(storageKey); }
+    catch { count.textContent = '記録を消せませんでした。ブラウザの設定を確認してください。'; return; }
+    lastSet = null;
+    saved = {};
+    updateCount();
+  };
+  app.querySelector('#return').onclick = home;
+  app.querySelector('h1').focus();
+  window.scrollTo(0,0);
+}
+
+window.addEventListener('storage', event => {
+  if (event.key === storageKey || event.key === lastSetKey || event.key === null) {
+    saved = readProgress();
+    try { lastSet = localStorage.getItem(lastSetKey); } catch {}
+    if (app.querySelector('#start')) home();
+    else if (app.querySelector('#record-count')) parents();
+  }
+});
+
+document.querySelector('#home').onclick = e => { e.preventDefault(); home(); };
+document.querySelector('#parent').onclick = parents;
+addRuby(document.querySelector('header'));
+home();

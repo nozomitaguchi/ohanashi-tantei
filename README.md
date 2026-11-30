@@ -13,9 +13,13 @@
 
 ## GitHub Pages
 mainブランチの / (root) を公開します。このフォルダ内のファイルとaudio・assetsフォルダを一緒に配置してください。
-音声はGoogle AI Studioで生成したWAVです。公開サイトにAPIキーは不要です。未生成の問題では再生ボタンが無効になっています。
-文章を変更するときは対応する音声も作り直してください。app.jsのnarratedQuestionsは音声がある問題の0始まりの番号です。
-記録はブラウザのlocalStorageだけに保存します。
+音声はGoogle AI Studioで生成したWAVです。公開サイトにAPIキーは不要です。録音がない問題では、対応端末の日本語読み上げを使います。
+文章を変更するときは対応する音声も作り直してください。learning.jsのnarratedQuestionsは音声がある問題の0始まりの番号です。
+答えを確定した時点でブラウザに正解を記録します。ホームからは直前のチャレンジの未正解の問題を優先し、一覧からは解き直せます。
+
+問題文・式・選択肢は questions.js、ふりがなは readings.js にあります。配列の添字は既存の学習記録と録音に対応するため、追加時は末尾に置き、表示順は level と order で指定してください。
+
+動作確認はリポジトリ直下で `node scripts/check-questions.cjs` と `node scripts/check-readings.cjs` を実行します。
 
 問題文を改訂した際は、古い音声を有効のままにせず、narratedQuestionsから外して再生成してください。
 

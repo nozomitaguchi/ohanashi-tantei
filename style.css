@@ -23,3 +23,37 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-o
 .ot-result-illust{max-height:180px;object-fit:contain}
 .ot-parent-article h2{margin-top:1.6em;font-size:1.25rem}
 @media(max-width:600px){.ot-level-grid,.ot-play-grid{grid-template-columns:minmax(0,1fr)}.ot-section-head{flex-wrap:wrap}.ot-step-tabs{gap:2px}.ot-container{padding-inline:14px}.ot-hero-visual img{max-height:180px;object-fit:contain}}
+
+/* Soften the printed illustration into the surrounding paper. */
+.ot-hero-visual img{
+  -webkit-mask-image:radial-gradient(ellipse 68% 67% at center,#000 56%,transparent 99%);
+  mask-image:radial-gradient(ellipse 68% 67% at center,#000 56%,transparent 99%);
+}
+.cover-copy .ot-eyebrow{margin-bottom:12px}
+.cover-resume{margin:8px 0 0;color:var(--ot-ink-soft);font-size:.85rem}
+.ot-hero+.ot-section-head{margin:24px 0 14px;align-items:center}
+.ot-hero+.ot-section-head h2{margin:0;font-size:1.25rem}
+@media(max-width:780px){
+  .ot-hero{justify-items:center;gap:0;text-align:center;padding:12px 0 24px}
+  .ot-hero-visual img{width:min(58vw,240px);height:auto;max-height:none}
+  .cover-copy{width:100%;max-width:26rem}
+  .cover-copy .ot-eyebrow{padding:2px 12px;margin:4px 0 8px}
+  .ot-hero-title{font-size:clamp(1.6rem,6.3vw,2rem);margin:0;line-height:1.6}
+  .ot-hero-sub{margin:8px 0 14px;font-size:1rem;line-height:1.95}
+  .cover-copy .ot-primary-btn{width:min(100%,18rem);min-height:50px;padding:10px 20px;box-shadow:0 3px 8px rgba(30,36,48,.12)}
+}
+@media(max-width:600px){
+  .ot-container,.ot-header-inner{padding-inline:clamp(16px,5vw,24px)}
+  .ot-header-inner{padding-block:8px}
+  .ot-brand{gap:6px}.ot-brand-title{font-size:1.1rem}
+  .ot-brand-icon{width:34px;height:34px}
+  #parent{padding:6px 12px}
+  .ot-hero+.ot-section-head{margin:20px 0 12px}
+  .ot-level-grid{gap:10px}
+  .ot-level-card[data-level]{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;padding:14px 16px;align-items:center}
+  .ot-level-card[data-level] .ot-level-badge{align-self:center}
+  .ot-level-card[data-level] .ot-progress-label,.ot-level-card[data-level] .ot-progress-track{grid-column:2;margin:0}
+}
+@media(max-width:780px) and (max-height:700px){
+  .ot-hero-visual img{width:160px}
+}

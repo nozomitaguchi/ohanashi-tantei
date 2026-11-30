@@ -59,10 +59,10 @@ function home() {
   stopVoice();
   const next = nextQuestions(saved, lastSet);
   const started = lastSet !== null || Object.keys(saved).length > 0;
-  show(`<section class="ot-hero"><div><div class="ot-eyebrow">小１の 文章題</div>
+  show(`<section class="ot-hero"><div class="cover-copy"><div class="ot-eyebrow">小１の 文章題</div>
     <h1 class="ot-hero-title">おはなしの中に、<br>ヒントがある。</h1><p class="ot-hero-sub">おはなしをよんで、式をつくろう。</p>
     <button class="ot-primary-btn" id="start">${!next.length ? 'もう一度 あそぶ' : started ? 'つづきから はじめる' : '５問から はじめる'}</button>
-    <p class="muted">${next.length && started ? 'つぎは レベル ' + questions[next[0]].level + ' の ' + next.length + '問' : 'じぶんの ペースで、１問ずつ。'}</p></div>
+    ${next.length && started ? `<p class="cover-resume">つぎは レベル ${questions[next[0]].level} の ${next.length}問</p>` : ''}</div>
     <div class="ot-hero-visual"><img class="ot-illust-blend" src="assets/hero-cat-detective.jpg" alt="チェックのぼうしをかぶり、虫めがねをのぞくねこの探偵"></div></section>
     <div class="ot-section-head"><h2>レベルを えらぶ</h2><span class="muted">全５レベル · 50問</span></div>
     <div class="ot-level-grid">${levels.map((name, i) => card('level', i + 1, 'レベル ' + (i + 1), name, sessions(i + 1).flat())).join('')}</div>`);

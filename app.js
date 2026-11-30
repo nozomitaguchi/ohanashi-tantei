@@ -57,13 +57,13 @@ function home() {
   stopVoice();
   const next = nextQuestions(saved, lastSet);
   const started = lastSet !== null || Object.keys(saved).length > 0;
-  show(`<section class="hero"><div><div class="eyebrow">ことばから、答えを見つけよう。</div>
-    <h1>おはなしの中に、<br>ヒントがある。</h1><p>よんで、式をつくって、考える。<br>きみも今日から、おはなし探偵。</p>
+  show(`<section class="hero"><div><div class="eyebrow">小１の 文章題</div>
+    <h1>おはなしの中に、<br>ヒントがある。</h1><p>おはなしをよんで、式をつくろう。</p>
     <button class="primary" id="start">${!next.length ? 'もう一度 あそぶ' : started ? 'つづきから はじめる' : '５問から はじめる'}</button>
     <p class="muted">${next.length && started ? 'つぎは レベル ' + questions[next[0]].level + ' の ' + next.length + '問' : 'じぶんの ペースで、１問ずつ。'}</p></div>
-    <div class="art"><img src="assets/notebook.svg" alt="くだものをかいたノートと虫めがね"></div></section>
-    <div class="topline"><h2>少しずつ レベルアップ</h2><span class="muted">小１の 文章題</span></div>
-    <div class="grid level-grid">${levels.map((name, i) => card('level', i + 1, 'LEVEL ' + (i + 1), name, sessions(i + 1).flat())).join('')}</div>`);
+    <div class="art"><img src="assets/detective.webp" alt="チェックのぼうしをかぶり、虫めがねをのぞくねこの探偵"></div></section>
+    <div class="topline"><h2>レベルを えらぶ</h2><span class="muted">全５レベル · 50問</span></div>
+    <div class="grid level-grid">${levels.map((name, i) => card('level', i + 1, 'レベル ' + (i + 1), name, sessions(i + 1).flat())).join('')}</div>`);
   app.querySelector('#start').onclick = () => start(next.length ? next : sessions(1)[0]);
   app.querySelectorAll('[data-level]').forEach(b => b.onclick = () => chooseLevel(Number(b.dataset.level)));
 }
@@ -71,7 +71,7 @@ function home() {
 function chooseLevel(level) {
   stopVoice();
   const sets = sessions(level);
-  show(`<div class="topline"><span class="eyebrow">LEVEL ${level} / ${sets.flat().length}問</span><button id="level-back">もどる</button></div>
+  show(`<div class="topline"><span class="eyebrow">レベル ${level} / ${sets.flat().length}問</span><button id="level-back">もどる</button></div>
     <h1 class="level-heading">${levels[level - 1]}</h1><p>チャレンジを えらぼう。とけた 問題も、もう一度 あそべるよ。</p>
     <div class="grid session-grid">${sets.map((ids, i) => card('session', i, 'おはなし ' + (5*i+1) + '〜' + (5*i+ids.length), 'チャレンジ ' + (i+1), ids)).join('')}</div>`);
   app.querySelector('#level-back').onclick = home;

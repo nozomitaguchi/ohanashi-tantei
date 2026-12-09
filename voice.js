@@ -68,7 +68,7 @@ function listen() {
   }
 
   if (narratedQuestions.has(id)) {
-    play(new Audio('audio/' + String(id + 1).padStart(2, '0') + '.wav'), true);
+    play(new Audio('audio/' + String(id + 1).padStart(2, '0') + '.mp3'), true);
   } else if (canReadStory()) speak();
 }
 synth?.addEventListener?.('voiceschanged', refreshVoiceButton);

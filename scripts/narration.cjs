@@ -10,10 +10,31 @@ const { questions } = load('questions.js', 'questions');
 const { narratedQuestions } = load('learning.js', 'narratedQuestions');
 const { readings, rubyPattern } = load('readings.js', 'readings, rubyPattern');
 
+// 数＋助数詞は かなで読ませる（「8こ」を「はちこ」、「1こずつ」を「ひとつずつ」と読むゆれを なくす）。
+const NUM = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+function kanaNumber(n) { return n < 10 ? NUM[n] : (n >= 20 ? NUM[Math.floor(n / 10)] : '') + 'じゅう' + NUM[n % 10]; }
+const COUNTERS = {
+  'こ': n => {
+    const last = n % 10, tens = n - last, small = { 1: 'いっこ', 6: 'ろっこ', 8: 'はっこ' };
+    if (last === 0) return (tens > 10 ? NUM[tens / 10] : '') + 'じゅっこ';
+    return small[last] ? (tens ? kanaNumber(tens) : '') + small[last] : kanaNumber(n) + 'こ';
+  },
+  'まい': n => kanaNumber(n) + 'まい',
+  'わ': n => kanaNumber(n) + 'わ',
+  'ひき': n => ({ 1: 'いっぴき', 3: 'さんびき', 6: 'ろっぴき', 8: 'はっぴき', 10: 'じゅっぴき' })[n] || kanaNumber(n) + 'ひき',
+  'さつ': n => ({ 1: 'いっさつ', 8: 'はっさつ', 10: 'じゅっさつ' })[n] || kanaNumber(n) + 'さつ',
+  'きれ': n => ({ 4: 'よきれ' })[n] || kanaNumber(n) + 'きれ',
+  'つう': n => ({ 1: 'いっつう', 8: 'はっつう', 10: 'じゅっつう' })[n] || kanaNumber(n) + 'つう',
+  'ページ': n => ({ 1: 'いちページ', 8: 'はちページ', 10: 'じゅっページ' })[n] || kanaNumber(n) + 'ページ',
+  'つ': n => ({ 1: 'ひとつ', 2: 'ふたつ', 3: 'みっつ', 4: 'よっつ', 5: 'いつつ', 6: 'むっつ', 7: 'ななつ', 8: 'やっつ', 9: 'ここのつ', 10: 'とお' })[n],
+};
+const COUNTER_RE = new RegExp('(\\d+)(' + Object.keys(COUNTERS).sort((a, b) => b.length - a.length).join('|') + ')', 'g');
+
 function spoken(id) {
   return questions[id].t
     .replace(rubyPattern, m => readings[m])
     .replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0))
+    .replace(COUNTER_RE, (all, n, c) => COUNTERS[c](Number(n)) || all)
     .replace(/\s*\n\s*/g, '')
     .replace(/ +/g, ' ')
     .trim();

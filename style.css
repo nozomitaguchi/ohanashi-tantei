@@ -158,3 +158,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-o
 .self-answer table.rooms td,.sheet-answer table.rooms td{width:84px;height:44px;font-size:.85rem}
 .ot-result-card .parent-tip{max-width:34rem;margin:12px auto 0}.ot-result-card .parent-tip li{margin-bottom:4px;line-height:1.8;font-family:var(--ot-font-body)}
 @media(max-width:600px){.match-play{gap:8px 10px}.num-pad{grid-template-columns:repeat(4,1fr)}.sheet-list{grid-template-columns:1fr}}
+
+/* 子どもが読む文は、ことばの途中（「花/だん」「ぜ/んぶ」）で折り返さず、分かち書きの空白で折り返す。
+   空白のない長い文だけは、はみ出さないように どこででも折り返す。おうちの方むけの説明は ふつうの折り返し。 */
+#app { word-break: keep-all; overflow-wrap: anywhere; }
+#app .ot-parent-article, #app .parent-tip, #app .print-banner { word-break: normal; overflow-wrap: normal; }

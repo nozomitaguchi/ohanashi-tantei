@@ -1,9 +1,9 @@
-"""AI Studio でまとめて作った読み上げ音声を、1問ずつの audio/NN.wav に切る。
+"""AI Studio でまとめて作った読み上げ音声を、1問ずつの audio/NN.mp3 に切る（ffmpeg で mp3・64kbps にする）。
   python3 scripts/split-narration.py <ダウンロードした.wav> 12 13 14 ...
-番号は narration.cjs と同じ 0はじまり（12 → audio/13.wav）。
+番号は narration.cjs と同じ 0はじまり（12 → audio/13.mp3）。
 切り方は みのまわり図鑑の split_batch.py と同じ：無音の候補から、文字数に合う切れ目を動的計画法で選ぶ。
 ただし問題と問題のあいだの間は、文と文のあいだの間と同じくらい短くなることがあるので、まず「文」ごとに合わせてから問題ごとにまとめる。"""
-import json, pathlib, re, subprocess, sys, wave
+import json, pathlib, re, subprocess, sys, tempfile, wave
 import numpy as np
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -73,9 +73,12 @@ if __name__ == '__main__':
     print('(秒, 1秒あたりの文字数, つぎとの無音[10ms], 文の頭)  文字数が ほかと大きくちがう所は、切れ目がずれている')
     mid = float(np.median([row[1] for row in info]))
     for i, y, row in zip(ids, clips, info):
-        with wave.open(str(root / 'audio' / f'{i + 1:02d}.wav'), 'wb') as o:
-            o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
-            o.writeframes((y * 0.95 * 32767).astype('<i2').tobytes())
-        print(f'{i + 1:02d}.wav', row, '' if 0.85 <= row[1] / mid <= 1.15 else '← 要確認')
+        with tempfile.NamedTemporaryFile(suffix='.wav') as tmp:
+            with wave.open(tmp.name, 'wb') as o:
+                o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
+                o.writeframes((y * 0.95 * 32767).astype('<i2').tobytes())
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp.name, '-map_metadata', '-1', '-ac', '1', '-ar', '24000',
+                            '-c:a', 'libmp3lame', '-b:a', '64k', str(root / 'audio' / f'{i + 1:02d}.mp3')], check=True)
+        print(f'{i + 1:02d}.mp3', row, '' if 0.85 <= row[1] / mid <= 1.15 else '← 要確認')
     short = [(f'{i + 1:02d}', row[2]) for i, row in zip(ids, info) if row[2] is not None and row[2] < 35]
     print('短い無音で切った所:', short or 'なし')

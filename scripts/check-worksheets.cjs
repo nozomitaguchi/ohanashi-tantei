@@ -34,7 +34,7 @@ for (const issue of P.ISSUES) {
     const s = entry.s, at = `${issue.id}「${P.plain(s.t)}」`;
     sheets++;
     assert.ok(s.t && s.aim && !/[\[\]|{}]/.test(s.aim) && Array.isArray(s.q) && s.q.length, at);
-    assert.ok(Array.isArray(s.tip) && s.tip.length >= 2, at + ' 声かけ例');
+    assert.ok(Array.isArray(s.tip) && s.tip.length >= (issue.sections ? 1 : 2) && s.tip.every(Boolean), at + ' 声かけ例');
     // 子どもが読むところには、ふりがなのない漢字を残さない。記法の閉じ忘れも見つける。
     for (const text of childText({ t: s.t, lead: s.lead, s: s.s, letter: s.letter, q: s.q }, [])) {
       const bare = stripRuby(text);

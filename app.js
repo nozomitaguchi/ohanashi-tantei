@@ -66,11 +66,13 @@ function home() {
     <div class="ot-hero-visual"><img class="ot-illust-blend" src="assets/hero-cat-detective.jpg" alt="チェックのぼうしをかぶり、虫めがねをのぞくねこの探偵"></div></section>
     <div class="ot-section-head"><h2>レベルを えらぶ</h2><span class="muted">全５レベル · 50問</span></div>
     <div class="ot-level-grid">${levels.map((name, i) => card('level', i + 1, 'レベル ' + (i + 1), name, sessions(i + 1).flat())).join('')}</div>
+    ${window.sheetHomeSection ? sheetHomeSection() : ''}
     <a class="print-banner" href="print.html"><span class="ot-level-badge">プリント</span>
     <strong>えんぴつで じっくり 考える プリントも あるよ</strong>
     <span class="muted">まいつき 28まい。PDFを ダウンロード（こたえ・声かけガイドつき）</span></a>`);
   app.querySelector('#start').onclick = () => start(next.length ? next : sessions(1)[0]);
   app.querySelectorAll('[data-level]').forEach(b => b.onclick = () => chooseLevel(Number(b.dataset.level)));
+  window.bindSheetHome?.(app);
 }
 
 function chooseLevel(level) {
@@ -262,14 +264,16 @@ function parents() {
     <h2>読み聞かせ</h2><p>「おはなしを聞く」で問題文を再生します。${narratedQuestions.size}問には録音があり、ほかの問題にはブラウザの日本語読み上げを使います。使える音声は端末によって異なります。</p>
     <h2>この端末の記録</h2><p id="record-count" role="status"></p><p class="muted">答えに正解すると、このブラウザに記録します。「そのまま見つけた」は３段階を通して誤答がなかった問題です。</p>
     <button class="ot-ghost-btn" id="clear">記録を消す</button>
+    <h2>よんで かんがえる</h2><p>プリントと同じお話を、画面で１問ずつ解けます。○×、順番、線つなぎ、表、時計、推理、数の迷路などは、その場で答え合わせをします。文で答える問題は、答えの例を見て、お子さんと一緒に確かめてください。</p>
     <h2>印刷して使うプリント</h2><p>紙に書いて取り組めるプリントを、月ごとに28まい用意しています。文章題のほか、読みとり・表・時計・推理パズルも入っています。<a href="print.html">プリントの一覧</a>から、A4のPDFと「解答例・声かけガイド」をダウンロードできます。</p></div><div class="actions"><button id="return" class="ot-primary-btn">もどる</button></div></article>`;
   OhanashiUI.playViewTransition(app);
   const count = app.querySelector('#record-count');
   const clear = app.querySelector('#clear');
   function updateCount() {
     const total = Object.keys(saved).length;
-    count.textContent = total + ' / ' + questions.length + '問に正解しました。';
-    clear.disabled = total === 0;
+    const sheets = window.sheetRecordCount ? sheetRecordCount() : 0;
+    count.textContent = total + ' / ' + questions.length + '問に正解しました。' + (sheets ? '「よんで かんがえる」は ' + sheets + 'まい 終わりました。' : '');
+    clear.disabled = total === 0 && sheets === 0;
   }
   updateCount();
   clear.onclick = () => {
@@ -278,6 +282,7 @@ function parents() {
     catch { count.textContent = '記録を消せませんでした。ブラウザの設定を確認してください。'; return; }
     lastSet = null;
     saved = {};
+    window.clearSheetRecords?.();
     updateCount();
   };
   app.querySelector('#return').onclick = home;

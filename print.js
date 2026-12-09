@@ -38,12 +38,12 @@
     let current = issues.find(i => '#' + i.id === location.hash) || issues[0];
     app.className = 'ot-container';
     app.innerHTML = `<section class="pr-hero"><h1>プリントで、じっくり 考える。</h1>
-      <p>お話を読んで、式をつくったり、わけを書いたり、ヒントから推理したり。小学１年生向けのプリントを、月ごとに28まい用意しました。A4で印刷できるPDFと、答え合わせに使える「解答例・声かけガイド」をダウンロードできます。</p></section>
+      <p>お話を読んで、式をつくったり、わけを書いたり、ヒントから推理したり。小学１年生向けのプリントを、月ごとの号（各28まい）、アプリと同じ文章題50まい、迷路や推理のパズルドリルで用意しました。A4で印刷できるPDFと、答え合わせに使える「解答例・声かけガイド」をダウンロードできます。</p></section>
       <div class="pr-tabs" role="tablist" aria-label="プリントの 月">${issues.map(i => `<button role="tab" id="tab-${i.id}" data-id="${i.id}"><b>${i.label}</b><span>${esc(OTPrint.plain(i.title).replace(/\n/g, '、'))}</span></button>`).join('')}</div>
       <section class="pr-file" role="tabpanel" tabindex="-1"></section>
       <section class="pr-about"><h2>おうちの方へ</h2>
-      <p>１か月ぶんは、週ごとのテーマにそった「きほん」16まいと「チャレンジ」4まい、すきなときに取り組める「おまけ」8まいです。１日１まいが目安ですが、全部やる必要はありません。算数（たし算・ひき算・大きい数・時計・表）、国語（読みとり・順序・気持ち・手紙）、推理パズルをまぜています。</p>
-      <p>画面で式を組み立てる練習は<a href="./">おはなし探偵（文章題50問）</a>でできます。プリントは、ご家庭や学校で自由に印刷してお使いください。</p></section>`;
+      <p>月ごとの号は、週ごとのテーマにそった「きほん」16まいと「チャレンジ」4まい、すきなときに取り組める「おまけ」8まいです。4〜6月号はひらがなだけで、10までの数から始めます。１日１まいが目安ですが、全部やる必要はありません。「文章題50」はアプリと同じ問題、「パズル」は迷路・推理・ビンゴなどの類題集です。</p>
+      <p>同じお話は、<a href="./">おはなし探偵</a>の「よんで かんがえる」で、画面でも１問ずつ解けます。プリントは、ご家庭や学校で自由に印刷してお使いください。</p></section>`;
     const panel = app.querySelector('.pr-file');
     function open(issue, focus) {
       current = issue;

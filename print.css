@@ -142,6 +142,14 @@ table.chart td { width: 16.4mm; height: calc(8.6mm + var(--chx, 0mm)); border: 1
 .clocks svg { width: 34mm; height: 34mm; display: block; margin: 0 auto; font-family: var(--maru); }
 .clocks figcaption { font-size: 12.5pt; line-height: 1.9; white-space: nowrap; }
 .clocks i { width: 26mm; height: 9mm; border-bottom: 1.5px solid var(--k); vertical-align: bottom; margin-left: 1.5mm; }
+.pics { display: flex; flex-direction: column; gap: 1.6mm; }
+.pics > div { display: flex; align-items: center; gap: 4mm; }
+.pics b { font: 700 .86em/1.5 var(--maru); min-width: 26mm; }
+.pics .ic { width: 10.5mm; height: 10.5mm; margin-right: 1.4mm; vertical-align: middle; }
+.pics.line { flex-direction: row; align-items: center; gap: 3mm; }
+.pics.line span { font: 700 .8em/1 var(--maru); color: var(--soft); }
+.pics.line .ic { width: 13mm; height: 13mm; margin: 0 1.5mm; }
+.pick .ic, .pickl .ic { width: 2.2em; height: 2.2em; }
 .tens { display: flex; flex-wrap: wrap; gap: 2mm 10mm; }
 .tens .tg b { font: 700 11.5pt/1.6 var(--maru); display: block; }
 .tens .tgi { display: flex; align-items: flex-end; gap: 2.4mm; flex-wrap: wrap; }

@@ -19,8 +19,9 @@ const SHOPS = [
 const ICONS = [['mikan', 'mochi', 'koma', 'tako'], ['mame', 'yuki', 'heart', 'tebukuro'], ['sakura', 'chou', 'tulip', 'tsukushi'], ['mikan', 'heart', 'sakura', 'koma'], ['yuki', 'tako', 'chou', 'mame'], ['tulip', 'mochi', 'tebukuro', 'tsukushi']];
 const MAZE_LEAD = '[左|ひだり][上|うえ]の スタートから、きまりに あう かずの マスを たどって、\n[右|みぎ][下|した]の ゴールまで すすもう！\n（[上|うえ]・[下|した]・[左|ひだり]・[右|みぎ]の となりの マスに すすめます。ななめには すすめません）';
 
-function build(vol) {
+function build(vol, level) {
   let seed = 9000 + vol * 7919;
+  const easy = level === 'A', mid = level === 'B';   // A: 4〜5月（10までの数）、B: 6〜7月（10までの たし算・ひき算）
   const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
   const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const pick = a => a[Math.floor(rnd() * a.length)];
@@ -52,7 +53,7 @@ function build(vol) {
     }
     throw new Error(`maze ${n} ${start} ${step} ${len}`);
   }
-  const MAZES = [[2, 0, 4, 7, 5, 11], [5, 0, 4, 7, 5, 13], [3, 0, 4, 7, 5, 11], [-2, 30, 4, 7, 5, 13], [10, 0, 4, 7, 5, 11], [-5, 60, 4, 7, 5, 13], [4, 0, 4, 7, 6, 15], [-3, 60, 4, 7, 6, 17], [2, 1, 5, 9, 6, 19], [-10, 100, 4, 7, 5, 11]];
+  const MAZES = easy ? [[1, 1, 3, 5, 4, 7], [1, 1, 4, 7, 5, 9], [-1, 10, 3, 5, 4, 7], [2, 0, 3, 5, 4, 7]] : mid ? [[1, 3, 4, 7, 5, 11], [2, 0, 4, 7, 5, 9], [-1, 12, 4, 7, 5, 11], [-2, 20, 4, 7, 5, 9]] : [[2, 0, 4, 7, 5, 11], [5, 0, 4, 7, 5, 13], [3, 0, 4, 7, 5, 11], [-2, 30, 4, 7, 5, 13], [10, 0, 4, 7, 5, 11], [-5, 60, 4, 7, 5, 13], [4, 0, 4, 7, 6, 15], [-3, 60, 4, 7, 6, 17], [2, 1, 5, 9, 6, 19], [-10, 100, 4, 7, 5, 11]];
   const mazeSheets = shuffle(MAZES).map(([step, start, n1, len1, n2, len2], i) => {
     const s2 = step < 0 ? Math.max(start, -step * (len2 - 1)) : start, word = `${Math.abs(step)}ずつ ${step > 0 ? 'ふえる' : 'へる'}`;
     return { t: `かずの めいきゅう ${i + 1}`, aim: `算数：${Math.abs(step)}ずつ${step > 0 ? 'ふえる' : 'へる'}数`, lead: `「${word}」きまりの めいろです。\n` + MAZE_LEAD,
@@ -62,7 +63,7 @@ function build(vol) {
 
   /* ---- かくれた すうじ ---- */
   function hidden(names) {
-    const [A, B] = names, a = int(5, 15), b = int(3, 9), x = int(2, 8), n = k => P.ICONS[k][0];
+    const [A, B] = names, a = mid ? int(3, 6) : int(5, 15), b = mid ? int(1, 4) : int(3, 9), x = mid ? int(1, 3) : int(2, 8), n = k => P.ICONS[k][0];
     const first = rnd() < .5 ? [`{${A}} ＋ ${x} ＝ ${a + x} なら、{${A}} ＝ __ です。`, `${A}+${x}==${a + x}`] : [`${a + x} − {${A}} ＝ ${x} なら、{${A}} ＝ __ です。`, `${a + x}-${A}==${x}`];
     const dbl = rnd() < .5;
     const second = dbl ? [`{${B}} ＋ {${B}} ＝ ${b * 2} なので、{${B}} ＝ __ です。`, `${B}+${B}==${b * 2}`] : [`{${A}} ＋ {${B}} ＝ ${a + b} なので、{${B}} ＝ __ です。`, `${A}+${B}==${a + b}`];
@@ -128,10 +129,10 @@ function build(vol) {
   });
 
   /* ---- けいさん ビンゴ ---- */
-  function exprFor(v) { for (;;) { if (rnd() < .5) { const a = int(Math.max(1, v - 9), Math.min(9, v - 1)); if (a >= 1 && v - a >= 1 && v - a <= 9) return `${a}+${v - a}`; } else { const s = int(1, 9); if (v + s <= 20) return `${v + s}-${s}`; } } }
+  function exprFor(v) { for (;;) { if (mid) { if (rnd() < .5 && v >= 2) { const a = int(1, v - 1); return `${a}+${v - a}`; } const t = int(1, 10 - v); if (v + t <= 10 && t >= 1) return `${v + t}-${t}`; continue; } if (rnd() < .5) { const a = int(Math.max(1, v - 9), Math.min(9, v - 1)); if (a >= 1 && v - a >= 1 && v - a <= 9) return `${a}+${v - a}`; } else { const s = int(1, 9); if (v + s <= 20) return `${v + s}-${s}`; } } }
   function bingo() {
     for (;;) {
-      const target = int(7, 14), g = Array.from({ length: 3 }, () => Array(3).fill(null)), line = int(0, 7);
+      const target = mid ? int(5, 9) : int(7, 14), g = Array.from({ length: 3 }, () => Array(3).fill(null)), line = int(0, 7);
       const cells = line < 3 ? [0, 1, 2].map(c => [line, c]) : line < 6 ? [0, 1, 2].map(r => [r, line - 3]) : line === 6 ? [[0, 0], [1, 1], [2, 2]] : [[0, 2], [1, 1], [2, 0]];
       cells.forEach(([r, c]) => g[r][c] = exprFor(target));
       for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (!g[r][c]) g[r][c] = exprFor(rnd() < .25 ? target : target + pick([-2, -1, 1, 2]));
@@ -153,12 +154,19 @@ function build(vol) {
 
   /* ---- かずの ならび ---- */
   const seqSheets = Array.from({ length: 6 }, (_, i) => {
-    const steps = shuffle([[2, 0, 20], [5, 0, 30], [10, 0, 20], [-2, 20, 40], [-5, 40, 60], [-10, 80, 100], [3, 0, 12], [4, 0, 10], [-3, 24, 30]]).slice(0, 4);
+    const steps = shuffle(easy ? [[1, 1, 3], [-1, 8, 10], [1, 0, 2], [-1, 9, 10], [2, 0, 2]] : mid ? [[1, 4, 12], [-1, 12, 20], [2, 0, 4], [-2, 14, 20], [5, 0, 5]] : [[2, 0, 20], [5, 0, 30], [10, 0, 20], [-2, 20, 40], [-5, 40, 60], [-10, 80, 100], [3, 0, 12], [4, 0, 10], [-3, 24, 30]]).slice(0, 4);
     const q = steps.map(([d, lo, hi]) => { const s = d > 0 ? int(lo, hi) : int(Math.max(lo, -d * 7), hi), seq = Array.from({ length: 8 }, (_, n) => s + d * n); return { k: 'pattern', p: 'きまりを [見|み]つけて、あいて いる ところに かずを かきましょう。', noidx: true, seq, blanks: shuffle([2, 3, 4, 5, 6, 7]).slice(0, 3).sort(), note: `${Math.abs(d)}ずつ ${d > 0 ? 'ふえて' : 'へって'} います。` }; });
     return { t: `かずの ならびかた ${i + 1}`, aim: '算数：数の ならびの きまりを 見つける', lead: 'かずが、ある きまりで ならんで います。\nきまりを [見|み]つけて、あいて いる ところに かずを かこう。', q,
       tip: ['となりどうしの数を見て、「いくつ ふえた？」「いくつ へった？」を調べます。', 'きまりを言葉で説明できたら、数のならびを見る力がついています。'] };
   });
 
+  if (level) {   // 月ごとの号の「おまけ」8まい
+    const m = mazeSheets, l = logicSheets, r = roomSheets, q = seqSheets, list = easy
+      ? [m[0], m[1], m[2], l[0], l[1], r[0], q[0], q[1]]
+      : [m[0], m[1], hiddenSheets[0], l[0], l[4], r[0], q[0], bingoSheets[0]];
+    const count = {};
+    return list.map(sh => { const base = sh.t.replace(/ \d+$/, ''); count[base] = (count[base] || 0) + 1; return { ...sh, t: base + (list.filter(x => x.t.replace(/ \d+$/, '') === base).length > 1 ? ' ' + '①②③'[count[base] - 1] : '') }; });
+  }
   return {
     id: 'drill-' + String(vol).padStart(2, '0'), label: 'パズル' + vol, title: 'パズルドリル ' + vol, count: `パズル ${mazeSheets.length + hiddenSheets.length + logicSheets.length + roomSheets.length + shopSheets.length + bingoSheets.length + clockSheets.length + seqSheets.length}まい`,
     sections: [
@@ -168,6 +176,15 @@ function build(vol) {
       { title: 'とけい', tag: 'とけい', kind: 'om', sheets: clockSheets }, { title: 'かずの ならびかた', tag: 'ならび', kind: 'ki', sheets: seqSheets }
     ]
   };
+}
+// node scripts/make-drills.cjs --extra 2027-04:A 2027-05:A 2027-06:B … → worksheets/extra.js（月ごとの号の おまけ）
+if (process.argv[2] === '--extra') {
+  const out = {};
+  for (const spec of process.argv.slice(3)) { const [id, level] = spec.split(':'); out[id] = build(Number(id.replace('-', '')) % 9973, level); }
+  const file = path.join(__dirname, '..', 'worksheets', 'extra.js');
+  fs.writeFileSync(file, `// scripts/make-drills.cjs --extra ${process.argv.slice(3).join(' ')} で作った、月ごとの号の「おまけ」。手で直さず作り直してください。\nvar OT_EXTRA = ${JSON.stringify(out)};\n`);
+  console.log('extra.js', Object.keys(out).join(' '), (fs.statSync(file).size / 1024).toFixed(0) + ' KB');
+  process.exit(0);
 }
 for (const vol of process.argv.slice(2).map(Number)) {
   const issue = build(vol), file = path.join(__dirname, '..', 'worksheets', issue.id + '.js');

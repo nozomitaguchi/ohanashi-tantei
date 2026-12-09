@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
 const P = require('../worksheets/render.js');
+vm.runInThisContext(fs.readFileSync('worksheets/extra.js', 'utf8'), { filename: 'extra.js' });
 for (const f of fs.readdirSync('worksheets').filter(f => /^(\d{4}-\d{2}|drill-\d+)\.js$/.test(f)).sort()) vm.runInThisContext(fs.readFileSync('worksheets/' + f, 'utf8'), { filename: f });
 // アプリの文章題から作る本（books.js）は、questions.js と learning.js の内容を使う。
 vm.runInThisContext(['questions.js', 'learning.js', 'worksheets/books.js'].map(f => fs.readFileSync(f, 'utf8')).join('\n'), { filename: 'books' });

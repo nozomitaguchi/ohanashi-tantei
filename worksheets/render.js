@@ -19,6 +19,11 @@
     sakura: ['さくら', `<g fill="#F6B9C6" ${S}><ellipse cx="16" cy="8" rx="4.2" ry="5.5"/><ellipse cx="16" cy="8" rx="4.2" ry="5.5" transform="rotate(72 16 16)"/><ellipse cx="16" cy="8" rx="4.2" ry="5.5" transform="rotate(144 16 16)"/><ellipse cx="16" cy="8" rx="4.2" ry="5.5" transform="rotate(216 16 16)"/><ellipse cx="16" cy="8" rx="4.2" ry="5.5" transform="rotate(288 16 16)"/></g><circle cx="16" cy="16" r="2.6" fill="#D99B26" ${S}/>`],
     chou: ['ちょうちょ', `<path d="M16 16C12 6 4 5 4 11s6 7 12 5zM16 16c4-10 12-11 12-5s-6 7-12 5z" fill="#F2C94C" ${S}/><path d="M16 16c-4 2-8 5-6 9s6 0 6-9zM16 16c4 2 8 5 6 9s-6 0-6-9z" fill="#F2C94C" ${S}/><path d="M16 10v14M16 10l-3-5M16 10l3-5" fill="none" ${S}/>`],
     tulip: ['チューリップ', `<path d="M16 17v12M16 26c-4 0-7-3-7-6 4 0 7 2 7 6zM16 26c4 0 7-3 7-6-4 0-7 2-7 6z" fill="#3B8A72" ${S}/><path d="M9 5l4 3 3-5 3 5 4-3v7c0 4-3 6-7 6s-7-2-7-6z" fill="#D95D39" ${S}/>`],
+    ichigo: ['いちご', `<path d="M16 29C8 25 5 18 6 12c1-4 5-5 10-3 5-2 9-1 10 3 1 6-2 13-10 17z" fill="#E0483A" ${S}/><path d="M10 9c2-4 4-5 6-2 2-3 4-2 6 2-2 1-4 1-6 0-2 1-4 1-6 0z" fill="#3B8A72" ${S}/><path d="M11 15h.1M16 14h.1M21 15h.1M13 20h.1M19 20h.1M16 24h.1" stroke="#FBF1DA" stroke-width="1.6" stroke-linecap="round"/>`],
+    kasa: ['かさ', `<path d="M3 16C4 8 10 4 16 4s12 4 13 12c-2-2-4-2-6 0-2-2-5-2-7 0-2-2-5-2-7 0-2-2-4-2-6 0z" fill="#4A6FA5" ${S}/><path d="M16 4v21c0 4-5 4-5 0" fill="none" ${S}/>`],
+    hoshi: ['ほし', `<path d="M16 3l3.8 8.2 9 1-6.7 6 1.9 8.8L16 22.4 8 27l1.9-8.8-6.7-6 9-1z" fill="#F2C94C" ${S}/>`],
+    sakana: ['さかな', `<path d="M3 16c4-7 13-9 20-3l6-5v16l-6-5c-7 6-16 4-20-3z" fill="#7DBFA8" ${S}/><circle cx="9" cy="14.5" r="1.3" fill="#1E2430"/><path d="M14 12c2 2.5 2 5.5 0 8" fill="none" ${S}/>`],
+    kaeru: ['かえる', `<ellipse cx="16" cy="19" rx="12" ry="9" fill="#6DB56D" ${S}/><circle cx="10" cy="9" r="4.2" fill="#6DB56D" ${S}/><circle cx="22" cy="9" r="4.2" fill="#6DB56D" ${S}/><circle cx="10" cy="9" r="1.4" fill="#1E2430"/><circle cx="22" cy="9" r="1.4" fill="#1E2430"/><path d="M10 20c4 3 8 3 12 0" fill="none" ${S}/>`],
     tsukushi: ['つくし', `<path d="M16 14v16" stroke="#C9A36B" stroke-width="4" stroke-linecap="round"/><path d="M12 22h8M12 27h8" ${S}/><ellipse cx="16" cy="9" rx="5" ry="7.5" fill="#B5814A" ${S}/><path d="M13 7h.1M18 6h.1M16 10h.1M13 12h.1M19 11h.1" stroke="#1E2430" stroke-width="1.6" stroke-linecap="round"/>`]
   };
   const icon = k => ICONS[k] ? `<svg class="ic" viewBox="0 0 32 32" role="img" aria-label="${ICONS[k][0]}">${ICONS[k][1]}</svg>` : '{' + k + '}';
@@ -245,6 +250,11 @@
         return [`答えが ${b.target} になる式：` + b.g.flat().filter(e => evalExpr(e) === b.target).map(fmtExpr).join('、'), 'そろう れつ：' + lines.join('、')];
       },
       lines: b => { const hit = b.g.map(r => r.map(e => evalExpr(e) === b.target)), n = b.g.length; let c = 0; for (let i = 0; i < n; i++) { if (hit[i].every(Boolean)) c++; if (hit.every(r => r[i])) c++; } if (hit.every((r, i) => r[i])) c++; if (hit.every((r, i) => r[n - 1 - i])) c++; return c; }
+    },
+    // 絵を ならべて 数えさせる。rows = [[アイコン名, 数, ラベル]]、line = [アイコン名…]（ひだりから みぎへ 1れつ）
+    pics: {
+      html: b => b.line ? `<div class="pics line"><span>ひだり</span>${b.line.map(icon).join('')}<span>みぎ</span></div>`
+        : `<div class="pics">${b.rows.map(r => `<div>${r[2] ? `<b>${rb(r[2])}</b>` : ''}<span>${icon(r[0]).repeat(r[1])}</span></div>`).join('')}</div>`
     },
     tens: {
       html: b => `<div class="tens">${b.items.map(it => `<div class="tg"><b>${rb(it.label)}</b><div class="tgi">${Array.from({ length: it.tens }, () => `<span class="ten">${'<i></i>'.repeat(10)}</span>`).join('')}<span class="ones">${'<i></i>'.repeat(it.ones)}</span></div></div>`).join('')}</div>`

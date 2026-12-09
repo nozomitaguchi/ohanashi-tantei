@@ -80,3 +80,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-o
   .ot-tile-grid,.ot-numpad{gap:6px}
   .ot-numpad{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
 }
+
+/* ホームから プリント（print.html）への 入り口 */
+.print-banner{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;margin-top:18px;padding:16px 20px;border:1.5px dashed var(--ot-border-strong);border-radius:var(--ot-radius-md);background:var(--ot-surface);color:var(--ot-ink);text-decoration:none;line-height:1.7}
+.print-banner .ot-level-badge{grid-row:span 2;background:var(--ot-sage-soft);color:#256350}
+.print-banner strong{font-size:1.05rem}
+.print-banner:hover{border-style:solid;border-color:var(--ot-ink)}
+.ot-parent-article a{color:inherit;font-weight:700;text-underline-offset:4px}
+@media(max-width:600px){.print-banner{grid-template-columns:1fr}.print-banner .ot-level-badge{grid-row:auto;justify-self:start}}

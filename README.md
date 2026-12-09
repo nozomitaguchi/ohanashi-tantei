@@ -55,3 +55,11 @@ build-pdf.cjs は print.html をそのまま印刷し、紙面からはみ出し
 index.htmlに説明・OGP・Twitterカード・構造化データを設定しています。
 assets/share.pngは1200×630の共有画像です。assets/apple-touch-icon.pngは180×180のiPad用アイコンです。
 Safariの共有メニューから「ホーム画面に追加」でアイコンを追加できます。ネット接続が必要です。
+
+## 読み上げ音声の作り直し
+
+問題文を書きかえたら、その問題の録音も作り直します（みのまわり図鑑と同じ Google AI Studio の Gemini 3.8 Flash TTS、声は Hali）。
+
+1. `node scripts/narration.cjs text 12 13 14` で読ませる文を出す（番号は0はじまり。ふりがなの読みで かなにして、`<long pause>` でつなぐ）。
+2. AI Studio の音声生成で、声 Hali・スタイル「やさしく落ち着いた日本人女性の読み聞かせ。小学1年生に算数のお話の問題を読んであげるように、ゆっくり、はっきり、あたたかく話す。数字はとくにはっきり読む。」にして、文を貼って Run → ダウンロード。1回は15問くらいまで。
+3. `python3 scripts/split-narration.py <ダウンロードした.wav> 12 13 14` で `audio/13.wav` などに切る。表示される「1秒あたりの文字数」が ほかと大きくちがう問題は、切れ目がずれているので確かめる。

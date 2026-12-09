@@ -1,0 +1,59 @@
+// プリントと解答ガイドの PDF を pdf/ に書き出す。
+//   npm i --no-save playwright-core   （Chrome が入っていない場合は npx playwright install chromium）
+//   node scripts/build-pdf.cjs [2027-01 ...]
+// print.html を開いて印刷するだけなので、画面のプレビューと同じ見た目になる。
+// OT_FONTSOURCE に @fontsource の場所を渡すと、Google Fonts の代わりに手元のフォントを使う（オフライン用）。
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+let chromium;
+try { ({ chromium } = require('playwright-core')); } catch { try { ({ chromium } = require('playwright')); } catch { console.error('playwright-core が見つかりません。npm i --no-save playwright-core を実行してください。'); process.exit(1); } }
+const root = path.resolve(__dirname, '..'), out = path.join(root, 'pdf');
+const ctx = vm.createContext({});
+vm.runInContext('var OT_ISSUES=[];', ctx);
+for (const f of fs.readdirSync(path.join(root, 'worksheets')).filter(f => /^\d{4}-\d{2}\.js$/.test(f)).sort()) vm.runInContext(fs.readFileSync(path.join(root, 'worksheets', f), 'utf8'), ctx);
+const all = vm.runInContext('OT_ISSUES.map(i => ({id: i.id, label: i.label}))', ctx);
+const wanted = process.argv.slice(2), issues = all.filter(i => !wanted.length || wanted.includes(i.id));
+const fontDir = process.env.OT_FONTSOURCE;
+const FONTS = [['Klee One', 'klee-one', [400, 600]], ['Zen Maru Gothic', 'zen-maru-gothic', [500, 700, 900]], ['Noto Sans JP', 'noto-sans-jp', [400, 500, 700]]];
+
+(async () => {
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }).catch(() => chromium.launch());
+  const page = await browser.newPage();
+  if (fontDir) {
+    await page.route('https://fonts.googleapis.com/**', route => route.fulfill({
+      contentType: 'text/css',
+      body: FONTS.flatMap(([family, pkg, weights]) => weights.flatMap(w => ['japanese', 'latin'].map(sub =>
+        `@font-face{font-family:'${family}';font-weight:${w};font-style:normal;src:url(https://fonts.gstatic.com/local/${pkg}/files/${pkg}-${sub}-${w}-normal.woff2) format('woff2');${sub === 'latin' ? 'unicode-range:U+0000-00FF;' : ''}}`))).join('\n')
+    }));
+    await page.route('https://fonts.gstatic.com/local/**', route => route.fulfill({ path: path.join(fontDir, new URL(route.request().url()).pathname.replace('/local/', '')), contentType: 'font/woff2' }));
+  }
+  fs.mkdirSync(out, { recursive: true });
+  let problems = 0;
+  for (const issue of issues) for (const doc of ['work', 'guide']) {
+    await page.goto('file://' + path.join(root, 'print.html') + `?issue=${issue.id}&doc=${doc}`);
+    await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); OTPrint.fitAll(document); });
+    const report = await page.evaluate(doc => ({
+      fonts: (doc === 'guide' ? ['500 12px "Noto Sans JP"', '700 12px "Zen Maru Gothic"'] : ['600 12px "Klee One"', '700 12px "Zen Maru Gothic"']).filter(f => !document.fonts.check(f, 'あ漢1')),
+      over: [...document.querySelectorAll('.sheet')].map((s, i) => {
+        const body = s.querySelector('.body'), foot = s.querySelector('.sf');
+        const cut = Math.max(s.scrollHeight - s.clientHeight, body ? body.scrollHeight - body.clientHeight : 0, s.scrollWidth - s.clientWidth);
+        const wide = [...s.querySelectorAll('.body *')].some(e => e.getBoundingClientRect().right > s.getBoundingClientRect().right - 30);
+        const free = body && foot ? Math.round(foot.getBoundingClientRect().top - Math.max(...[...body.children].map(c => c.getBoundingClientRect().bottom), body.getBoundingClientRect().top)) : 0;
+        return { page: i + 1, title: s.dataset.title, cut, wide, free, fs: s.style.getPropertyValue('--fs') || (s.classList.contains('tight') ? 'tight' : '') };
+      })
+    }), doc);
+    if (report.fonts.length) { problems++; console.warn(`  ! フォントが読みこめていません: ${report.fonts.join(', ')}`); }
+    for (const o of report.over) {
+      if (o.cut > 1 || o.wide) { problems++; console.warn(`  ! ${issue.id} p${o.page}「${o.title}」が はみ出しています（たて ${o.cut}px${o.wide ? '・よこ' : ''}）`); }
+      else if (process.env.OT_VERBOSE) console.log(`    p${o.page} 余白 ${o.free}px ${o.fs} ${o.title}`);
+    }
+    const file = path.join(out, `ohanashi-tantei-print-${issue.id}${doc === 'guide' ? '-guide' : ''}.pdf`);
+    await page.pdf({
+      path: file, format: 'A4', printBackground: true, preferCSSPageSize: true,
+      displayHeaderFooter: doc === 'guide', headerTemplate: '<span></span>',
+      footerTemplate: `<div style="width:100%;text-align:center;font-size:7.5pt;color:#8A909C;font-family:sans-serif">おはなし探偵プリント 小1・${issue.label}　解答例・声かけガイド　<span class="pageNumber"></span> / <span class="totalPages"></span></div>`
+    });
+    console.log(`${path.relative(root, file)}  ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
+  }
+  await browser.close();
+  if (problems) { console.error(`${problems} 件の問題があります。`); process.exit(1); }
+})();

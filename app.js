@@ -216,10 +216,18 @@ function checkAnswer() {
   dialog.setAttribute('aria-labelledby', 'feedback-title');
   dialog.innerHTML = `<div class="ot-stamp-badge ${correct ? 'ot-stamp-badge--ok' : 'ot-stamp-badge--retry'}" aria-hidden="true">${correct ? '✓' : '↻'}</div>
     <h2 id="feedback-title">${correct ? (step === 2 ? '見つけたね！' : '手がかりが 見つかった！') : 'もう一度 考えてみよう'}</h2>
-    <p>${detail}</p><div class="dialog-actions"><button class="ot-primary-btn" id="dialog-primary">${correct ? (step === 2 ? nextLabel() : 'つぎの 手がかりへ') : 'もう一度 考える'}</button>
+    <p>${detail}</p>${correct && step === 2 && q.talk ? `<p class="talk-prompt"><strong>はなして みよう</strong>${q.talk}</p>` : ''}<div class="dialog-actions"><button class="ot-primary-btn" id="dialog-primary">${correct ? (step === 2 ? nextLabel() : 'つぎの 手がかりへ') : 'もう一度 考える'}</button>
     ${correct ? '<button class="ot-ghost-btn" id="review">おはなしを 見る</button>' : ''}</div>`;
   app.append(dialog);
   addRuby(dialog);
+  if (correct && step === 2 && q.tip) {
+    // おうちの方むけの文には ふりがなを つけない（addRuby の あとで 足す）。
+    const tip = document.createElement('details');
+    tip.className = 'parent-tip';
+    tip.innerHTML = '<summary>おうちの方へ（声かけの例）</summary><p></p>';
+    tip.querySelector('p').textContent = q.tip;
+    dialog.querySelector('.dialog-actions').before(tip);
+  }
   dialog.onclose = () => {
     const next = dialog.returnValue === 'next';
     dialog.remove();
@@ -250,6 +258,7 @@ function parents() {
   app.innerHTML = `<article class="ot-parent-article"><h1 tabindex="-1">おうちの方へ</h1><div class="note"><h2>計算の前に、何を聞かれたか考える</h2>
     <p>小学１年生向けの文章題${questions.length}問を５段階に分けました。１回のチャレンジは最大５問です。聞かれていることを選び、式を組み立ててから答えます。足し算だけの式は、数字の順序を入れ替えても正解です。</p>
     <p>「この数字は何の数？」「どうしてこの記号にしたの？」と聞いてみてください。同じりんごとみかんでも、全部の数と、どちらがいくつ多いかでは式が変わります。</p>
+    <p>答えが合うと、お話にちなんだ「はなして みよう」の問いかけと、おうちの方への声かけの例が出ます。正解のあとのひとことに使ってください。</p>
     <h2>読み聞かせ</h2><p>「おはなしを聞く」で問題文を再生します。${narratedQuestions.size}問には録音があり、ほかの問題にはブラウザの日本語読み上げを使います。使える音声は端末によって異なります。</p>
     <h2>この端末の記録</h2><p id="record-count" role="status"></p><p class="muted">答えに正解すると、このブラウザに記録します。「そのまま見つけた」は３段階を通して誤答がなかった問題です。</p>
     <button class="ot-ghost-btn" id="clear">記録を消す</button>

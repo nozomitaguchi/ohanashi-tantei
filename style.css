@@ -88,3 +88,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-o
 .print-banner:hover{border-style:solid;border-color:var(--ot-ink)}
 .ot-parent-article a{color:inherit;font-weight:700;text-underline-offset:4px}
 @media(max-width:600px){.print-banner{grid-template-columns:1fr}.print-banner .ot-level-badge{grid-row:auto;justify-self:start}}
+
+/* 正解の あとの 問いかけと、おうちの方への 声かけ例 */
+.talk-prompt{margin:14px 0 0;padding:10px 14px;border-radius:var(--ot-radius-sm);background:var(--ot-sage-soft);line-height:1.9}
+.talk-prompt strong{display:block;font-size:.8rem;color:#256350}
+.parent-tip{margin-top:10px;text-align:left;font-size:.86rem;color:var(--ot-ink-soft)}
+.parent-tip summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.parent-tip p{margin:2px 0 0;line-height:1.8;font-family:var(--ot-font-body)}

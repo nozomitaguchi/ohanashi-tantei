@@ -3,15 +3,11 @@
 //   node scripts/build-pdf.cjs [2027-01 ...]
 // print.html を開いて印刷するだけなので、画面のプレビューと同じ見た目になる。
 // OT_FONTSOURCE に @fontsource の場所を渡すと、Google Fonts の代わりに手元のフォントを使う（オフライン用）。
-const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const fs = require('node:fs'), path = require('node:path');
 let chromium;
 try { ({ chromium } = require('playwright-core')); } catch { try { ({ chromium } = require('playwright')); } catch { console.error('playwright-core が見つかりません。npm i --no-save playwright-core を実行してください。'); process.exit(1); } }
 const root = path.resolve(__dirname, '..'), out = path.join(root, 'pdf');
-const ctx = vm.createContext({});
-vm.runInContext('var OT_ISSUES=[];', ctx);
-for (const f of fs.readdirSync(path.join(root, 'worksheets')).filter(f => /^\d{4}-\d{2}\.js$/.test(f)).sort()) vm.runInContext(fs.readFileSync(path.join(root, 'worksheets', f), 'utf8'), ctx);
-const all = vm.runInContext('OT_ISSUES.map(i => ({id: i.id, label: i.label}))', ctx);
-const wanted = process.argv.slice(2), issues = all.filter(i => !wanted.length || wanted.includes(i.id));
+const wanted = process.argv.slice(2);
 const fontDir = process.env.OT_FONTSOURCE;
 const FONTS = [['Klee One', 'klee-one', [400, 600]], ['Zen Maru Gothic', 'zen-maru-gothic', [500, 700, 900]], ['Noto Sans JP', 'noto-sans-jp', [400, 500, 700]]];
 
@@ -27,10 +23,12 @@ const FONTS = [['Klee One', 'klee-one', [400, 600]], ['Zen Maru Gothic', 'zen-ma
     await page.route('https://fonts.gstatic.com/local/**', route => route.fulfill({ path: path.join(fontDir, new URL(route.request().url()).pathname.replace('/local/', '')), contentType: 'font/woff2' }));
   }
   fs.mkdirSync(out, { recursive: true });
+  await page.goto('file://' + path.join(root, 'print.html'));
+  const issues = (await page.evaluate(() => OTPrint.ISSUES.map(i => ({ id: i.id, label: i.label })))).filter(i => !wanted.length || wanted.includes(i.id));
   let problems = 0;
   for (const issue of issues) for (const doc of ['work', 'guide']) {
     await page.goto('file://' + path.join(root, 'print.html') + `?issue=${issue.id}&doc=${doc}`);
-    await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); OTPrint.fitAll(document); });
+    await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); OTPrint.fitAll(document); await new Promise(r => setTimeout(r, 50)); });
     const report = await page.evaluate(doc => ({
       fonts: (doc === 'guide' ? ['500 12px "Noto Sans JP"', '700 12px "Zen Maru Gothic"'] : ['600 12px "Klee One"', '700 12px "Zen Maru Gothic"']).filter(f => !document.fonts.check(f, 'あ漢1')),
       over: [...document.querySelectorAll('.sheet')].map((s, i) => {

@@ -8,10 +8,13 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const SHEET_PX = 210 * 96 / 25.4;
 
+  // 画面の幅に合わせて紙面を縮める。transform は場所をとる大きさを変えないので、縮めた分の高さ（--h）も伝えて下の余白をつめる。
   function fit(el, max) {
     const set = () => el.style.setProperty('--z', Math.min(max, (document.documentElement.clientWidth - 24) / SHEET_PX).toFixed(4));
-    set();
+    const height = () => el.style.setProperty('--h', el.offsetHeight + 'px');
+    set(); height();
     window.addEventListener('resize', set);
+    if (window.ResizeObserver) new ResizeObserver(height).observe(el);
   }
 
   // フォントが読みこまれると行の高さが変わるので、読みこみ後にもう一度 紙面を合わせる。

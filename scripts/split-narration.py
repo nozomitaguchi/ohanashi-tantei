@@ -1,6 +1,7 @@
 """AI Studio でまとめて作った読み上げ音声を、1問ずつの audio/NN.mp3 に切る（ffmpeg で mp3・64kbps にする）。
-  python3 scripts/split-narration.py <ダウンロードした.wav> 12 13 14 ...
-番号は narration.cjs と同じ 0はじまり（12 → audio/13.mp3）。
+  python3 scripts/split-narration.py <ダウンロードした.wav> 12 13 2027-01:3 ...
+キーは narration.cjs と同じ（文章題は 0はじまりの番号で 12 → audio/13.mp3、プリントは 号:まい目 で 2027-01:3 → audio/sheets/2027-01-04.mp3）。
+プリントのおはなしを切ったら、audio/sheets/index.js（録音のあるおはなしの一覧）も書き直す。
 切り方は みのまわり図鑑の split_batch.py と同じ：無音の候補から、文字数に合う切れ目を動的計画法で選ぶ。
 ただし問題と問題のあいだの間は、文と文のあいだの間と同じくらい短くなることがあるので、まず「文」ごとに合わせてから問題ごとにまとめる。"""
 import json, pathlib, re, subprocess, sys, tempfile, wave
@@ -67,18 +68,22 @@ def cut(src, stories):
     return sr, clips, info
 
 if __name__ == '__main__':
-    src, ids = sys.argv[1], [int(x) for x in sys.argv[2:]]
-    texts = json.loads(subprocess.check_output(['node', str(root / 'scripts/narration.cjs'), 'json', *map(str, ids)], text=True))
-    sr, clips, info = cut(src, [texts[str(i)] for i in ids])
+    src, ids = sys.argv[1], sys.argv[2:]
+    texts = json.loads(subprocess.check_output(['node', str(root / 'scripts/narration.cjs'), 'json', *ids], text=True))
+    files = subprocess.check_output(['node', str(root / 'scripts/narration.cjs'), 'file', *ids], text=True).split()
+    sr, clips, info = cut(src, [texts[i] for i in ids])
     print('(秒, 1秒あたりの文字数, つぎとの無音[10ms], 文の頭)  文字数が ほかと大きくちがう所は、切れ目がずれている')
     mid = float(np.median([row[1] for row in info]))
-    for i, y, row in zip(ids, clips, info):
+    for i, out, y, row in zip(ids, files, clips, info):
+        (root / out).parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(suffix='.wav') as tmp:
             with wave.open(tmp.name, 'wb') as o:
                 o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
                 o.writeframes((y * 0.95 * 32767).astype('<i2').tobytes())
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp.name, '-map_metadata', '-1', '-ac', '1', '-ar', '24000',
-                            '-c:a', 'libmp3lame', '-b:a', '64k', str(root / 'audio' / f'{i + 1:02d}.mp3')], check=True)
-        print(f'{i + 1:02d}.mp3', row, '' if 0.85 <= row[1] / mid <= 1.15 else '← 要確認')
-    short = [(f'{i + 1:02d}', row[2]) for i, row in zip(ids, info) if row[2] is not None and row[2] < 35]
+                            '-c:a', 'libmp3lame', '-b:a', '64k', str(root / out)], check=True)
+        print(out, row, '' if 0.85 <= row[1] / mid <= 1.15 else '← 要確認')
+    sheets = [i for i in ids if ':' in i]
+    if sheets: subprocess.run(['node', str(root / 'scripts/narration.cjs'), 'manifest', *sheets], check=True)
+    short = [(i, row[2]) for i, row in zip(ids, info) if row[2] is not None and row[2] < 35]
     print('短い無音で切った所:', short or 'なし')

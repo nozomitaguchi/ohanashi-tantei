@@ -48,19 +48,37 @@
     app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => play(issue, Number(b.dataset.i)));
   }
 
-  /* ---------- よみあげ（端末の 日本語音声） ---------- */
-  let talking = false;
-  function stopTalk() { if (talking) { window.speechSynthesis?.cancel(); talking = false; } }
-  function talk(text, button) {
-    const synth = window.speechSynthesis;
-    if (talking) { stopTalk(); button.textContent = '▶ おはなしを きく'; return; }
-    const speech = new SpeechSynthesisUtterance(text.replace(/\s+/g, ''));
-    speech.lang = 'ja-JP'; speech.rate = 0.85;
-    const voice = synth.getVoices().find(v => /^ja(?:[-_]|$)/i.test(v.lang));
-    if (voice) speech.voice = voice;
-    speech.onend = speech.onerror = () => { talking = false; if (button.isConnected) button.textContent = '▶ おはなしを きく'; };
-    talking = true; button.textContent = '■ とめる';
-    synth.speak(speech);
+  /* ---------- よみあげ（録音があれば録音、なければ 端末の 日本語音声） ---------- */
+  // 録音は scripts/narration.cjs で作り、audio/sheets/index.js に 号:まい目 で のせる。文を直すと一覧から外れ、端末の音声に もどる。
+  let talking = null;
+  const recordedSheet = (issue, index) => Boolean(window.OT_SHEET_AUDIO && OT_SHEET_AUDIO[`${issue.id}:${index}`]);
+  const sheetAudioFile = (issue, index) => `audio/sheets/${issue.id}-${String(index + 1).padStart(2, '0')}.mp3`;
+  function stopTalk() {
+    if (talking instanceof Audio) talking.pause();
+    else if (talking) window.speechSynthesis?.cancel();
+    talking = null;
+  }
+  function talk(text, button, file) {
+    const idle = () => { if (button.isConnected) button.textContent = '▶ おはなしを きく'; };
+    if (talking) { stopTalk(); idle(); return; }
+    const done = source => () => { if (talking === source) { talking = null; idle(); } };
+    function device() {
+      const synth = window.speechSynthesis;
+      if (!synth || !window.SpeechSynthesisUtterance) { talking = null; idle(); return; }
+      const speech = new SpeechSynthesisUtterance(text.replace(/\s+/g, ''));
+      speech.lang = 'ja-JP'; speech.rate = 0.85;
+      const voice = synth.getVoices().find(v => /^ja(?:[-_]|$)/i.test(v.lang));
+      if (voice) speech.voice = voice;
+      speech.onend = speech.onerror = done(speech);
+      talking = speech; button.textContent = '■ とめる';
+      synth.speak(speech);
+    }
+    if (!file) return device();
+    const audio = new Audio(file);
+    audio.onended = done(audio);
+    audio.onerror = () => { if (talking === audio) device(); };   // 読みこめないときは 端末の音声で
+    talking = audio; button.textContent = '■ とめる';
+    audio.play().catch(audio.onerror);
   }
 
   /* ---------- 入力部品 ---------- */
@@ -245,13 +263,13 @@
     const story = s.s ? s.s.replace(/、\n/g, '、').split('\n').map(l => `<p class="ot-story-body">${rb(l)}</p>`).join('') : '';
     show(`<div class="ot-section-head"><span class="ot-eyebrow">${issue.label} ・ ${where}</span><button class="ot-ghost-btn" id="quit">一覧に もどる</button></div>
       <div class="ot-play-grid sheet-play"><section class="ot-story-page ot-sheet" aria-label="おはなし"><h1 class="sheet-title">${rb(s.t)}</h1>
-      ${s.s && window.speechSynthesis ? '<button class="ot-audio-btn" id="sheet-listen">▶ おはなしを きく</button>' : ''}
+      ${s.s && (recordedSheet(issue, index) || window.speechSynthesis) ? '<button class="ot-audio-btn" id="sheet-listen">▶ おはなしを きく</button>' : ''}
       ${s.letter ? `<p class="ot-story-body">${rb(s.letter.to)}へ</p>` : ''}${story || `<p class="ot-story-body">${rb(s.lead || '')}</p>`}${s.letter ? `<p class="ot-story-body letter-from">${rb(s.letter.from)}より</p>` : ''}
       ${figs.map(b => `<div class="fig-scroll">${(P.K[b.k] || P.K.text).html(b)}</div>`).join('')}</section>
       <section class="solve ot-notebook-card ot-sheet" aria-label="もんだい"></section></div>`, '.sheet-title');
     app.querySelector('#quit').onclick = () => issuePage(issue.id);
     const listen = app.querySelector('#sheet-listen');
-    if (listen) listen.onclick = () => talk(plain((s.letter ? plain(s.letter.to) + 'へ。' : '') + s.s), listen);
+    if (listen) listen.onclick = () => talk(plain((s.letter ? plain(s.letter.to) + 'へ。' : '') + s.s), listen, recordedSheet(issue, index) ? sheetAudioFile(issue, index) : null);
     const solve = app.querySelector('.solve');
 
     function step() {

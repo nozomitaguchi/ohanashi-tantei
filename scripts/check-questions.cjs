@@ -27,7 +27,7 @@ for (const [id, q] of questions.entries()) {
   assert.ok(Number.isInteger(q.a) && q.a >= 0 && q.a <= (q.level >= 3 ? 20 : 10));
   if (expr.every((v,i) => i % 2 === 0 || v === '＋')) assert.ok(validFormula(q, [...expr].reverse()));
 }
-for (const id of recorded) assert.ok(fs.existsSync('audio/' + String(id+1).padStart(2,'0') + '.wav'));
+for (const id of recorded) assert.ok(fs.existsSync('audio/' + String(id+1).padStart(2,'0') + '.mp3'));
 for (const [i, name] of levels.entries()) {
   const sets = sessions(i+1);
   assert.deepEqual(Array.from(sets, ids => ids.length), [5,5], name);

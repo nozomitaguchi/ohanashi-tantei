@@ -2,7 +2,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
 const P = require('../worksheets/render.js');
-for (const f of fs.readdirSync('worksheets').filter(f => /^\d{4}-\d{2}\.js$/.test(f)).sort()) vm.runInThisContext(fs.readFileSync('worksheets/' + f, 'utf8'), { filename: f });
+vm.runInThisContext(fs.readFileSync('worksheets/extra.js', 'utf8'), { filename: 'extra.js' });
+for (const f of fs.readdirSync('worksheets').filter(f => /^(\d{4}-\d{2}|drill-\d+)\.js$/.test(f)).sort()) vm.runInThisContext(fs.readFileSync('worksheets/' + f, 'utf8'), { filename: f });
+// アプリの文章題から作る本（books.js）は、questions.js と learning.js の内容を使う。
+vm.runInThisContext(['questions.js', 'learning.js', 'worksheets/books.js'].map(f => fs.readFileSync(f, 'utf8')).join('\n'), { filename: 'books' });
 const KANJI = /[一-龯]/;
 const stripRuby = s => String(s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '');
 const ADULT = new Set(['a', 'n', 'alt', 'e', 'checks', 'k', 'note', 'vals', 'short', 'cls', 'g', 'step', 'hints']);
@@ -20,20 +23,23 @@ function childText(node, out) {
 let sheets = 0, blocks = 0;
 assert.ok(P.ISSUES.length >= 1);
 for (const issue of P.ISSUES) {
-  assert.match(issue.id, /^\d{4}-\d{2}$/);
-  assert.equal(issue.weeks.length, 4, issue.id);
-  issue.weeks.forEach(w => assert.equal(w.sheets.length, 5, issue.id + ' ' + w.title));
-  assert.equal(issue.extra.length, 8, issue.id);
+  assert.match(issue.id, /^[a-z0-9-]+$/);
+  if (issue.sections) issue.sections.forEach(x => assert.ok(x.title && x.sheets.length, issue.id));
+  else {
+    assert.equal(issue.weeks.length, 4, issue.id);
+    issue.weeks.forEach(w => assert.equal(w.sheets.length, 5, issue.id + ' ' + w.title));
+    assert.equal(issue.extra.length, 8, issue.id);
+  }
   assert.ok(fs.existsSync(`pdf/ohanashi-tantei-print-${issue.id}.pdf`) && fs.existsSync(`pdf/ohanashi-tantei-print-${issue.id}-guide.pdf`), issue.id + ' の PDF がありません（node scripts/build-pdf.cjs）');
   for (const entry of P.flat(issue)) {
     const s = entry.s, at = `${issue.id}「${P.plain(s.t)}」`;
     sheets++;
     assert.ok(s.t && s.aim && !/[\[\]|{}]/.test(s.aim) && Array.isArray(s.q) && s.q.length, at);
-    assert.ok(Array.isArray(s.tip) && s.tip.length >= 2, at + ' 声かけ例');
+    assert.ok(Array.isArray(s.tip) && s.tip.length >= (issue.sections ? 1 : 2) && s.tip.every(Boolean), at + ' 声かけ例');
     // 子どもが読むところには、ふりがなのない漢字を残さない。記法の閉じ忘れも見つける。
     for (const text of childText({ t: s.t, lead: s.lead, s: s.s, letter: s.letter, q: s.q }, [])) {
       const bare = stripRuby(text);
-      assert.ok(!KANJI.test(bare), `${at} ふりがなのない漢字: ${bare}`);
+      if (!issue.autoRuby) assert.ok(!KANJI.test(bare), `${at} ふりがなのない漢字: ${bare}`);
       assert.ok(!/[\[\]|]/.test(bare), `${at} ふりがな記法のまちがい: ${text}`);
       for (const m of text.matchAll(/\{(\w+)\}/g)) assert.ok(P.ICONS[m[1]], `${at} アイコン ${m[1]}`);
     }

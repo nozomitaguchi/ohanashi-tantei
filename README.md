@@ -1,5 +1,5 @@
 # おはなし探偵
-小学校１年生向けの文章題50問。ビルド不要の静的サイトです。
+小学校１年生向けの文章題50問と、読んで考えるプリント。ビルド不要の静的サイトです。
 
 ## 構成
 各段階10問、５問ずつのチャレンジです。
@@ -25,26 +25,31 @@ mainブランチの / (root) を公開します。このフォルダ内のファ
 
 問題文を改訂した際は、古い音声を有効のままにせず、narratedQuestionsから外して再生成してください。
 
-## プリント（print.html）
-紙に書いて取り組むプリントです。小１・月ごとに28まい（きほん16＋チャレンジ4＋おまけ8）と、表紙・解答例と声かけガイドがあります。
+## プリント（print.html）と「よんで かんがえる」
+紙に書いて取り組むプリントと、同じお話を画面で解く「よんで かんがえる」は、同じデータから作っています。
 
-- print.html … 月ごとの一覧、ブラウザ用プレビュー、PDFのダウンロードボタン
-- worksheets/YYYY-MM.js … 問題データ。`[漢字|よみ]` でふりがな、`{mikan}` などでアイコン、`__` でかっこの空らん
+- print.html / print.js … プリントの一覧、ブラウザ用プレビュー、PDFのダウンロードボタン
+- play.js … アプリのホームに「よんで かんがえる」を出し、プリントのお話を1問ずつ画面で解く。○×・順番・線つなぎ・表・時計・かくれた数字・推理・へやのなぞ・迷路・ビンゴなどはその場で答え合わせをし、文で答える問題は答えの例を見て自分で確かめる
 - worksheets/render.js … データをA4のプリントと解答ガイドに描画する。式の答え、迷路の道、推理の答えはここで自動的に求める
+- worksheets/YYYY-MM.js … 月ごとの号（4週×5まい＋おまけ8まい）。`[漢字|よみ]` でふりがな、`{mikan}` などでアイコン、`__` でかっこの空らん。4〜6月号はひらがなだけで書き、カタカナにはふりがなをつける
+- worksheets/extra.js … 4月号以降の「おまけ」8まい。`node scripts/make-drills.cjs --extra 2027-04:A 2027-05:A 2027-06:B 2027-07:B` で作る（A＝10までの数、B＝10までのたし算・ひき算）
+- worksheets/drill-NN.js … 類題ドリル（迷路・かくれた数字・推理・へやのなぞ・おかいもの・ビンゴ・時計・数のならび、1冊52まい）。`node scripts/make-drills.cjs 3` のように番号を渡すと、新しい1冊ができる。答えが1通りに決まる問題だけを書き出す
+- worksheets/books.js … アプリの文章題50問（questions.js）を、そのまま50まいのプリントにする。questions.js を直せばプリントにも反映される
 - print.css … プリントの紙面（画面とPDFで共通）と、一覧ページの画面
-- pdf/ … 配布するPDF。`ohanashi-tantei-print-YYYY-MM.pdf` と `…-guide.pdf`
+- pdf/ … 配布するPDF。`ohanashi-tantei-print-<id>.pdf` と `…-guide.pdf`
 
 問題を追加・修正したら、次の順で確認とPDFの作り直しをします。
 
 ```
 npm i --no-save playwright-core   # 初回のみ。Chrome がなければ npx playwright install chromium
-node scripts/build-pdf.cjs        # 2027-01 のように号を指定すると、その号だけ作る
+node scripts/build-pdf.cjs        # 2027-04 や drill-01 のように id を渡すと、その号だけ作る
 node scripts/check-worksheets.cjs
 ```
 
 build-pdf.cjs は print.html をそのまま印刷し、紙面からはみ出したページがあれば知らせます。check-worksheets.cjs は、式ととちゅうの数、迷路の道が1本だけか、推理の答えが1通りか、子どもが読む文にふりがなのない漢字が残っていないかを確かめます。
-迷路は `node scripts/make-maze.cjs 5 0 5 13 7`（マス数・はじめの数・ふえる数・道のマス数・たね）で作れます。
-新しい号を足すときは worksheets/ にファイルを置き、print.html の script タグに追加してください。
+新しい号やドリルを足すときは worksheets/ にファイルを置き、index.html と print.html の両方の script タグに追加してください（extra.js は月ごとの号より前に読みこみます）。
+
+文章題50問には、正解のあとに出す問いかけ `talk` と、おうちの方への声かけ例 `tip` があります。`talk` は子どもが読むので、readings.js にある漢字だけを使います。
 
 ## 共有・ホーム画面
 index.htmlに説明・OGP・Twitterカード・構造化データを設定しています。

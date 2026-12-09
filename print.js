@@ -17,6 +17,9 @@
   // フォントが読みこまれると行の高さが変わるので、読みこみ後にもう一度 紙面を合わせる。
   function refit() { OTPrint.fitAll(app); document.fonts?.ready.then(() => OTPrint.fitAll(app)); }
 
+  // アプリの問題文（漢字まじり）から作ったプリントには、readings.js の読みで ふりがなを つける。おうちの方むけの文は そのまま。
+  function autoRuby(scope) { scope.querySelectorAll('.sh, .ttl, .lead, .story, .body, .cv-top, .cv-weeks').forEach(el => addRuby(el)); }
+
   function viewer(issue, doc) {
     const other = doc === 'guide' ? 'work' : 'guide';
     document.title = `${OTPrint.plain(issue.title).replace(/\n/g, '、')}（小1・${issue.label}）${doc === 'guide' ? ' 解答例・声かけガイド' : ''}｜おはなし探偵プリント`;
@@ -25,6 +28,7 @@
       <span class="pv-actions"><a class="ot-ghost-btn" href="print.html?issue=${issue.id}&doc=${other}">${other === 'guide' ? '解答例・声かけガイドを 見る' : 'プリントを 見る'}</a>
       <a class="ot-primary-btn" href="${pdf(issue, doc)}" download>PDFを ダウンロード</a></span></div>
       <div class="pages">${doc === 'guide' ? OTPrint.guideHTML(issue) : OTPrint.workHTML(issue)}</div>`;
+    if (issue.autoRuby && doc !== 'guide') autoRuby(app.querySelector('.pages'));
     fit(app.querySelector('.pages'), 1);
     refit();
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
@@ -34,12 +38,12 @@
     let current = issues.find(i => '#' + i.id === location.hash) || issues[0];
     app.className = 'ot-container';
     app.innerHTML = `<section class="pr-hero"><h1>プリントで、じっくり 考える。</h1>
-      <p>お話を読んで、式をつくったり、わけを書いたり、ヒントから推理したり。小学１年生向けのプリントを、月ごとに28まい用意しました。A4で印刷できるPDFと、答え合わせに使える「解答例・声かけガイド」をダウンロードできます。</p></section>
+      <p>お話を読んで、式をつくったり、わけを書いたり、ヒントから推理したり。小学１年生向けのプリントを、月ごとの号（各28まい）、アプリと同じ文章題50まい、迷路や推理のパズルドリルで用意しました。A4で印刷できるPDFと、答え合わせに使える「解答例・声かけガイド」をダウンロードできます。</p></section>
       <div class="pr-tabs" role="tablist" aria-label="プリントの 月">${issues.map(i => `<button role="tab" id="tab-${i.id}" data-id="${i.id}"><b>${i.label}</b><span>${esc(OTPrint.plain(i.title).replace(/\n/g, '、'))}</span></button>`).join('')}</div>
       <section class="pr-file" role="tabpanel" tabindex="-1"></section>
       <section class="pr-about"><h2>おうちの方へ</h2>
-      <p>１か月ぶんは、週ごとのテーマにそった「きほん」16まいと「チャレンジ」4まい、すきなときに取り組める「おまけ」8まいです。１日１まいが目安ですが、全部やる必要はありません。算数（たし算・ひき算・大きい数・時計・表）、国語（読みとり・順序・気持ち・手紙）、推理パズルをまぜています。</p>
-      <p>画面で式を組み立てる練習は<a href="./">おはなし探偵（文章題50問）</a>でできます。プリントは、ご家庭や学校で自由に印刷してお使いください。</p></section>`;
+      <p>月ごとの号は、週ごとのテーマにそった「きほん」16まいと「チャレンジ」4まい、すきなときに取り組める「おまけ」8まいです。4〜6月号はひらがなだけで、10までの数から始めます。１日１まいが目安ですが、全部やる必要はありません。「文章題50」はアプリと同じ問題、「パズル」は迷路・推理・ビンゴなどの類題集です。</p>
+      <p>同じお話は、<a href="./">おはなし探偵</a>の「よんで かんがえる」で、画面でも１問ずつ解けます。プリントは、ご家庭や学校で自由に印刷してお使いください。</p></section>`;
     const panel = app.querySelector('.pr-file');
     function open(issue, focus) {
       current = issue;
@@ -47,7 +51,7 @@
       panel.setAttribute('aria-labelledby', 'tab-' + issue.id);
       const n = OTPrint.flat(issue).length;
       panel.innerHTML = `<div class="pr-file-head"><div><p class="pr-grade">小学１年生・${issue.label}</p><h2>${OTPrint.rb(issue.title)}</h2>
-        <ul class="pr-weeks">${issue.weeks.map((w, i) => `<li><span>だい${i + 1}しゅう</span>${OTPrint.rb(w.title)}</li>`).join('')}<li><span>おまけ</span>${issue.extra.slice(0, 3).map(s => esc(OTPrint.plain(s.t))).join('、')} など</li></ul></div>
+        <ul class="pr-weeks">${issue.sections ? issue.sections.map(sec => `<li><span>${sec.sheets.length}まい</span>${OTPrint.rb(sec.title)}</li>`).join('') : issue.weeks.map((w, i) => `<li><span>だい${i + 1}しゅう</span>${OTPrint.rb(w.title)}</li>`).join('') + `<li><span>おまけ</span>${issue.extra.slice(0, 3).map(s => esc(OTPrint.plain(s.t))).join('、')} など</li>`}</ul></div>
         <div class="pr-dl"><a class="ot-primary-btn" href="${pdf(issue, 'work')}" download>プリントを ダウンロード<small>PDF・A4・${n + 1}ページ</small></a>
         <a class="ot-ghost-btn" href="${pdf(issue, 'guide')}" download>解答例・声かけガイド（PDF）</a>
         <a class="pr-link" href="print.html?issue=${issue.id}&doc=work">ブラウザで 全部 見る</a></div></div>
@@ -55,6 +59,7 @@
       const strip = panel.querySelector('.pr-strip');
       const holder = document.createElement('div');
       holder.innerHTML = OTPrint.workHTML(issue);
+      if (issue.autoRuby) autoRuby(holder);
       [...holder.children].forEach((sheet, i) => {
         const a = document.createElement('a');
         a.href = `print.html?issue=${issue.id}&doc=work#p${i + 1}`;

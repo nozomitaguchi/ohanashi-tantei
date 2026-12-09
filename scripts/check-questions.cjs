@@ -36,7 +36,8 @@ for (const q of questions.filter(q => q.level === 4)) {
   assert.ok(q.extra.some(value => !expectedFormula(q).includes(value)));
 }
 for (const q of questions.filter(q => q.level === 5)) assert.equal(expectedFormula(q).length, 5);
-for (const id of recorded) assert.equal(questions[id].legacy, id);
+// 録音は scripts/narration.cjs の文（いまの問題文）から作りなおしたので、全問に音声がある。
+assert.equal([...recorded].length, questions.length);
 const last = sessions(4)[0][0];
 const nextQuestions = vm.runInContext('nextQuestions',context);
 assert.deepEqual(nextQuestions({[last]: {helped:false}}, String(last)), sessions(4)[0].slice(1));

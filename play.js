@@ -19,7 +19,7 @@
   const KANA = 'あいうえおかきくけこ';
 
   /* ---------- ホームと 一覧 ---------- */
-  window.sheetHomeSection = () => !issues().length ? '' : `<div class="ot-section-head sheet-head"><h2>よんで かんがえる</h2><span class="muted">○×・じゅんばん・ひょう・とけい・すいり</span></div>
+  window.sheetHomeSection = () => !issues().length ? '' : `<div class="ot-section-head sheet-head"><h2>よんで かんがえる</h2><span class="muted">めいろ・てんつなぎ・○×・とけい・すいり</span></div>
     <div class="ot-level-grid">${issues().map(is => { const n = P.flat(is).length, d = doneCount(is); return `<button class="ot-level-card" data-issue="${is.id}"><span class="ot-level-badge">${is.label}</span>
       <strong class="ot-level-name">${rb(is.title)}</strong><span class="ot-progress-label">とけた おはなし　${d} / ${n}</span>
       <span class="ot-progress-track" aria-hidden="true"><span class="ot-progress-fill" data-progress="${100 * d / n}"></span></span></button>`; }).join('')}</div>`;
@@ -57,9 +57,10 @@
     if (talking instanceof Audio) talking.pause();
     else if (talking) window.speechSynthesis?.cancel();
     talking = null;
+    document.querySelectorAll('#sheet-listen, #q-listen').forEach(b => { b.textContent = b.dataset.label || '▶ おはなしを きく'; });
   }
   function talk(text, button, file) {
-    const idle = () => { if (button.isConnected) button.textContent = '▶ おはなしを きく'; };
+    const idle = () => { if (button.isConnected) button.textContent = button.dataset.label || '▶ おはなしを きく'; };
     if (talking) { stopTalk(); idle(); return; }
     const done = source => () => { if (talking === source) { talking = null; idle(); } };
     function device() {
@@ -249,6 +250,107 @@
       const paint = () => root.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', Number(x.dataset.n) <= st[Number(x.dataset.r)]));
       root.onclick = e => { const t = e.target.closest('[data-r]'); if (!t) return; const r = Number(t.dataset.r), n = Number(t.dataset.n); st[r] = st[r] === n ? n - 1 : n; paint(); ch(); };
       return { ready: () => st.some(Boolean), correct: () => st.every((v, i) => v === b.rows[i][1]), solve: () => { b.rows.forEach((r, i) => st[i] = r[1]); paint(); } };
+    },
+    // ---- 入学準備編から ふやした 型 ----
+    diff(b, root, ch) {
+      const C = b.a[0].length, want = P.diffCells(b).map(([r, c]) => r * C + c), st = new Set();
+      root.innerHTML = P.K.diff.html(b) + '<p class="muted">みぎの えで、ちがう ところを おそう。</p>';
+      const cells = [...root.querySelectorAll('figure:last-child td')];
+      cells.forEach((td, i) => { td.innerHTML = `<button type="button" class="cell-btn" data-i="${i}" aria-label="${i + 1}ばんめの ます">${td.innerHTML}</button>`; });
+      const paint = () => cells.forEach((td, i) => td.classList.toggle('mk', st.has(i)));
+      root.onclick = e => { const t = e.target.closest('[data-i]'); if (!t) return; const i = Number(t.dataset.i); if (st.has(i)) st.delete(i); else st.add(i); paint(); ch(); };
+      return { ready: () => st.size > 0, correct: () => st.size === want.length && want.every(i => st.has(i)), solve: () => { st.clear(); want.forEach(i => st.add(i)); paint(); } };
+    },
+    walk(b, root, ch) {
+      const opts = P.walkOpts(b), end = P.walkEnd(b), want = opts.indexOf(b.g[end[0]][end[1]]); let st = -1;
+      root.innerHTML = `<div class="walk">${P.K.walk.fig(b)}<div class="ot-choice-list icon-choices">${opts.map((k, i) => `<button type="button" class="ot-choice-btn" data-i="${i}" aria-label="${P.ICONS[k][0]}">${P.icon(k)}</button>`).join('')}</div></div></div>`;
+      const paint = () => root.querySelectorAll('[data-i]').forEach((x, i) => { x.classList.toggle('is-selected', i === st); x.setAttribute('aria-pressed', i === st); });
+      root.onclick = e => { const t = e.target.closest('[data-i]'); if (!t) return; st = Number(t.dataset.i); paint(); ch(); };
+      return { ready: () => st >= 0, correct: () => st === want, solve: () => { st = want; paint(); } };
+    },
+    paint(b, root, ch) {
+      const rows = b.rows || [b], st = rows.map(() => new Set());
+      root.innerHTML = P.K.paint.html(b) + '<p class="muted">○を おすと、いろが つくよ。もう一度 おすと、きえるよ。</p>';
+      [...root.querySelectorAll('.paint')].forEach((row, r) => [...row.querySelectorAll('i')].forEach((x, i) => {
+        const btn = el('button', 'pdot'); btn.type = 'button'; btn.dataset.r = r; btn.dataset.i = i; btn.setAttribute('aria-label', `ひだりから ${i + 1}ばんめ`); x.replaceWith(btn);
+      }));
+      const paint = () => root.querySelectorAll('.pdot').forEach(x => { const on = st[x.dataset.r].has(Number(x.dataset.i)); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      root.onclick = e => { const t = e.target.closest('.pdot'); if (!t) return; const set = st[t.dataset.r], i = Number(t.dataset.i); if (set.has(i)) set.delete(i); else set.add(i); paint(); ch(); };
+      return {
+        ready: () => st.every(x => x.size > 0),
+        correct: () => rows.every((r, n) => r.a ? r.a.length === st[n].size && r.a.every(i => st[n].has(i)) : st[n].size === r.count),
+        solve: () => { rows.forEach((r, n) => { st[n].clear(); (r.a || Array.from({ length: r.count }, (_, i) => i)).forEach(i => st[n].add(i)); }); paint(); }
+      };
+    },
+    dots(b, root, ch) {
+      let n = 0;   // つないだ てんの かず
+      root.innerHTML = P.K.dots.html(b) + '<p class="muted">1から じゅんばんに、てんを おそう。<button type="button" class="link-btn" id="redo">やりなおす</button></p>';
+      const svg = root.querySelector('svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      line.setAttribute('class', 'dl play'); svg.prepend(line);
+      svg.querySelectorAll('[data-d]').forEach(g => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', (Number(g.dataset.d) + 1) + 'の てん'); });
+      const paint = () => {
+        line.setAttribute('points', b.pts.slice(0, n).concat(n === b.pts.length && b.closed !== false ? [b.pts[0]] : []).map(p => p.join(',')).join(' '));
+        svg.querySelectorAll('[data-d]').forEach((g, i) => { g.classList.toggle('on', i < n); g.classList.toggle('next', i === n); });
+      };
+      const tap = e => {
+        if (e.target.closest('#redo')) n = 0;
+        else { const t = e.target.closest('[data-d]'); if (!t || Number(t.dataset.d) !== n) return; n++; }
+        paint(); ch();
+      };
+      root.onclick = tap;
+      root.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-d]')) { e.preventDefault(); tap(e); } };
+      paint();
+      return { ready: () => n === b.pts.length, correct: () => n === b.pts.length, solve: () => { n = b.pts.length; paint(); } };
+    },
+    road(b, root, ch) {
+      const m = P.roadMaze(b), goal = (b.h - 1) + ',' + (b.w - 1); let path = ['0,0'];
+      root.innerHTML = `<div class="road play">${P.roadSVG(b, false)}</div><p class="muted">となりの ますを じゅんに おして、すすもう。とおった ますを おすと、そこまで もどるよ。</p>`;
+      const svg = root.querySelector('svg'), NS = 'http://www.w3.org/2000/svg', line = document.createElementNS(NS, 'polyline');
+      line.setAttribute('class', 'rl'); svg.append(line);
+      for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) {
+        const hit = document.createElementNS(NS, 'rect');
+        Object.entries({ x: c * 10, y: r * 10, width: 10, height: 10, class: 'hit', 'data-p': r + ',' + c, tabindex: 0, role: 'button', 'aria-label': `うえから ${r + 1}、ひだりから ${c + 1}の ます` }).forEach(([k, v]) => hit.setAttribute(k, v));
+        svg.append(hit);
+      }
+      const paint = () => {
+        line.setAttribute('points', path.map(p => { const [r, c] = p.split(',').map(Number); return (c * 10 + 5) + ',' + (r * 10 + 5); }).join(' '));
+        svg.querySelectorAll('.hit').forEach(x => x.classList.toggle('last', x.dataset.p === path[path.length - 1]));
+      };
+      const tap = e => {
+        const t = e.target.closest('[data-p]'); if (!t) return;
+        const p = t.dataset.p, at = path.indexOf(p);
+        if (at >= 0) path = path.slice(0, at + 1);
+        else { const [r, c] = p.split(',').map(Number), [lr, lc] = path[path.length - 1].split(',').map(Number); if (!m.open(lr, lc, r, c)) return; path.push(p); }
+        paint(); ch();
+      };
+      root.onclick = tap;
+      root.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(e); } };
+      paint();
+      return { ready: () => path[path.length - 1] === goal, correct: () => path[path.length - 1] === goal, solve: () => { path = m.path.map(p => p.join(',')); paint(); } };
+    },
+    // なぞる 問題は、画面では ゆびで なぞる（答え合わせは しない）
+    trace(b, root) {
+      root.innerHTML = P.K.trace.html(b) + '<p class="self-note">ゆびで なぞって みよう。かみの [プリント|ぷりんと]では、えんぴつで かいてね。</p>'.replace(/\[([^|\]]+)\|([^\]]+)\]/g, '<ruby>$1<rt>$2</rt></ruby>');
+      return { self: true, ready: () => true, correct: () => true, solve() {} };
+    },
+    amida(b, root, ch) {
+      root.innerHTML = P.K.amida.fig(b) + '<div class="amida-pick"></div>';
+      return W.match({ l: b.top, r: b.bottom, a: P.amidaMap(b) }, root.querySelector('.amida-pick'), ch);
+    },
+    chain(b, root, ch) {
+      const blanks = b.seq.map((w, i) => w == null ? i : -1).filter(i => i >= 0), st = blanks.map(() => -1); let cur = 0;
+      root.innerHTML = `<div class="chain play">${b.seq.map((w, i) => `${i ? '<i>→</i>' : ''}${w == null ? `<button type="button" class="cb" data-b="${blanks.indexOf(i)}" aria-label="あいて いる わく"></button>` : `<span>${rb(w)}</span>`}`).join('')}</div>
+        <div class="ot-choice-list">${b.bank.map((w, i) => `<button type="button" class="ot-choice-btn" data-w="${i}">${rb(w)}</button>`).join('')}</div><p class="muted">あいて いる わくを おしてから、ことばを えらぼう。</p>`;
+      const paint = () => root.querySelectorAll('[data-b]').forEach((x, n) => { x.textContent = st[n] >= 0 ? plain(b.bank[st[n]]) : ''; x.classList.toggle('is-active', n === cur); x.classList.toggle('is-filled', st[n] >= 0); });
+      root.onclick = e => {
+        const box = e.target.closest('[data-b]'), word = e.target.closest('[data-w]');
+        if (box) cur = Number(box.dataset.b);
+        else if (word) { st[cur] = Number(word.dataset.w); const next = st.indexOf(-1); if (next >= 0) cur = next; }
+        else return;
+        paint(); ch();
+      };
+      paint();
+      return { ready: () => st.every(v => v >= 0), correct: () => st.every((v, n) => b.bank[v] === b.a[n]), solve: () => { b.a.forEach((w, n) => st[n] = b.bank.indexOf(w)); paint(); } };
     }
   };
   const PROMPT = { maze: 'きまりに あう マスを たどって、ゴールまで すすもう。', rooms: 'だれが どの へやに いるか、えらびましょう。' };
@@ -275,9 +377,11 @@
     function step() {
       const b = steps[pos];
       tries = 0;
-      solve.innerHTML = `<div class="session-status">もんだい ${pos + 1} / ${steps.length}</div><h2 class="ot-step-heading" tabindex="-1">${rb(b.p || (b.label ? b.label + '　' : '') + PROMPT[b.k])}</h2>
+      solve.innerHTML = `<div class="session-status">もんだい ${pos + 1} / ${steps.length}</div><h2 class="ot-step-heading" tabindex="-1">${rb(b.p || (b.label ? b.label + '　' : '') + PROMPT[b.k])}</h2>${issue.big && window.speechSynthesis ? '<button type="button" class="link-btn q-listen" id="q-listen" data-label="▶ もんだいを きく">▶ もんだいを きく</button>' : ''}
         ${b.hint ? `<p class="muted">${rb(b.hint)}</p>` : ''}<div class="widget fig-scroll"></div><div class="actions"><button class="ot-primary-btn" id="sheet-check"></button></div>`;
       const check = solve.querySelector('#sheet-check');
+      const qListen = solve.querySelector('#q-listen');
+      if (qListen) qListen.onclick = () => talk(plain(b.p || PROMPT[b.k]), qListen, null);
       const changed = () => { check.disabled = !widget.ready(); };
       widget = (W[b.k] || selfCheck)(b, solve.querySelector('.widget'), changed);
       window.OTPlay.widget = widget;

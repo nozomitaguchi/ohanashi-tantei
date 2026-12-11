@@ -24,7 +24,7 @@ const FONTS = [['Klee One', 'klee-one', [400, 600]], ['Zen Maru Gothic', 'zen-ma
   }
   fs.mkdirSync(out, { recursive: true });
   await page.goto('file://' + path.join(root, 'print.html'));
-  const issues = (await page.evaluate(() => OTPrint.ISSUES.map(i => ({ id: i.id, label: i.label })))).filter(i => !wanted.length || wanted.includes(i.id));
+  const issues = (await page.evaluate(() => OTPrint.ISSUES.map(i => ({ id: i.id, label: i.label, grade: i.grade || '小1' })))).filter(i => !wanted.length || wanted.includes(i.id));
   let problems = 0;
   for (const issue of issues) for (const doc of ['work', 'guide']) {
     await page.goto('file://' + path.join(root, 'print.html') + `?issue=${issue.id}&doc=${doc}`);
@@ -48,7 +48,7 @@ const FONTS = [['Klee One', 'klee-one', [400, 600]], ['Zen Maru Gothic', 'zen-ma
     await page.pdf({
       path: file, format: 'A4', printBackground: true, preferCSSPageSize: true,
       displayHeaderFooter: doc === 'guide', headerTemplate: '<span></span>',
-      footerTemplate: `<div style="width:100%;text-align:center;font-size:7.5pt;color:#8A909C;font-family:sans-serif">おはなし探偵プリント 小1・${issue.label}　解答例・声かけガイド　<span class="pageNumber"></span> / <span class="totalPages"></span></div>`
+      footerTemplate: `<div style="width:100%;text-align:center;font-size:7.5pt;color:#8A909C;font-family:sans-serif">おはなし探偵プリント ${issue.grade}・${issue.label}　解答例・声かけガイド　<span class="pageNumber"></span> / <span class="totalPages"></span></div>`
     });
     console.log(`${path.relative(root, file)}  ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
   }

@@ -163,3 +163,42 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-o
    空白のない長い文だけは、はみ出さないように どこででも折り返す。おうちの方むけの説明は ふつうの折り返し。 */
 #app { word-break: keep-all; overflow-wrap: anywhere; }
 #app .ot-parent-article, #app .parent-tip, #app .print-banner { word-break: normal; overflow-wrap: normal; }
+
+/* ---------- 入学準備編から ふやした 型（画面で とく） ---------- */
+.cell-btn { all: unset; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; cursor: pointer; box-sizing: border-box; }
+.cell-btn:focus-visible, .pdot:focus-visible, .chain.play .cb:focus-visible { outline: 3px solid var(--ot-vermilion, #D95D39); outline-offset: 2px; }
+.ot-sheet .diff { flex-wrap: wrap; gap: 14px; }
+.ot-sheet .igrid td { width: 52px; height: 52px; } .ot-sheet .igrid .ic { width: 38px; height: 38px; }
+.ot-sheet .walk { flex-direction: column; align-items: flex-start; gap: 14px; }
+.ot-sheet .walk .moves span { width: auto; margin: 0 6px 0 0; }
+.icon-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.icon-choices .ot-choice-btn { width: auto; min-width: 72px; justify-content: center; text-align: center; }
+.icon-choices .ic, .ot-choice-btn .ic { width: 44px; height: 44px; vertical-align: middle; }
+.ot-choice-btn .ic.small { width: 30px; height: 30px; } .ot-choice-btn .ic.large { width: 66px; height: 66px; }
+.ot-sheet .paint { flex-wrap: wrap; gap: 10px; }
+.ot-sheet .paint .pdot { width: 46px; height: 46px; cursor: pointer; }
+.ot-sheet svg.dots { height: auto; width: min(100%, 360px); }
+.dots [data-d] { cursor: pointer; outline: none; }
+.dots [data-d].on .d { fill: #D95D39; }
+.dots [data-d].next .d { r: 2.4px; fill: #D95D39; }
+.dots [data-d]:focus-visible .hit { stroke: #D95D39; stroke-width: 1; }
+.dots .dl.play { fill: none; }
+.ot-sheet .road svg { height: auto; width: min(100%, 420px); }
+.road .hit { fill: transparent; cursor: pointer; outline: none; }
+.road .hit.last { fill: rgba(242, 162, 58, .35); }
+.road .hit:focus-visible { stroke: #D95D39; stroke-width: .8; }
+.road .rl { fill: none; stroke: #D95D39; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.ot-sheet .amida { width: min(100%, calc(var(--n) * 96px)); } .ot-sheet .amida svg { height: 190px; }
+.ot-sheet .amida .arow .ic { width: 44px; height: 44px; }
+.amida-pick { margin-top: 14px; }
+.ot-sheet .chain { gap: 8px; }
+.ot-sheet .chain span, .chain.play .cb { min-width: 92px; min-height: 48px; padding: 0 10px; font: inherit; }
+.chain.play .cb { border: 2px dashed var(--ot-ink, #1E2430); border-radius: 12px; background: #fff; cursor: pointer; }
+.chain.play .cb.is-active { background: #FFF6DC; border-style: solid; }
+.ot-sheet .chain .ic { width: 32px; height: 32px; }
+.ot-sheet .scene .ic { width: 40px; height: 40px; }
+.ot-sheet .tc { width: 54px; height: 54px; font-size: 38px; }
+.ot-sheet .tlines svg { height: 64px; }
+.ot-sheet .match .mi .ic, .match-play .ic { width: 44px; height: 44px; vertical-align: middle; }
+.ox-row .ic { width: 44px; height: 44px; vertical-align: middle; }
+.q-listen { display: inline-block; margin: 2px 0 8px; font-size: .95rem; }

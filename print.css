@@ -220,6 +220,89 @@ table.tb.bingo td { width: 44mm; height: calc(17mm + var(--bx, 0mm)); font: 700 
 .cv-extra ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; }
 .cv-foot { margin: auto 16mm 0 !important; font-size: 8.6pt; line-height: 1.7; color: var(--soft); }
 
+/* ---------- 入学準備編（年長）：字を 大きく ---------- */
+.sheet.big { font-size: var(--fs, 16pt); line-height: 2; }
+.sheet.big .lead { font-size: 14pt; }
+.sheet.big.tight { --fs: 14.5pt; line-height: 1.85; }
+.sheet.big .q .qh small { font-size: 12pt; }
+.sheet.big .pick { font-size: 1.1em; }
+.g-note { margin-top: 1.5mm !important; }
+
+/* ---------- 入学準備編から ふやした 型 ---------- */
+.ic.sil * { fill: #1E2430 !important; stroke: #1E2430 !important; }
+.sheet .ic.small, .ot-sheet .ic.small { width: 1.5em; height: 1.5em; vertical-align: middle; }
+.sheet .ic.large, .ot-sheet .ic.large { width: 3.5em; height: 3.5em; vertical-align: middle; }
+.pick .ic { vertical-align: middle; }
+.match.narrow .mrow .mi { width: 30mm; flex: none; text-align: center; } .match.narrow .gap { width: 46mm; }
+.match .mi .ic { width: 2.3em; height: 2.3em; vertical-align: middle; }
+.ox .ic { width: 2.2em; height: 2.2em; vertical-align: middle; }
+.ansrow .lab .ic, .paint b .ic { width: 2.1em; height: 2.1em; vertical-align: middle; }
+table.igrid { border-collapse: collapse; }
+.igrid td { width: 15mm; height: 15mm; padding: 0; border: 1.3px solid var(--ink, #1E2430); text-align: center; vertical-align: middle; background: #fff; line-height: 1; position: relative; }
+.igrid .ic { width: 10.5mm; height: 10.5mm; vertical-align: middle; }
+.igrid td.mk { background: #FBE3DC; box-shadow: inset 0 0 0 2.5px #D95D39; }
+.igrid td.on { background: #FFF1C2; }
+.igrid td.st::before { content: 'スタート'; font: 700 6.5pt/1 var(--maru); color: #D95D39; }
+.igwrap b { display: block; font: 700 .8em/1.6 var(--maru); }
+.diff { display: flex; gap: 9mm; align-items: flex-start; }
+.diff figure { margin: 0; }
+.diff figcaption { font: 700 .72em/1.7 var(--maru); text-align: center; color: var(--soft); }
+.walk { display: flex; align-items: center; gap: 8mm; }
+.walk .wside { flex: 1; min-width: 0; }
+.walk .moves { display: flex; flex-wrap: wrap; align-items: center; gap: 2mm; margin: 0 0 4mm; }
+.walk .moves span { font: 700 .72em/1 var(--maru); color: var(--soft); width: 100%; margin-bottom: 1mm; }
+.walk .moves i { font: 900 16pt/1 var(--maru); font-style: normal; display: inline-flex; width: 11mm; height: 11mm; border: 1.4px solid var(--ink, #1E2430); border-radius: 2mm; align-items: center; justify-content: center; background: #fff; }
+.walk .pick { text-align: left; padding: 0; }
+.walk .pick span { padding: 0 1.5mm; }
+.scene { position: relative; border: 1.4px dashed var(--rule); border-radius: 3mm; background: #FBFAF5; }
+.scene span { position: absolute; translate: -50% -50%; line-height: 0; }
+.scene .ic { width: 11.5mm; height: 11.5mm; }
+.paint { display: flex; align-items: center; gap: 2.6mm; margin: 1.2mm 0; }
+.paint b { font: 700 .86em/1 var(--maru); min-width: 13mm; }
+.paint i, .paint .pdot { width: 11mm; height: 11mm; flex: none; border: 1.5px solid var(--ink, #1E2430); border-radius: 50%; background: #fff; display: inline-block; padding: 0; }
+.paint i.on, .paint .pdot.on { background: #F2A23A; }
+.paint .pe { font: 700 .68em/1 var(--maru); color: var(--soft); }
+.trace { display: flex; flex-wrap: wrap; gap: 3mm 9mm; }
+.trow { display: inline-flex; align-items: center; gap: 1.2mm; }
+.trow .ic { width: 12mm; height: 12mm; margin-right: 1.5mm; }
+.tc { width: 16.5mm; height: 16.5mm; flex: none; border: 1.2px solid var(--ink, #1E2430); border-radius: 1mm; display: inline-flex; align-items: center; justify-content: center; font: 600 11.5mm/1 var(--hand);
+  background: linear-gradient(to right, transparent calc(50% - .35px), #DDE1E6 calc(50% - .35px), #DDE1E6 calc(50% + .35px), transparent calc(50% + .35px)), linear-gradient(to bottom, transparent calc(50% - .35px), #DDE1E6 calc(50% - .35px), #DDE1E6 calc(50% + .35px), transparent calc(50% + .35px)) #fff; }
+.tc.g { color: #BFC5CD; }
+.tlines svg { display: block; width: 100%; height: 21mm; margin: 1.5mm 0; }
+svg.dots { display: block; height: calc(72mm + var(--dtx, 0mm)); margin: 0 auto; overflow: visible; }
+.dots .d { fill: #1E2430; } .dots .hit { fill: transparent; }
+.dots text { font: 700 5.2px var(--maru); fill: #1E2430; text-anchor: middle; dominant-baseline: central; }
+.dots .dl { fill: #FFF1C2; stroke: #D95D39; stroke-width: 1.2; stroke-linejoin: round; }
+.dots polyline.dl { fill: none; }
+.road svg { display: block; height: calc(64mm + var(--rdx, 0mm)); max-width: 100%; margin: 0 auto; }
+.amida { width: calc(var(--n) * 27mm); margin: 0 auto; }
+.amida .arow { display: grid; grid-template-columns: repeat(var(--n), 1fr); text-align: center; line-height: 1.5; }
+.amida .arow .ic { width: 11mm; height: 11mm; vertical-align: middle; }
+.amida svg { display: block; width: 100%; height: 46mm; }
+.amans { display: flex; gap: 8mm; justify-content: center; margin-top: 3mm; }
+.amans span { display: inline-flex; align-items: center; gap: 1.5mm; }
+.amans .ic { width: 10mm; height: 10mm; } .amans em { font-style: normal; font-weight: 900; }
+.abox { width: 14mm; height: 14mm; border: 1.3px solid var(--ink, #1E2430); border-radius: 2mm; background: #fff; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 2mm; margin-bottom: 2mm; }
+.chain span { border: 1.3px solid var(--ink, #1E2430); border-radius: 3mm; padding: 0 3mm; min-width: 26mm; min-height: 13mm; display: inline-flex; align-items: center; justify-content: center; gap: 1mm; background: #fff; }
+.chain span.cb { border-style: dashed; }
+.chain i { font-style: normal; font-weight: 900; color: var(--soft); }
+.chain .ic { width: 9mm; height: 9mm; }
+.strips th .ic { width: 1.8em; height: 1.8em; }
+.sheet.big .igrid td { width: 21mm; height: 21mm; } .sheet.big .igrid .ic { width: 15mm; height: 15mm; }
+.sheet.big .diff .igrid td { width: 18.5mm; height: 18.5mm; } .sheet.big .diff .igrid .ic { width: 13.5mm; height: 13.5mm; }
+.sheet.big .wg td { width: 16.5mm; height: 16.5mm; } .sheet.big .wg .ic { width: 12.5mm; height: 12.5mm; }
+.sheet.big table.pat td { width: 17mm; height: 17mm; font-size: 22pt; }
+.sheet.big .amida { width: calc(var(--n) * 36mm); } .sheet.big .amida svg { height: 62mm; } .sheet.big .amida .arow .ic { width: 14mm; height: 14mm; }
+.sheet.big .ansrow .lab .ic, .sheet.big .paint b .ic { width: 11.5mm; height: 11.5mm; }
+.sheet.big .ansrow { gap: 2mm 12mm; }
+/* 解答ガイドでは 小さく */
+.guide .igrid td { width: 8.5mm; height: 8.5mm; } .guide .igrid .ic { width: 6mm; height: 6mm; }
+.guide .igrid td.st::before { font-size: 4.5pt; }
+.guide svg.dots { height: 38mm; margin: 1mm 0; } .guide .road svg { height: 34mm; margin: 1mm 0; }
+.guide .paint i { width: 6mm; height: 6mm; } .guide .paint b .ic { width: 6mm; height: 6mm; } .guide .paint b { min-width: 8mm; }
+.guide .ic { width: 1.5em; height: 1.5em; vertical-align: middle; }
+
 /* ---------- 解答例・声かけガイド ---------- */
 .guide { font: 500 9.6pt/1.7 "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", sans-serif; page: guide; }
 .guide p { margin: 0; }

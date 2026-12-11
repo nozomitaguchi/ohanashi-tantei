@@ -15,7 +15,7 @@ const { readings, rubyPattern } = load('readings.js', 'readings, rubyPattern');
 
 // プリント（月刊号）のデータ。ブラウザと同じ順に読みこむ。
 global.window = global;
-if (!(global.OTPrint && OTPrint.ISSUES.some(i => i.id === '2027-01'))) for (const f of ['worksheets/render.js', 'worksheets/extra.js', ...fs.readdirSync(path.join(root, 'worksheets')).filter(f => /^\d{4}-\d{2}\.js$/.test(f)).sort().map(f => 'worksheets/' + f)])
+if (!(global.OTPrint && OTPrint.ISSUES.some(i => i.id === '2027-01'))) for (const f of ['worksheets/render.js', 'worksheets/extra.js', ...fs.readdirSync(path.join(root, 'worksheets')).filter(f => /^(pre-)?\d{4}-\d{2}\.js$/.test(f)).sort().map(f => 'worksheets/' + f)])
   (0, eval)(fs.readFileSync(path.join(root, f), 'utf8'));
 const P = global.OTPrint;   // 画面で解ける号（月刊号）だけを録音する。パズルドリルには おはなしが ない
 
@@ -81,7 +81,7 @@ const sheetOf = key => { const [id, i] = key.split(':'); const issue = P.ISSUES.
 function sheetText(key) {
   const s = sheetOf(key).s;
   const raw = (s.letter ? s.letter.to + 'へ。\n' : '') + s.s + (s.letter ? '\n' + s.letter.from + 'より。' : '');
-  const kana = raw.replace(/\[([^\]|]+)\|([^\]]+)\]/g, '$2').replace(/\{[a-z]+\}/g, '').replace(/『/g, '「').replace(/』/g, '」');
+  const kana = raw.replace(/\[([^\]|]+)\|([^\]]+)\]/g, '$2').replace(/\{\w+(?::[ksl])?\}/g, '').replace(/『/g, '「').replace(/』/g, '」');
   return tidy(numbersToKana(kana));
 }
 const isSheet = key => String(key).includes(':');
@@ -90,7 +90,7 @@ const fileOf = key => isSheet(key)
   ? `audio/sheets/${key.split(':')[0]}-${String(Number(key.split(':')[1]) + 1).padStart(2, '0')}.mp3`
   : `audio/${String(Number(key) + 1).padStart(2, '0')}.mp3`;
 const fingerprint = text => crypto.createHash('sha1').update(text).digest('hex').slice(0, 10);
-const sheetKeys = () => P.ISSUES.filter(issue => /^\d{4}-\d{2}$/.test(issue.id)).flatMap(issue => P.flat(issue).map((e, i) => e.s.s ? `${issue.id}:${i}` : null)).filter(Boolean);
+const sheetKeys = () => P.ISSUES.filter(issue => issue.weeks).flatMap(issue => P.flat(issue).map((e, i) => e.s.s ? `${issue.id}:${i}` : null)).filter(Boolean);
 const manifestFile = path.join(root, 'audio/sheets/index.js');
 function readManifest() {
   if (!fs.existsSync(manifestFile)) return {};

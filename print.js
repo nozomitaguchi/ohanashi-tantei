@@ -25,9 +25,9 @@
 
   function viewer(issue, doc) {
     const other = doc === 'guide' ? 'work' : 'guide';
-    document.title = `${OTPrint.plain(issue.title).replace(/\n/g, '、')}（小1・${issue.label}）${doc === 'guide' ? ' 解答例・声かけガイド' : ''}｜おはなし探偵プリント`;
+    document.title = `${OTPrint.plain(issue.title).replace(/\n/g, '、')}（${issue.grade || '小1'}・${issue.label}）${doc === 'guide' ? ' 解答例・声かけガイド' : ''}｜おはなし探偵プリント`;
     app.innerHTML = `<div class="pv-bar screen-only"><a class="ot-ghost-btn" href="print.html#${issue.id}">プリントの 一覧へ</a>
-      <strong>小1・${issue.label}　${doc === 'guide' ? '解答例・声かけガイド' : 'プリント'}</strong>
+      <strong>${issue.grade || '小1'}・${issue.label}　${doc === 'guide' ? '解答例・声かけガイド' : 'プリント'}</strong>
       <span class="pv-actions"><a class="ot-ghost-btn" href="print.html?issue=${issue.id}&doc=${other}">${other === 'guide' ? '解答例・声かけガイドを 見る' : 'プリントを 見る'}</a>
       <a class="ot-primary-btn" href="${pdf(issue, doc)}" download>PDFを ダウンロード</a></span></div>
       <div class="pages">${doc === 'guide' ? OTPrint.guideHTML(issue) : OTPrint.workHTML(issue)}</div>`;
@@ -41,7 +41,7 @@
     let current = issues.find(i => '#' + i.id === location.hash) || issues[0];
     app.className = 'ot-container';
     app.innerHTML = `<section class="pr-hero"><h1>プリントで、じっくり 考える。</h1>
-      <p>お話を読んで、式をつくったり、わけを書いたり、ヒントから推理したり。小学１年生向けのプリントを、月ごとの号（各28まい）、アプリと同じ文章題50まい、迷路や推理のパズルドリルで用意しました。A4で印刷できるPDFと、答え合わせに使える「解答例・声かけガイド」をダウンロードできます。</p></section>
+      <p>お話を読んで、式をつくったり、わけを書いたり、ヒントから推理したり。年長さんの入学準備編と小学１年生向けのプリントを、月ごとの号（各28まい）、アプリと同じ文章題50まい、迷路や推理のパズルドリルで用意しました。A4で印刷できるPDFと、答え合わせに使える「解答例・声かけガイド」をダウンロードできます。</p></section>
       <div class="pr-tabs" role="tablist" aria-label="プリントの 月">${issues.map(i => `<button role="tab" id="tab-${i.id}" data-id="${i.id}"><b>${i.label}</b><span>${esc(OTPrint.plain(i.title).replace(/\n/g, '、'))}</span></button>`).join('')}</div>
       <section class="pr-file" role="tabpanel" tabindex="-1"></section>
       <section class="pr-about"><h2>おうちの方へ</h2>
@@ -53,7 +53,7 @@
       app.querySelectorAll('[role=tab]').forEach(t => { const on = t.dataset.id === issue.id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
       panel.setAttribute('aria-labelledby', 'tab-' + issue.id);
       const n = OTPrint.flat(issue).length;
-      panel.innerHTML = `<div class="pr-file-head"><div><p class="pr-grade">小学１年生・${issue.label}</p><h2>${OTPrint.rb(issue.title)}</h2>
+      panel.innerHTML = `<div class="pr-file-head"><div><p class="pr-grade">${issue.grade || '小学１年生'}・${issue.label}</p><h2>${OTPrint.rb(issue.title)}</h2>
         <ul class="pr-weeks">${issue.sections ? issue.sections.map(sec => `<li><span>${sec.sheets.length}まい</span>${OTPrint.rb(sec.title)}</li>`).join('') : issue.weeks.map((w, i) => `<li><span>だい${i + 1}しゅう</span>${OTPrint.rb(w.title)}</li>`).join('') + `<li><span>おまけ</span>${issue.extra.slice(0, 3).map(s => esc(OTPrint.plain(s.t))).join('、')} など</li>`}</ul></div>
         <div class="pr-dl"><a class="ot-primary-btn" href="${pdf(issue, 'work')}" download>プリントを ダウンロード<small>PDF・A4・${n + 1}ページ</small></a>
         <a class="ot-ghost-btn" href="${pdf(issue, 'guide')}" download>解答例・声かけガイド（PDF）</a>

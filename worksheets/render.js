@@ -25,8 +25,31 @@
     sakana: ['さかな', `<path d="M3 16c4-7 13-9 20-3l6-5v16l-6-5c-7 6-16 4-20-3z" fill="#7DBFA8" ${S}/><circle cx="9" cy="14.5" r="1.3" fill="#1E2430"/><path d="M14 12c2 2.5 2 5.5 0 8" fill="none" ${S}/>`],
     kaeru: ['かえる', `<ellipse cx="16" cy="19" rx="12" ry="9" fill="#6DB56D" ${S}/><circle cx="10" cy="9" r="4.2" fill="#6DB56D" ${S}/><circle cx="22" cy="9" r="4.2" fill="#6DB56D" ${S}/><circle cx="10" cy="9" r="1.4" fill="#1E2430"/><circle cx="22" cy="9" r="1.4" fill="#1E2430"/><path d="M10 20c4 3 8 3 12 0" fill="none" ${S}/>`],
     tsukushi: ['つくし', `<path d="M16 14v16" stroke="#C9A36B" stroke-width="4" stroke-linecap="round"/><path d="M12 22h8M12 27h8" ${S}/><ellipse cx="16" cy="9" rx="5" ry="7.5" fill="#B5814A" ${S}/><path d="M13 7h.1M18 6h.1M16 10h.1M13 12h.1M19 11h.1" stroke="#1E2430" stroke-width="1.6" stroke-linecap="round"/>`]
+    ,ringo: ['りんご', `<path d="M16 9.5c-3-3-10.5-2-10.5 6 0 7 4 13 7.5 13 1.3 0 2-.8 3-.8s1.700.8 3 .8c3.5 0 7.5-6 7.5-13 0-8-7.5-9-10.5-6z" fill="#E0483A" ${S}/><path d="M16 9.5c0-3 1-5 3-6.5" fill="none" ${S}/><path d="M17.5 6c2-2.2 5-2.2 6.5-1-1.5 2.2-4.5 3-6.5 1z" fill="#3B8A72" ${S}/>`],
+    banana: ['バナナ', `<path d="M4.5 8c0 11 8 19 19 19 3 0 5-1.2 5-3.2-9 1-16-4-18.5-14.3-.6-2.7-5.5-4-5.5-1.5z" fill="#F2C94C" ${S}/><path d="M6.5 7.5l-1-3.5" ${S}/>`],
+    inu: ['いぬ', `<path d="M8.5 7C4 7 3 13.5 4.5 18.5c2.200.8 4.2-1.5 5-4.5z" fill="#B5814A" ${S}/><path d="M23.5 7c4.5 0 5.5 6.5 4 11.5-2.200.8-4.2-1.5-5-4.5z" fill="#B5814A" ${S}/><ellipse cx="16" cy="17" rx="9.5" ry="10" fill="#F0D9B0" ${S}/><circle cx="12.3" cy="15" r="1.3" fill="#1E2430"/><circle cx="19.7" cy="15" r="1.3" fill="#1E2430"/><ellipse cx="16" cy="19.3" rx="2" ry="1.4" fill="#1E2430"/><path d="M16 20.7v2c-1.3 1.4-2.8 1.4-3.800.6M16 22.7c1.3 1.4 2.8 1.4 3.800.6" fill="none" ${S}/>`],
+    neko: ['ねこ', `<path d="M6 14L5 4l7 4c2.5-1 5.5-1 8 0l7-4-1 10c1 2 1.2 3.5 1.2 5 0 6-5 9-11.2 9S4.8 25 4.8 19c0-1.500.2-3 1.2-5z" fill="#F2A23A" ${S}/><circle cx="11.5" cy="16.5" r="1.3" fill="#1E2430"/><circle cx="20.5" cy="16.5" r="1.3" fill="#1E2430"/><path d="M15 20h2l-1 1.2zM16 21.2c-1 1.6-2.5 1.6-3.5 1M16 21.2c1 1.6 2.5 1.6 3.5 1" fill="none" ${S}/>`],
+    usagi: ['うさぎ', `<ellipse cx="11.5" cy="8.5" rx="2.9" ry="7" fill="#fff" ${S}/><ellipse cx="20.5" cy="8.5" rx="2.9" ry="7" fill="#fff" ${S}/><ellipse cx="11.5" cy="9" rx="1" ry="4" fill="#F6B9C6"/><ellipse cx="20.5" cy="9" rx="1" ry="4" fill="#F6B9C6"/><ellipse cx="16" cy="21" rx="9.5" ry="8.3" fill="#fff" ${S}/><circle cx="12.5" cy="19.5" r="1.2" fill="#1E2430"/><circle cx="19.5" cy="19.5" r="1.2" fill="#1E2430"/><path d="M15 22.5h2l-1 1.2zM16 23.7c-.8 1.2-2 1.2-2.800.7M16 23.7c.8 1.2 2 1.2 2.800.7" fill="none" ${S}/>`],
+    kuma: ['くま', `<circle cx="8" cy="8.5" r="4" fill="#B5814A" ${S}/><circle cx="24" cy="8.5" r="4" fill="#B5814A" ${S}/><circle cx="16" cy="17.5" r="10.5" fill="#B5814A" ${S}/><ellipse cx="16" cy="21" rx="4.5" ry="3.6" fill="#F0D9B0" ${S}/><circle cx="12" cy="15" r="1.3" fill="#1E2430"/><circle cx="20" cy="15" r="1.3" fill="#1E2430"/><ellipse cx="16" cy="19.8" rx="1.5" ry="1" fill="#1E2430"/><path d="M16 20.8v1.7" ${S}/>`],
+    tori: ['とり', `<path d="M6 17c0-6 4-10 10-10 5 0 8 3 8 8 0 7-5 11-11 11-4 0-7-4-7-9z" fill="#7DBFA8" ${S}/><path d="M24 12.5l5 1.7-5 2z" fill="#F2A23A" ${S}/><circle cx="19.5" cy="12.5" r="1.3" fill="#1E2430"/><path d="M9 18c3-2 6-1 8 2-3 2-6 1-8-2z" fill="#4A9A84" ${S}/><path d="M13 26v3M17 25.5V29" ${S}/>`],
+    kuruma: ['くるま', `<path d="M3 21v-5l5-1 3-6h10l4 6 4 1v5z" fill="#D95D39" ${S}/><path d="M12 11l-2 4h5v-4zM17 11v4h6l-2.5-4z" fill="#DCEEF5" ${S}/><circle cx="9.5" cy="22" r="3.2" fill="#fff" ${S}/><circle cx="22.5" cy="22" r="3.2" fill="#fff" ${S}/>`],
+    tree: ['ツリー', `<path d="M14 25h4v4.5h-4z" fill="#B5814A" ${S}/><path d="M16 2.5l6 8h-3l5 7h-3l5.5 7.5h-21L11 17.5H8l5-7h-3z" fill="#3B8A72" ${S}/><circle cx="14" cy="14.5" r="1.3" fill="#F2C94C"/><circle cx="18.5" cy="19.5" r="1.3" fill="#F6B9C6"/><circle cx="12.5" cy="22" r="1.3" fill="#fff"/>`],
+    present: ['プレゼント', `<path d="M5.5 14h21v14h-21z" fill="#4A6FA5" ${S}/><path d="M4 9.5h24V14H4z" fill="#6B8FC2" ${S}/><path d="M14 9.5h4V28h-4z" fill="#F2C94C" ${S}/><path d="M16 9.5c-3-6-9-4-6 0zM16 9.5c3-6 9-4 6 0z" fill="#F2C94C" ${S}/>`],
+    bell: ['ベル', `<path d="M16 5c-5 0-7 4-7 9 0 4-2 6-4.5 8h23C25 20 23 18 23 14c0-5-2-9-7-9z" fill="#F2C94C" ${S}/><circle cx="16" cy="25.5" r="2.6" fill="#D99B26" ${S}/><path d="M16 5V2.8" ${S}/>`],
+    kutsushita: ['くつした', `<path d="M11 4h9v12l6 4c3 2 2 8-3 8h-6c-4 0-6-3-6-7z" fill="#D95D39" ${S}/><path d="M11 4h9v4.5h-9z" fill="#fff" ${S}/>`],
+    boushi: ['ぼうし', `<path d="M6 22c0-8 4-14 10-14s10 6 10 14z" fill="#4A6FA5" ${S}/><path d="M4 21h24v5.5H4z" fill="#fff" ${S}/><circle cx="16" cy="5.8" r="3" fill="#fff" ${S}/>`],
+    ie: ['いえ', `<path d="M7 15h18v13H7z" fill="#FBF1DA" ${S}/><path d="M3.5 15.5L16 4l12.5 11.5z" fill="#D95D39" ${S}/><path d="M13.5 20h5v8h-5z" fill="#B5814A" ${S}/>`],
+    keeki: ['ケーキ', `<path d="M5 16h22v11.5H5z" fill="#F0D9B0" ${S}/><path d="M5 13.5h22V16c-2 3-4 3-5.5 0-1.5 3-4 3-5.5 0-1.5 3-4 3-5.5 0-1.5 3-3.5 3-5.5 0z" fill="#fff" ${S}/><circle cx="16" cy="9" r="3.4" fill="#E0483A" ${S}/>`],
+    booru: ['ボール', `<circle cx="16" cy="16" r="11.5" fill="#F2C94C" ${S}/><path d="M5.5 12c7 3.5 14 3.5 21 0M6.5 22c6-3.5 13-3.5 19 0" fill="none" stroke="#D95D39" stroke-width="2.2"/>`],
+    enpitsu: ['えんぴつ', `<path d="M6 26l2-7L21 6l5 5-13 13z" fill="#F2C94C" ${S}/><path d="M6 26l2-7 5 5z" fill="#F0D9B0" ${S}/><path d="M18.5 8.5l5 5" ${S}/>`],
+    hon: ['ほん', `<path d="M4 7c4-2 8-2 12 1 4-3 8-3 12-1v18c-4-2-8-2-12 1-4-3-8-3-12-1z" fill="#7DBFA8" ${S}/><path d="M16 8v18" ${S}/>`],
+    ame: ['あめ', `<path d="M9.5 16l-6.5-4.5v9zM22.5 16l6.5-4.5v9z" fill="#F6B9C6" ${S}/><circle cx="16" cy="16" r="6.8" fill="#F6B9C6" ${S}/><path d="M12.5 13.5c2 1 5 1 7 0M12.5 18.5c2-1 5-1 7 0" fill="none" stroke="#fff" stroke-width="1.6"/>`]
   };
-  const icon = k => ICONS[k] ? `<svg class="ic" viewBox="0 0 32 32" role="img" aria-label="${ICONS[k][0]}">${ICONS[k][1]}</svg>` : '{' + k + '}';
+  // {なまえ} のほかに、{なまえ:k}（かげ）、{なまえ:s}（小さい）、{なまえ:l}（大きい）と書ける。
+  const VARIANT = { k: 'sil', s: 'small', l: 'large' };
+  const icon = (k, v) => ICONS[k] ? `<svg class="ic ${VARIANT[v] || ''}" viewBox="0 0 32 32" role="img" aria-label="${ICONS[k][0]}${v === 'k' ? 'の かげ' : ''}">${ICONS[k][1]}</svg>` : '{' + k + '}';
+  const iconAt = (k, x, y, size) => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 32 32">${ICONS[k][1]}</svg>`;
+  const ICON_RE = /\{(\w+)(?::([ksl]))?\}/g;
 
   /* ---------- 文字列 ---------- */
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -35,11 +58,11 @@
     return esc(s == null ? '' : s)
       .replace(/(\d+)\[([^\]|]+)\|([^\]]+)\]/g, '<span class="nb">$1<ruby>$2<rt>$3</rt></ruby></span>')   // 「10本」を行末で分けない
       .replace(/\[([^\]|]+)\|([^\]]+)\]/g, '<ruby>$1<rt>$2</rt></ruby>')
-      .replace(/\{(\w+)\}/g, (m, k) => icon(k))
+      .replace(ICON_RE, (m, k, v) => icon(k, v))
       .replace(/__/g, BLANK).replace(/\n/g, '<br>');
   }
   const plain = s => String(s == null ? '' : s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1')
-    .replace(/\{(\w+)\}/g, (m, k) => ICONS[k] ? ICONS[k][0] : m).replace(/__/g, '（　）');
+    .replace(ICON_RE, (m, k, v) => ICONS[k] ? (v === 'l' ? '大きい ' : v === 's' ? '小さい ' : '') + ICONS[k][0] + (v === 'k' ? 'の かげ' : '') : m).replace(/__/g, '（　）');
   const arr = v => v == null ? [] : Array.isArray(v) ? v : [v];
   const CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
 
@@ -153,6 +176,88 @@
   }
   const WD = ['[日|にち]', '[月|げつ]', '[火|か]', '[水|すい]', '[木|もく]', '[金|きん]', '[土|ど]'];
 
+
+  /* ---------- 入学準備編から ふやした 型の 部品 ---------- */
+  // たねから 同じ ならびを 作る らんすう（紙面と 画面で 同じ 絵に なる）
+  const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const cellName = v => v ? (ICONS[v] ? ICONS[v][0] : plain(v)) : 'なし';
+  const gridHTML = (g, cls, mark) => `<table class="igrid ${cls || ''}"><tbody>${g.map((row, r) => '<tr>' + row.map((v, c) => `<td class="${mark ? mark(r, c) : ''}">${v ? (ICONS[v] ? icon(v) : rb(v)) : ''}</td>`).join('') + '</tr>').join('')}</tbody></table>`;
+  const diffCells = b => { const out = []; b.a.forEach((row, r) => row.forEach((v, c) => { if (v !== b.b[r][c]) out.push([r, c]); })); return out; };
+  // かぞえる 絵：ますに ばらばらに おいて、すこし ずらす
+  function sceneSlots(b) {
+    const rnd = rng(b.seed || 1), all = b.items.flatMap(([k, n]) => Array(n).fill(k));
+    const cols = b.cols || Math.min(8, Math.max(4, Math.ceil(Math.sqrt(all.length * 2.4)))), rows = Math.ceil(all.length / cols);
+    const slots = Array.from({ length: cols * rows }, (_, i) => i);
+    for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
+    return { rows, list: all.map((k, i) => ({ k, x: (slots[i] % cols + .5 + (rnd() - .5) * .34) / cols * 100, y: (Math.floor(slots[i] / cols) + .5 + (rnd() - .5) * .3) / rows * 100, rot: Math.round((rnd() - .5) * 30) })) };
+  }
+  // やじるしの とおりに すすむ
+  const STEP = { '→': [0, 1], '←': [0, -1], '↑': [-1, 0], '↓': [1, 0] };
+  function walkPath(b) {
+    const path = [b.start.slice()];
+    for (const m of b.moves) { const [r, c] = path[path.length - 1], d = STEP[m]; const nr = r + d[0], nc = c + d[1]; if (!b.g[nr] || b.g[nr][nc] === undefined) return null; path.push([nr, nc]); }
+    return path;
+  }
+  const walkEnd = b => { const p = walkPath(b); return p && p[p.length - 1]; };
+  const walkOpts = b => [...new Set(b.g.flat().filter(v => ICONS[v]))];
+  // みちの めいろ（かべの ある めいろ）。みちは 1本だけ。
+  function roadMaze(b) {
+    const W = b.w, H = b.h, rnd = rng(b.seed || 1);
+    const right = Array.from({ length: H }, () => Array(W).fill(false)), down = Array.from({ length: H }, () => Array(W).fill(false));   // true = とおれる
+    const seen = Array.from({ length: H }, () => Array(W).fill(false)), stack = [[0, 0]];
+    seen[0][0] = true;
+    while (stack.length) {
+      const [r, c] = stack[stack.length - 1];
+      const next = [[r, c + 1], [r, c - 1], [r + 1, c], [r - 1, c]].filter(([y, x]) => y >= 0 && x >= 0 && y < H && x < W && !seen[y][x]);
+      if (!next.length) { stack.pop(); continue; }
+      const [y, x] = next[Math.floor(rnd() * next.length)];
+      if (y === r) right[r][Math.min(c, x)] = true; else down[Math.min(r, y)][c] = true;
+      seen[y][x] = true; stack.push([y, x]);
+    }
+    const open = (r, c, y, x) => Math.abs(r - y) + Math.abs(c - x) === 1 && (r === y ? right[r][Math.min(c, x)] : down[Math.min(r, y)][c]);
+    const from = { '0,0': null }, queue = [[0, 0]];
+    while (queue.length) {
+      const [r, c] = queue.shift();
+      for (const [y, x] of [[r, c + 1], [r, c - 1], [r + 1, c], [r - 1, c]]) if (y >= 0 && x >= 0 && y < H && x < W && !((y + ',' + x) in from) && open(r, c, y, x)) { from[y + ',' + x] = [r, c]; queue.push([y, x]); }
+    }
+    const path = []; for (let p = [H - 1, W - 1]; p; p = from[p.join(',')]) path.unshift(p);
+    return { right, down, open, path };
+  }
+  function roadSVG(b, solved) {
+    const m = roadMaze(b), W = b.w, H = b.h; let d = '';
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      if (c < W - 1 && !m.right[r][c]) d += `M${(c + 1) * 10} ${r * 10}v10`;
+      if (r < H - 1 && !m.down[r][c]) d += `M${c * 10} ${(r + 1) * 10}h10`;
+    }
+    return `<svg viewBox="-1 -1 ${W * 10 + 2} ${H * 10 + 2}" role="img" aria-label="めいろ"><rect x="0" y="0" width="${W * 10}" height="${H * 10}" rx="1.500" fill="#fff" stroke="#1E2430" stroke-width="1.100"/>
+      <path d="${d}" fill="none" stroke="#1E2430" stroke-width="1.100" stroke-linecap="round"/>${solved ? `<polyline points="${m.path.map(([r, c]) => (c * 10 + 5) + ',' + (r * 10 + 5)).join(' ')}" fill="none" stroke="#D95D39" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+      ${iconAt(b.from || 'usagi', 1.500, 1.500, 7)}${iconAt(b.to || 'ie', (W - 1) * 10 + 1.500, (H - 1) * 10 + 1.500, 7)}</svg>`.replace(/\.(\d)00/g, '.$1');
+  }
+  // てんつなぎ
+  function dotsSVG(b, solved) {
+    const cx = b.pts.reduce((a, p) => a + p[0], 0) / b.pts.length, cy = b.pts.reduce((a, p) => a + p[1], 0) / b.pts.length;
+    const pts = b.pts.map(p => p.join(',')).join(' ');
+    return `<svg class="dots ${solved ? 'solved' : ''}" viewBox="-6 -6 112 112" role="img" aria-label="てんつなぎ">${b.deco || ''}${solved ? `<${b.closed === false ? 'polyline' : 'polygon'} points="${pts}" class="dl"/>` : ''}${b.pts.map((p, i) => {
+      const dx = p[0] - cx, dy = p[1] - cy, len = Math.hypot(dx, dy) || 1;
+      return `<g data-d="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="6" class="hit"/><circle cx="${p[0]}" cy="${p[1]}" r="1.400" class="d"/><text x="${(p[0] + dx / len * 5.600).toFixed(1)}" y="${(p[1] + dy / len * 5.600).toFixed(1)}">${i + 1}</text></g>`;
+    }).join('')}</svg>`.replace(/\.(\d)00/g, '.$1');
+  }
+  // あみだくじ：rungs = [[左から なん本めと そのとなりの あいだ（0はじまり）, 上から なんだんめ（0はじまり）]]
+  function amidaMap(b) {
+    const has = (c, r) => b.rungs.some(x => x[0] === c && x[1] === r), rows = b.rows || Math.max(...b.rungs.map(x => x[1])) + 1;
+    return b.top.map((_, i) => { let p = i; for (let r = 0; r < rows; r++) { if (has(p, r)) p++; else if (has(p - 1, r)) p--; } return p; });
+  }
+  function amidaFig(b) {
+    const n = b.top.length, rows = b.rows || Math.max(...b.rungs.map(x => x[1])) + 1, Hh = rows * 8 + 8;
+    return `<div class="amida" style="--n:${n}"><div class="arow">${b.top.map(x => `<span>${rb(x)}</span>`).join('')}</div>
+      <svg viewBox="0 0 ${n * 20} ${Hh}" preserveAspectRatio="none" role="img" aria-label="あみだくじ"><path d="${b.top.map((_, i) => `M${i * 20 + 10} 0V${Hh}`).join('')}${b.rungs.map(([c, r]) => `M${c * 20 + 10} ${r * 8 + 8}h20`).join('')}" fill="none" stroke="#1E2430" stroke-width="1.200" vector-effect="non-scaling-stroke"/></svg>
+      <div class="arow">${b.bottom.map(x => `<span>${rb(x)}</span>`).join('')}</div></div>`;
+  }
+  const TRACE = { straight: 'M24 11H136', zig: 'M24 16L38 6 52 16 66 6 80 16 94 6 108 16 122 6 136 16', wave: 'M24 11q7-10 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0', yama: 'M24 17q28-22 56 0 28-22 56 0', kaku: 'M24 16V6H46V16H68V6H90V16H112V6H136' };
+  const traceLine = l => `<svg viewBox="0 0 160 22" role="img" aria-label="なぞる せん">${iconAt(l.from, 1, 1, 20)}${iconAt(l.to, 139, 1, 20)}<path d="${TRACE[l.type]}" fill="none" stroke="#EEF0F2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${TRACE[l.type]}" fill="none" stroke="#8D95A0" stroke-width="1.100" stroke-dasharray="2.600 2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`.replace(/\.(\d)00/g, '.$1');
+  const paintRow = (r, on) => `<div class="paint">${r.l ? `<b>${rb(r.l)}</b>` : ''}${r.a ? '<span class="pe">ひだり</span>' : ''}${Array.from({ length: r.cells }, (_, i) => `<i class="${on && on.includes(i) ? 'on' : ''}"></i>`).join('')}${r.a ? '<span class="pe">みぎ</span>' : ''}</div>`;
+  const chainText = w => plain(String(w).replace(/\{[^}]+\}/g, ''));
+
   /* ---------- 問題ブロック: html(b) と answer(b) ---------- */
   const K = {
     text: { html: b => `<p class="tx">${rb(b.s)}</p>` },
@@ -185,7 +290,7 @@
       answer: b => [b.a == null ? 'どれを えらんでも OK' : arr(b.a).map(i => plain(b.opts[i])).join('、')]
     },
     match: {
-      html: b => `<div class="match">${b.l.map((x, i) => `<div class="mrow"><span class="mi">${rb(x)}</span><span class="dot"></span><span class="gap"></span><span class="dot"></span><span class="mi">${rb(b.r[i])}</span></div>`).join('')}</div>`,
+      html: b => `<div class="match ${b.narrow ? 'narrow' : ''}">${b.l.map((x, i) => `<div class="mrow"><span class="mi">${rb(x)}</span><span class="dot"></span><span class="gap"></span><span class="dot"></span><span class="mi">${rb(b.r[i])}</span></div>`).join('')}</div>`,
       answer: b => b.l.map((x, i) => `${plain(x)} — ${plain(b.r[b.a[i]])}`)
     },
     table: {
@@ -278,6 +383,63 @@
     combo: {
       html: b => `<div class="wr">${Array.from({ length: b.count || 3 }, (_, i) => `<div class="wl"><span class="lab">${CIRC[i]}</span></div>`).join('')}</div>`,
       answer: b => { const all = combos(b); return [`次の ${all.length}通りから${all.length > (b.count || 3) ? '、ちがう ' + (b.count || 3) + '通り' : ''}。`].concat(all.map(c => '・' + c.map(([i, n]) => plain(b.items[i][0]) + (n > 1 ? ' ' + n + 'つ' : '')).join(' と ') + '（' + c.map(([i, n]) => Array(n).fill(b.items[i][1]).join('＋')).join('＋') + '＝' + b.total + '）')); }
+    },
+    // ---- 入学準備編から ふやした 型 ----
+    // 絵や ことばを ならべた ます（たなの「うえ・した・みぎ・ひだり」など）
+    grid: { html: b => `<div class="igwrap">${b.title ? `<b>${rb(b.title)}</b>` : ''}${gridHTML(b.g)}</div>` },
+    // ばらばらに ならんだ 絵を かぞえる。items = [[アイコン名, 数]]
+    scene: {
+      html: b => { const sc = sceneSlots(b); return `<div class="scene" style="height:${sc.rows * 15 + 3}mm">${sc.list.map(i => `<span style="left:${i.x.toFixed(1)}%;top:${i.y.toFixed(1)}%;rotate:${i.rot}deg">${icon(i.k)}</span>`).join('')}</div>`; },
+      answer: b => ['絵の数：' + b.items.map(([k, n]) => `${ICONS[k][0]} ${n}`).join('／')]
+    },
+    // まちがいさがし。a と b は 同じ 大きさの ます
+    diff: {
+      html: b => `<div class="diff"><figure><figcaption>ひだり</figcaption>${gridHTML(b.a)}</figure><figure><figcaption>みぎ</figcaption>${gridHTML(b.b)}</figure></div>`,
+      answer: b => [`ちがう ところは ${diffCells(b).length}こ：` + diffCells(b).map(([r, c]) => `上から${r + 1}・左から${c + 1}（${cellName(b.a[r][c])} → ${cellName(b.b[r][c])}）`).join('、')],
+      extra: b => `<div class="diff one">${gridHTML(b.b, '', (r, c) => b.a[r][c] !== b.b[r][c] ? 'mk' : '')}</div>`
+    },
+    // やじるしの とおりに すすむ。g の '' は 空きます、start = [行, 列]、moves = '→→↓'
+    walk: {
+      // fig は「ます ＋ すすみかた」まで（.wside を 開いたまま 返す。html や 画面の 部品が つづきを 入れて 閉じる）
+      fig: b => `${gridHTML(b.g, 'wg', (r, c) => r === b.start[0] && c === b.start[1] ? 'st' : '')}<div class="wside"><div class="moves"><span>すすみかた</span>${[...b.moves].map(m => `<i>${m}</i>`).join('')}</div>`,
+      html: b => `<div class="walk">${K.walk.fig(b)}<div class="pick">${walkOpts(b).map(k => `<span>${icon(k)}</span>`).join('<i>・</i>')}</div></div></div>`,
+      answer: b => { const e = walkEnd(b); return [cellName(b.g[e[0]][e[1]]) + ' に つく']; },
+      extra: b => { const path = walkPath(b).map(p => p.join(',')); return gridHTML(b.g, 'wg', (r, c) => (r === b.start[0] && c === b.start[1] ? 'st ' : '') + (path.includes(r + ',' + c) ? 'on' : '')); }
+    },
+    // まるに いろを ぬる。cells = まるの数、a = [左から なんばんめ（0はじまり）] か、count = ぬる数（どこでも よい）。rows で 何行でも
+    paint: {
+      html: b => (b.rows || [b]).map(r => paintRow(r, null)).join(''),
+      answer: b => (b.rows || [b]).map(r => (r.l ? plain(r.l) + '：' : '') + (r.a ? `左から ${r.a.map(i => i + 1).join('・')}ばんめを ぬる` : `${r.count}こ ぬる（どこを ぬっても OK）`)),
+      extra: b => (b.rows || [b]).map(r => paintRow(r, r.a || Array.from({ length: r.count }, (_, i) => i))).join('')
+    },
+    // なぞる。chars / items = [{w, icon}]（うすい字と あいた ます）、lines = [{from, to, type}]（せん）
+    trace: {
+      html: b => b.lines ? `<div class="tlines">${b.lines.map(traceLine).join('')}</div>`
+        : `<div class="trace">${(b.items || [...b.chars].map(c => ({ w: c }))).map(it => `<div class="trow">${it.icon ? icon(it.icon) : ''}${[...it.w].map(c => `<span class="tc g">${esc(c)}</span>`).join('')}${Array.from({ length: (b.boxes == null ? 2 : b.boxes) * [...it.w].length }, () => '<span class="tc"></span>').join('')}</div>`).join('')}</div>`,
+      answer: b => [b.lines ? 'せんから 大きく はみ出さずに、さいごまで なぞれて いれば OK' : 'なぞった あと、あいた ますに 自分でも 書けて いれば OK（形が 少し ちがっても だいじょうぶ）']
+    },
+    // てんつなぎ。pts = [[x, y]]（0〜100）、name = できる 形
+    dots: {
+      html: b => dotsSVG(b, false),
+      answer: b => [`1から ${b.pts.length}まで じゅんに つなぐと、「${plain(b.name)}」が できる`],
+      extra: b => dotsSVG(b, true)
+    },
+    // みちの めいろ。w・h = ますの数、seed = たね、from・to = アイコン名
+    road: {
+      html: b => `<div class="road">${roadSVG(b, false)}</div>`,
+      answer: b => ['かべに ぶつからずに ゴールまで 行ければ OK（道は 1本だけ）'],
+      extra: b => `<div class="road">${roadSVG(b, true)}</div>`
+    },
+    // あみだくじ
+    amida: {
+      fig: amidaFig,
+      html: b => `${amidaFig(b)}<div class="amans">${b.top.map(x => `<span>${rb(x)}<em>→</em><i class="abox"></i></span>`).join('')}</div>`,
+      answer: b => { const m = amidaMap(b); return [b.top.map((x, i) => `${plain(x)} → ${plain(b.bottom[m[i]])}`).join('／')]; }
+    },
+    // しりとり。seq の null が あなあき、bank から えらぶ、a = あなに 入る ことば（じゅんに）
+    chain: {
+      html: b => `<div class="chain">${b.seq.map((w, i) => `${i ? '<i>→</i>' : ''}<span class="${w == null ? 'cb' : ''}">${w == null ? '' : rb(w)}</span>`).join('')}</div><div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>`,
+      answer: b => { let n = 0; return [b.seq.map(w => w == null ? '【' + plain(b.a[n++]) + '】' : chainText(w)).join(' → ')]; }
     }
   };
   function roomsTable(b, sol) {
@@ -319,7 +481,7 @@
     const s = e.s, tag = e.sec ? `${e.tag ? e.tag + ' ' : ''}${e.n}/${e.of}` : e.kind === 'om' ? `おまけ ${e.n}/8` : e.kind === 'ch' ? '★ チャレンジ' : `きほん ${e.n}/4`;
     const where = e.sec ? e.wt : e.kind === 'om' ? 'おまけワーク' : `だい${e.week}しゅう『${e.wt}』`;
     const story = s.s ? `<div class="story ${s.letter ? 'letter' : ''}">${s.letter ? `<p class="to">${rb(s.letter.to)}へ</p>` : ''}${s.s.replace(/、\n/g, '、').split('\n').map(l => `<p>${rb(l)}</p>`).join('')}${s.letter ? `<p class="from">${rb(s.letter.from)}より</p>` : ''}</div>` : '';
-    return `<article class="sheet ${e.kind}" ${s.tight ? 'data-tight="1"' : ''} id="p${pageNo}" data-title="${esc(plain(s.t))}">
+    return `<article class="sheet ${e.kind} ${issue.big ? 'big' : ''}" ${s.tight ? 'data-tight="1"' : ''} id="p${pageNo}" data-title="${esc(plain(s.t))}">
       <header class="sh"><span class="where">${rb(where)}</span><span class="tag">${tag}</span></header>
       <div class="ttl"><span class="no"><b>${e.n}</b>まいめ</span><h2>${rb(s.t)}</h2></div>
       <p class="date">ひづけ：<i></i><ruby>月<rt>がつ</rt></ruby><i></i><ruby>日<rt>にち</rt></ruby></p>
@@ -328,7 +490,7 @@
       <footer class="sf"><div class="fmsg"><p>できたら おうちの <ruby>人<rt>ひと</rt></ruby>に <ruby>見<rt>み</rt></ruby>せて、どう かんがえたか はなして みよう。</p>
       <p class="stars">きょうの がんばりに いろを ぬろう <span>☆ ☆ ☆</span></p></div>
       <div class="stamp"><span>おうちの<ruby>人<rt>ひと</rt></ruby>の<br>サイン</span></div>
-      <p class="credit">おはなし探偵プリント　小1・${issue.label}　${pageNo}</p></footer></article>`;
+      <p class="credit">おはなし探偵プリント　${issue.grade || '小1'}・${issue.label}　${pageNo}</p></footer></article>`;
   }
   function coverHTML(issue, base) {
     const li = (s, n, star) => `<li><span class="cb"></span>${star ? '★' : n} ${rb(s.t)}</li>`;
@@ -338,7 +500,7 @@
       <section class="cv-extra"><h4>もっと やりたい ときの<b>おまけワーク</b></h4><ul>${issue.extra.map((s, n) => li(s, n + 1)).join('')}</ul></section>`;
     return `<article class="sheet cover ${issue.sections ? 'book' : ''}" id="p1" data-title="ひょうし">
       <div class="cv-top"><div><p class="cv-brand">おはなし<ruby>探偵<rt>たんてい</rt></ruby>プリント</p>
-      <p class="cv-grade"><ruby>小学<rt>しょうがく</rt></ruby>1<ruby>年生<rt>ねんせい</rt></ruby>${issue.month ? `　${issue.month}<ruby>月号<rt>がつごう</rt></ruby>` : ''}</p>
+      <p class="cv-grade">${issue.cover ? rb(issue.cover) : '<ruby>小学<rt>しょうがく</rt></ruby>1<ruby>年生<rt>ねんせい</rt></ruby>'}${issue.month ? `　${issue.month}<ruby>月号<rt>がつごう</rt></ruby>` : ''}</p>
       <h1>${rb(issue.title)}</h1><p class="cv-count">${rb(countText(issue))}</p></div>
       <img src="${base || ''}assets/hero-cat-detective.jpg" alt=""></div>
       <p class="cv-name">なまえ<span></span></p>
@@ -364,14 +526,14 @@
     return out;
   }
   function guideHTML(issue) {
-    const intro = `<header class="g-head"><p>おはなし探偵プリント　小1・${issue.label}</p><h1>解答例・声かけガイド</h1><p class="g-theme">『${esc(plain(issue.title))}』　${esc(plain(countText(issue)).replace(/ /g, ''))}</p></header>
+    const intro = `<header class="g-head"><p>おはなし探偵プリント　${issue.grade || '小1'}・${issue.label}</p><h1>解答例・声かけガイド</h1><p class="g-theme">『${esc(plain(issue.title))}』　${esc(plain(countText(issue)).replace(/ /g, ''))}</p></header>
       <section class="g-intro"><h2>このガイドの使い方</h2>
       <p>左の「解答例」で答えを確かめ、右の「声かけ例」から、お子さんに合いそうなものを一つ選んで話しかけてみてください。自由に書く問題は、問いに合っていれば解答例とちがっていても丸にしてください。式がちがうときは、まちがいと決める前に「どう考えたの？」と聞いてみると、筋の通った別の考え方が見つかることがあります。</p>
       <ul><li><b>書くのが大変な日は、話せれば十分です。</b>口で答えてもらい、おうちの方が書きとってもかまいません。</li>
       <li><b>つまずきは三つに分けて探します。</b>「お話の場面がわかっているか」「計算でまよっているか」「書き方でまよっているか」。丸をかいたり、おはじきを並べたりすると見つけやすくなります。</li>
       <li><b>ほめるときは、したことを言葉に。</b>「長いお話を最後まで読めたね」「数を表にまとめたね」のように、考え方や取り組み方を伝えてください。</li>
       <li><b>全部やらなくて大丈夫です。</b>1日1まいが目安ですが、週に2〜3まいでも、順番を入れかえてもかまいません。むずかしい問題は、いっしょに考えたり後日に回したりしてください。</li></ul>
-      <p class="g-order">のっている順番：${issue.sections ? issue.sections.map(x => `「${esc(plain(x.title))}」`).join(' → ') : issue.weeks.map((w, i) => `第${i + 1}週「${esc(plain(w.title))}」`).join(' → ') + ' → おまけワーク'}</p></section>`;
+      ${issue.note ? `<p class="g-note">${esc(issue.note)}</p>` : ''}<p class="g-order">のっている順番：${issue.sections ? issue.sections.map(x => `「${esc(plain(x.title))}」`).join(' → ') : issue.weeks.map((w, i) => `第${i + 1}週「${esc(plain(w.title))}」`).join(' → ') + ' → おまけワーク'}</p></section>`;
     const body = flat(issue).map(e => {
       const head = e.sec ? `${esc(plain(e.wt))}・${e.n}まいめ` : e.kind === 'om' ? `おまけ・${e.n}まいめ` : `第${e.week}週・${e.n}まいめ`;
       const ans = answersOf(e.s).map(a => `<div class="ga">${a.n ? `<span class="gn">(${a.n})</span>` : ''}<div>${a.lines.map(l => `<p>${esc(l)}</p>`).join('')}${a.extra}</div></div>`).join('');
@@ -390,11 +552,11 @@
     const mm = px => px * 297 / sheet.getBoundingClientRect().height;
     const free = () => mm(foot.getBoundingClientRect().top - body.lastElementChild.getBoundingClientRect().bottom);
     const set = (k, v) => sheet.style.setProperty(k, v.toFixed(2) + 'mm');
-    ['--fs', '--gap', '--lh', '--sp', '--cx', '--rx', '--hx', '--chx', '--bx', '--top'].forEach(k => sheet.style.removeProperty(k));
+    ['--fs', '--gap', '--lh', '--sp', '--cx', '--rx', '--hx', '--chx', '--bx', '--top', '--rdx', '--dtx'].forEach(k => sheet.style.removeProperty(k));
     sheet.classList.toggle('tight', sheet.dataset.tight === '1');
     if (free() < KEEP - 2) sheet.classList.add('tight');
     if (!sheet.classList.contains('tight')) {
-      for (const fs of [16, 15.5, 15, 14.5, 14]) { sheet.style.setProperty('--fs', fs + 'pt'); if (free() >= KEEP + 4) break; sheet.style.removeProperty('--fs'); }
+      for (const fs of sheet.classList.contains('big') ? [20, 19, 18, 17] : [16, 15.5, 15, 14.5, 14]) { sheet.style.setProperty('--fs', fs + 'pt'); if (free() >= KEEP + 4) break; sheet.style.removeProperty('--fs'); }
     }
     const grow = (sel, key, max, share) => {
       const n = sheet.querySelectorAll(sel).length, f = free() - KEEP;
@@ -405,6 +567,8 @@
     grow('table.chart tr', '--chx', 3.4, .8);
     grow('table.bingo tr', '--bx', 8, .6);
     grow('.hid p', '--hx', 9, .6);
+    grow('.body .road', '--rdx', 45, .8);
+    grow('.body svg.dots', '--dtx', 40, .8);
     grow('.body .ln, .body .wl', '--lh', 4, .4);
     grow('.story', '--sp', 3, .25);
     let f = free() - KEEP;
@@ -414,7 +578,8 @@
   }
   const fitAll = scope => (scope || document).querySelectorAll('.sheet:not(.cover)').forEach(fitSheet);
 
-  const api = { fitSheet, fitAll, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, ICONS };
+  const api = { fitSheet, fitAll, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, ICONS,
+    icon, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText };
   root.OTPrint = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

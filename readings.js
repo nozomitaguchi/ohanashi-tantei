@@ -9,5 +9,7 @@ Object.assign(readings, {'来る':'くる','入って':'はいって','入った
 Object.assign(readings, {'出し':'だし','出す':'だす','出せ':'だせ','入り':'はいり'});
 // 熟語で読みが変わる語（1字ずつの読みにすると まちがう）。
 Object.assign(readings, {'花だん':'かだん','上下':'じょうげ','下が':'さが','十分':'じゅうぶん','自分':'じぶん','分か':'わか','分け':'わけ','見当':'けんとう','合図':'あいず','余白':'よはく','入力':'にゅうりょく','算数':'さんすう','日本語':'にほんご','解答':'かいとう','解答例':'かいとうれい','誤答':'ごとう','録音':'ろくおん','題集':'だいしゅう','確認':'かくにん','紙面':'しめん','行の高さ':'ぎょうのたかさ'});
+// 号の名前に出る語
+Object.assign(readings, {'入学準備':'にゅうがくじゅんび','入学':'にゅうがく','準備':'じゅんび','年長':'ねんちょう','月号':'がつごう'});
 const rubyPattern = new RegExp(Object.keys(readings).sort((a,b)=>b.length-a.length).join('|'),'g');
 function addRuby(root){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement.closest('ruby,rt,svg,script,style'))continue;const text=node.textContent;if(!/[一-龯]/.test(text))continue;const frag=document.createDocumentFragment();let last=0;for(const match of text.matchAll(rubyPattern)){frag.append(document.createTextNode(text.slice(last,match.index)));const ruby=document.createElement('ruby');ruby.append(document.createTextNode(match[0]));const rt=document.createElement('rt');rt.textContent=readings[match[0]];ruby.append(rt);frag.append(ruby);last=match.index+match[0].length}if(last){frag.append(document.createTextNode(text.slice(last)));node.replaceWith(frag)}}}

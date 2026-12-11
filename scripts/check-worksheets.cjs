@@ -3,12 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
 const P = require('../worksheets/render.js');
 vm.runInThisContext(fs.readFileSync('worksheets/extra.js', 'utf8'), { filename: 'extra.js' });
-for (const f of fs.readdirSync('worksheets').filter(f => /^(\d{4}-\d{2}|drill-\d+)\.js$/.test(f)).sort()) vm.runInThisContext(fs.readFileSync('worksheets/' + f, 'utf8'), { filename: f });
+for (const f of fs.readdirSync('worksheets').filter(f => /^((pre-)?\d{4}-\d{2}|drill-\d+)\.js$/.test(f)).sort()) vm.runInThisContext(fs.readFileSync('worksheets/' + f, 'utf8'), { filename: f });
 // アプリの文章題から作る本（books.js）は、questions.js と learning.js の内容を使う。
 vm.runInThisContext(['questions.js', 'learning.js', 'worksheets/books.js'].map(f => fs.readFileSync(f, 'utf8')).join('\n'), { filename: 'books' });
 const KANJI = /[一-龯]/;
 const stripRuby = s => String(s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '');
-const ADULT = new Set(['a', 'n', 'alt', 'e', 'checks', 'k', 'note', 'vals', 'short', 'cls', 'g', 'step', 'hints']);
+const ADULT = new Set(['a', 'n', 'alt', 'e', 'checks', 'k', 'note', 'vals', 'short', 'cls', 'g', 'step', 'hints', 'b', 'deco', 'pts', 'lines', 'moves', 'start', 'rungs', 'name', 'from', 'to', 'icon', 'type']);
 function childText(node, out) {
   if (typeof node === 'string') out.push(node);
   else if (Array.isArray(node)) node.forEach(v => childText(v, out));
@@ -41,7 +41,8 @@ for (const issue of P.ISSUES) {
       const bare = stripRuby(text);
       if (!issue.autoRuby) assert.ok(!KANJI.test(bare), `${at} ふりがなのない漢字: ${bare}`);
       assert.ok(!/[\[\]|]/.test(bare), `${at} ふりがな記法のまちがい: ${text}`);
-      for (const m of text.matchAll(/\{(\w+)\}/g)) assert.ok(P.ICONS[m[1]], `${at} アイコン ${m[1]}`);
+      for (const m of text.matchAll(/\{(\w+)(?::[ksl])?\}/g)) assert.ok(P.ICONS[m[1]], `${at} アイコン ${m[1]}`);
+      assert.ok(!/[{}]/.test(text.replace(/\{\w+(?::[ksl])?\}/g, '')), `${at} アイコン記法のまちがい: ${text}`);
     }
     for (const b of s.q) {
       blocks++;
@@ -81,9 +82,54 @@ for (const issue of P.ISSUES) {
       if (b.k === 'fill') assert.ok(b.items.every(i => i[0].includes('__') && i[1]), where);
       if (b.k === 'bars') assert.ok(b.rows.every(r => r[1] >= 0 && r[1] <= b.cells), where);
       if (b.k === 'strips') assert.ok(b.rows.every(r => r[1] <= b.max), where);
+      // ---- 入学準備編から ふやした 型 ----
+      const iconOK = v => v === '' || P.ICONS[v];
+      if (b.k === 'grid') assert.ok(b.g.flat().every(v => iconOK(v) || !KANJI.test(stripRuby(v))), where);
+      if (b.k === 'scene') assert.ok(b.items.every(([k, n]) => P.ICONS[k] && n >= 1) && b.items.reduce((a, i) => a + i[1], 0) <= 24, where);
+      if (b.k === 'diff') {
+        assert.ok(b.a.length === b.b.length && b.a.every((r, i) => r.length === b.b[i].length) && b.a.flat().concat(b.b.flat()).every(iconOK), where);
+        const n = P.diffCells(b).length, said = (P.plain(b.p).match(/(\d+)つ/) || [])[1];
+        assert.ok(n >= 1, where + ' ちがいが ない'); if (said) assert.equal(n, Number(said), where + ' ちがいの数');
+      }
+      if (b.k === 'walk') {
+        const path = P.walkPath(b); assert.ok(path, where + ' ますの外に出る');
+        const end = path[path.length - 1]; assert.ok(P.ICONS[b.g[end[0]][end[1]]], where + ' 着いた先に絵がない');
+        assert.ok(path.slice(0, -1).every(([r, c]) => !b.g[r][c]), where + ' とちゅうで ほかの絵を通る');
+        assert.equal(new Set(path.map(String)).size, path.length, where + ' 同じますを 2回 通る');
+        assert.equal(b.g.flat().filter(v => v === b.g[end[0]][end[1]]).length, 1, where);
+      }
+      if (b.k === 'paint') for (const r of b.rows || [b]) assert.ok(r.cells >= 2 && (r.a ? r.a.every(i => i >= 0 && i < r.cells) : r.count >= 1 && r.count <= r.cells), where);
+      if (b.k === 'trace') assert.ok(b.lines ? b.lines.every(l => P.ICONS[l.from] && P.ICONS[l.to] && ['straight', 'zig', 'wave', 'yama', 'kaku'].includes(l.type)) : (b.items || [...b.chars]).length >= 1, where);
+      if (b.k === 'dots') { assert.ok(b.pts.length >= 4 && b.pts.every(p => p.every(v => v >= 0 && v <= 100)) && b.name, where); for (const [i, p] of b.pts.entries()) for (const q of b.pts.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) >= 12, where + ' 点が近すぎる'); }
+      if (b.k === 'road') { const m = P.roadMaze(b); assert.ok(b.w >= 3 && b.h >= 3 && m.path.length >= b.w + b.h - 1 && P.ICONS[b.from] && P.ICONS[b.to], where); }
+      if (b.k === 'amida') {
+        const m = P.amidaMap(b); assert.equal(b.top.length, b.bottom.length, where);
+        assert.ok(m.some((v, i) => v !== i), where + ' まっすぐ下に着く');
+        for (const [c, r] of b.rungs) { assert.ok(c >= 0 && c < b.top.length - 1 && r >= 0 && r < (b.rows || 99), where); assert.ok(!b.rungs.some(x => x[1] === r && Math.abs(x[0] - c) === 1), where + ' よこ線が となりどうしで ならぶ'); }
+        assert.equal(new Set(b.rungs.map(String)).size, b.rungs.length, where);
+      }
+      if (b.k === 'chain') {
+        let n = 0; const words = b.seq.map(w => w == null ? b.a[n++] : P.chainText(w));
+        assert.equal(n, b.a.length, where); assert.ok(b.a.every(w => b.bank.includes(w)), where + ' えらぶ ことばに ない');
+        const norm = ch => ({ 'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ', 'っ': 'つ' })[ch] || ch;
+        for (let i = 1; i < words.length; i++) { const prev = words[i - 1].replace(/ー$/, ''); assert.equal(norm(prev[prev.length - 1]), norm(words[i][0]), where + ` しりとりに なって いない: ${words[i - 1]} → ${words[i]}`); assert.notEqual(words[i].slice(-1), 'ん', where); }
+        // ほかの えらび方でも つながって しまわないか
+        const blanks = b.seq.map((w, i) => w == null ? i : -1).filter(i => i >= 0);
+        for (const [bi, at] of blanks.entries()) for (const w of b.bank) if (w !== b.a[bi]) {
+          const before = at > 0 && b.seq[at - 1] != null ? P.chainText(b.seq[at - 1]) : null, after = b.seq[at + 1] != null ? P.chainText(b.seq[at + 1]) : null;
+          const fits = (!before || norm(before.slice(-1)) === norm(w[0])) && (!after || norm(w.slice(-1)) === norm(after[0]));
+          assert.ok(!(fits && before && after), where + ` 「${w}」でも つながる`);
+        }
+      }
       if (b.k === 'tens') assert.ok(b.items.every(i => i.ones < 10), where);
     }
     assert.ok(P.answersOf(s).some(a => a.lines.length || a.extra), at + ' 解答');
   }
 }
-console.log(`${P.ISSUES.length}号・${sheets}まい・${blocks}ブロックの式、答え、パズルの一意性、ふりがなを確認しました。`);
+// おはなしの録音：一覧にあるものは ファイルがあり、録音したときと 文が同じであること（文を直したら録音しなおす）
+const N = require('./narration.cjs'), manifest = N.readManifest();
+for (const [key, fp] of Object.entries(manifest)) {
+  assert.ok(fs.existsSync(path.join(__dirname, '..', N.fileOf(key))), key + ' の録音ファイルがない');
+  assert.equal(fp, N.fingerprint(N.textOf(key)), key + ' の文が録音したときと変わっている。録音しなおすか、node scripts/narration.cjs manifest で一覧から外す');
+}
+console.log(`${P.ISSUES.length}号・${sheets}まい・${blocks}ブロックの式、答え、パズルの一意性、ふりがなを確認しました。おはなしの録音は ${Object.keys(manifest).length}/${N.sheetKeys().length} まい。`);

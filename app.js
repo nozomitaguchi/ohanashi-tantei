@@ -208,6 +208,7 @@ function renderStep() {
     ${task}<div class="actions"><button class="ot-primary-btn" id="check">これにする</button>
     ${step === 2 ? '<button class="ot-ghost-btn" id="back-formula">式から 考える</button>' : ''}</div>`;
   addRuby(solve);
+  OhanashiUI.settle();
   solve.onclick = event => {
     const b = event.target.closest('button');
     if (!b || b.disabled) return;
@@ -309,6 +310,7 @@ function checkAnswer() {
   dialog.querySelector('#dialog-primary').onclick = () => dialog.close('next');
   const review = dialog.querySelector('#review');
   if (review) review.onclick = () => dialog.close();
+  OhanashiUI.settle(450);   // 「これにする」の 2度おしで、読む まえに とじて しまわないように
   dialog.showModal();
   OhanashiUI.playStampAnimation(dialog.querySelector('.ot-stamp-badge'));
 }

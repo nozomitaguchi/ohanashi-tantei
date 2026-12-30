@@ -203,7 +203,8 @@
   function sketch(host) {
     const c = el('canvas', 'sketch'), ctx = c.getContext('2d');
     host.classList.add('sketch-host'); host.append(c);
-    let last = null, w = 0, h = 0;
+    // ゆび 1本ごとに、まえの 位置を おぼえる（てのひらや 2本めの ゆびが ふれても、線が そこへ とんで つながらない）
+    const last = new Map(); let w = 0, h = 0;
     const fit = () => {
       const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
       if (!r.width || (Math.abs(r.width - w) < 1 && Math.abs(r.height - h) < 1)) return;
@@ -215,9 +216,9 @@
       ctx.lineWidth = 5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = ctx.fillStyle = '#2F4F7D';
     };
     const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    c.onpointerdown = e => { fit(); try { c.setPointerCapture(e.pointerId); } catch {} last = at(e); ctx.beginPath(); ctx.arc(last[0], last[1], 2.5, 0, Math.PI * 2); ctx.fill(); e.preventDefault(); };
-    c.onpointermove = e => { if (!last) return; const q = at(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); last = q; };
-    c.onpointerup = c.onpointercancel = () => { last = null; };
+    c.onpointerdown = e => { fit(); try { c.setPointerCapture(e.pointerId); } catch {} const q = at(e); last.set(e.pointerId, q); ctx.beginPath(); ctx.arc(q[0], q[1], 2.5, 0, Math.PI * 2); ctx.fill(); e.preventDefault(); };
+    c.onpointermove = e => { const p = last.get(e.pointerId); if (!p) return; const q = at(e); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); last.set(e.pointerId, q); };
+    c.onpointerup = c.onpointercancel = e => { last.delete(e.pointerId); };
     if (window.ResizeObserver) new ResizeObserver(fit).observe(c); else requestAnimationFrame(fit);
     return { clear() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height); ctx.restore(); } };
   }
@@ -590,6 +591,7 @@
     function step() {
       const b = steps[pos];
       tries = 0;
+      OhanashiUI.settle();   // つぎの もんだいに かわった すぐあとの タップは うけながす（2度おしで とばさない）
       solve.innerHTML = `<div class="session-status">もんだい ${pos + 1} / ${steps.length}</div><h2 class="ot-step-heading" tabindex="-1">${rb(b.p || (b.label ? b.label + '　' : '') + PROMPT[b.k])}</h2>${issue.big && window.speechSynthesis ? '<button type="button" class="link-btn q-listen" id="q-listen" data-label="▶ もんだいを きく">▶ もんだいを きく</button>' : ''}
         ${b.hint ? `<p class="muted">${rb(b.hint)}</p>` : ''}<div class="widget fig-scroll"></div><div class="actions"><button class="ot-primary-btn" id="sheet-check"></button></div>`;
       const check = solve.querySelector('#sheet-check');
@@ -622,6 +624,7 @@
         if (ok && how === 'go') next();
         else if (how === 'show') { widget.solve(); solve.querySelector('#sheet-check').disabled = false; }
       };
+      OhanashiUI.settle(450);   // 「これにする」の 2度おしで、よむ まえに とじて しまわないように
       dialog.showModal();
       dialog.scrollTop = 0;   // こたえが 長い とき、ボタンに あわせて 下まで おくられて しまうので、上から 見せる
       OhanashiUI.playStampAnimation(dialog.querySelector('.ot-stamp-badge'));
@@ -676,6 +679,7 @@
         const entry = { ...(got(issue, index, e) || { helped, date: new Date().toISOString(), ...(revOf(e) ? { rev: revOf(e) } : {}) }) };
         if (entry.sign) delete entry.sign; else entry.sign = true;
         rec = { ...rec, [key]: entry }; save(); paint();
+        OhanashiUI.settle(450);   // 2度おしで、おした サインが すぐ きえて しまわないように
         if (entry.sign) { playCorrectChime(); OhanashiUI.playStampAnimation(sign.querySelector('.sign-mark')); }
       };
       paint();

@@ -6,13 +6,28 @@
 (function (global) {
   'use strict';
 
+  // settle() で決めた「タップを受けながす」時間のおわり（performance.now() の値）
+  let settleUntil = 0;
+
   const OhanashiUI = {
+    /**
+     * 画面やダイアログが切りかわった直後のタップを受けながす。
+     * 子どもはボタンをすばやく2度おすことがある。2度めが切りかわった先のボタンに当たると、
+     * 答え合わせを読むまえに閉じたり、つぎの問題をとばしたりしてしまうので、少しのあいだだけ待つ。
+     * スクリプトから呼んだ click() は止めない（指・マウス・キーボードの操作だけ）。
+     * @param {number} [ms=350]
+     */
+    settle(ms = 350) {
+      settleUntil = Math.max(settleUntil, performance.now() + ms);
+    },
+
     /**
      * 画面切替時にふわっとページをめくるようなトランジションを付与する
      * @param {HTMLElement} container
      */
     playViewTransition(container) {
       if (!container) return;
+      this.settle();
       container.classList.remove('ot-view-enter');
       // Reflow to restart animation
       void container.offsetWidth;
@@ -78,6 +93,12 @@
      * 初期化（アプリ起動時に1回呼ぶだけでOK）
      */
     init() {
+      document.addEventListener('click', (e) => {
+        if (e.isTrusted && performance.now() < settleUntil) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+      }, true);
       this.attachTactileFeedback(document);
       this.animateProgressBars(document);
     }

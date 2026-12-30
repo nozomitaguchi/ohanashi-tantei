@@ -3,6 +3,15 @@ button[hidden]{display:none}
 button:disabled{cursor:default;opacity:.48}
 button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-offset:3px}
 [tabindex="-1"]:focus{outline:none}
+/* ゆびで つかう ときの きまり（iPad・スマホ）
+   ・すばやく 2度 おしても、画面が かってに 大きく ならない（2本の ゆびで ひろげる 拡大は そのまま）。
+   ・クリックを まとめて うけて いる わく（.solve と ダイアログ）が、おす たびに 丸ごと 灰色に 光らない。ボタンは いままでどおり。
+   ・こたえる ところや 見出しの ねこを ながおし しても、もじが えらばれたり メニューが 出たり しない（おはなしの 文は えらべる まま）。 */
+html{touch-action:manipulation}
+.solve,dialog{-webkit-tap-highlight-color:transparent}
+.solve button,.solve summary,dialog button,dialog summary{-webkit-tap-highlight-color:initial}
+.widget,.ot-tile-grid,.ot-numpad,.ot-formula-bar,.ot-brand{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ot-brand-icon{-webkit-user-drag:none}
 .ot-level-card,.ot-notebook-card,.ot-story-page{min-width:0}
 .ot-progress-track,.ot-progress-fill{display:block}
 .ot-level-card .ot-progress-track{width:100%;margin-top:auto}

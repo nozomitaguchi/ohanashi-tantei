@@ -23,6 +23,12 @@
   // アプリの問題文（漢字まじり）から作ったプリントには、readings.js の読みで ふりがなを つける。おうちの方むけの文は そのまま。
   function autoRuby(scope) { scope.querySelectorAll('.sh, .ttl, .lead, .story, .body, .cv-top, .cv-weeks').forEach(el => addRuby(el)); }
 
+  // スマホのブラウザの共有ボタンは、いま開いているアドレスではなく、ページの canonical を送る。号を開いたら、
+  // canonical も その号の アドレス（print.html#号）にして、もらった人にも同じ号が開くようにする。
+  // 号を えらんでいないとき（検索エンジンが読むとき）は、HTML に書いてある print.html のまま。
+  const canonical = document.querySelector('link[rel=canonical]'), plainAddress = canonical?.href;
+  function shareIssue(issue) { if (canonical) canonical.href = plainAddress + '#' + issue.id; }
+
   function viewer(issue, doc) {
     const other = doc === 'guide' ? 'work' : 'guide';
     document.title = `${OTPrint.plain(issue.title).replace(/\n/g, '、')}（${issue.grade || '小1'}・${issue.label}）${doc === 'guide' ? ' 解答例・声かけガイド' : ''}｜おはなし探偵プリント`;
@@ -32,13 +38,15 @@
       <a class="ot-primary-btn" href="${pdf(issue, doc)}" download>PDFを ダウンロード</a></span></div>
       <div class="pages">${doc === 'guide' ? OTPrint.guideHTML(issue) : OTPrint.workHTML(issue)}</div>`;
     if (issue.autoRuby && doc !== 'guide') autoRuby(app.querySelector('.pages'));
+    shareIssue(issue);
     fit(app.querySelector('.pages'), 1);
     refit();
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
   }
 
   function index() {
-    let current = issues.find(i => '#' + i.id === location.hash) || issues[0];
+    const asked = issues.find(i => '#' + i.id === location.hash);
+    let current = asked || issues[0];
     app.className = 'ot-container';
     app.innerHTML = `<section class="pr-hero"><h1>プリントで、じっくり 考える。</h1>
       <p>お話を読んで、式をつくったり、わけを書いたり、ヒントから推理したり。年長さんの入学準備編と小学１年生向けのプリントを、月ごとの号（各28まい）、アプリと同じ文章題50まい、迷路や推理のパズルドリルで用意しました。A4で印刷できるPDFと、答え合わせに使える「解答例・声かけガイド」をダウンロードできます。</p></section>
@@ -77,14 +85,15 @@
       history.replaceState(null, '', '#' + issue.id);
       if (focus) panel.focus({ preventScroll: true });
     }
-    app.querySelector('.pr-tabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) open(issues.find(i => i.id === t.dataset.id), true); });
+    app.querySelector('.pr-tabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) pick(issues.find(i => i.id === t.dataset.id), true); });
     app.querySelector('.pr-tabs').addEventListener('keydown', e => {
       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!step) return;
       const next = issues[(issues.indexOf(current) + step + issues.length) % issues.length];
-      open(next); app.querySelector('#tab-' + next.id).focus();
+      pick(next); app.querySelector('#tab-' + next.id).focus();
     });
-    open(current);
+    function pick(issue, focus) { open(issue, focus); shareIssue(issue); }
+    if (asked) pick(asked); else open(current);
   }
 
   const issue = issues.find(i => i.id === params.get('issue'));

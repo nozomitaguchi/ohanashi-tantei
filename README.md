@@ -107,8 +107,15 @@ build-pdf.cjs は print.html をそのまま印刷し、紙面からはみ出し
 
 ## 共有・ホーム画面
 index.htmlに説明・OGP・Twitterカード・構造化データを設定しています。
-assets/share.pngは1200×630の共有画像です。assets/apple-touch-icon.pngは180×180のiPad用アイコンです。
+assets/share.pngは1200×630の共有画像です。
 Safariの共有メニューから「ホーム画面に追加」でアイコンを追加できます。ネット接続が必要です。
+
+アイコンは、ヘッダーと同じねこの顔（`assets/header-cat-icon.jpg`）から `python3 scripts/make-icons.py`（Pillow と numpy）で作ります。
+
+- `assets/favicon.png`（96×96）：ブラウザのタブ用。小さくても顔が分かるように、顔を大きく切りとっています。角は丸くすきとおらせてあり、暗いタブでは紙の色の札に見えます。
+- `assets/apple-touch-icon.png`（180×180）：iPad・iPhone のホーム画面用。角は iOS が丸めるので、四角のままです（すきとおらせると黒くなります）。
+- `assets/icon-192.png`、`icon-512.png`、`icon-maskable-512.png`：manifest.webmanifest 用（Android などのホーム画面）。maskable は、丸く切りぬかれてもねこが欠けないように、まん中に小さめに置いています。
+- 絵を変えたら、index.html・print.html・manifest.webmanifest のアイコンの `?v=5` を新しくします（ブラウザはアイコンを長く覚えています）。manifest を変えたら、index.html の `manifest.webmanifest?v=6` も新しくします。ホーム画面に追加ずみのアイコンは、追加し直すまで変わりません。
 
 ## 読み上げ音声の作り直し
 

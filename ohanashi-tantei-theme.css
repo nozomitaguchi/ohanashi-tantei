@@ -68,6 +68,10 @@ html, body {
 
 body {
   min-height: 100vh;
+  /* viewport-fit=cover なので、iPhone を よこに した ときは 切りかき（ノッチ）の ぶんだけ 内がわに よせる。
+     ふつうの 画面では どちらも 0。見出しの おびだけは、下の .ot-header で 画面の はしまで のばす。 */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   /* Subtle warm notebook paper texture via radial grain */
   background-image:
     radial-gradient(rgba(30, 36, 48, 0.03) 1px, transparent 0);
@@ -114,6 +118,10 @@ rt {
   position: sticky;
   top: 0;
   z-index: 40;
+  margin-left: calc(-1 * env(safe-area-inset-left, 0px));
+  margin-right: calc(-1 * env(safe-area-inset-right, 0px));
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   background: rgba(250, 247, 240, 0.92);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--ot-border);

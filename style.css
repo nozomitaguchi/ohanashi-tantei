@@ -31,6 +31,9 @@ html{touch-action:manipulation}
 .score{font-size:2rem;font-weight:700;color:var(--ot-sage)}
 .ot-result-illust{max-height:180px;object-fit:contain}
 .ot-parent-article h2{margin-top:1.6em;font-size:1.25rem}
+/* たてむきの タブレット（いまの iPad は はば 810〜834）では、おはなしと もんだいを たてに ならべる。
+   2列に すると もんだいの 列が せますぎて、ひょうの こたえの らんが かくれたり、すうじの ボタンが はみ出したり する。 */
+@media(max-width:1000px) and (orientation:portrait){.ot-play-grid{grid-template-columns:minmax(0,1fr);gap:18px}}
 @media(max-width:600px){.ot-level-grid,.ot-play-grid{grid-template-columns:minmax(0,1fr)}.ot-section-head{flex-wrap:wrap}.ot-step-tabs{gap:2px}.ot-container{padding-inline:14px}.ot-hero-visual img{max-height:180px;object-fit:contain}}
 
 .cover-copy .ot-eyebrow{margin-bottom:12px}
@@ -148,7 +151,7 @@ html{touch-action:manipulation}
 .widget .clocks i{width:auto;height:auto;border:0;margin:0}
 .widget .clocks .fld{min-width:52px}
 .num-pad{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:8px;margin-top:14px;max-width:420px}
-.num-pad .ot-tile-btn{min-height:48px}
+.num-pad .ot-tile-btn{min-height:48px;min-width:0;padding-inline:4px}
 .num-pad .ot-tile-btn--op{grid-column:span 2;white-space:nowrap}
 .ox-list{display:flex;flex-direction:column;gap:8px}
 .ox-row{display:flex;gap:12px;align-items:center;line-height:1.8}

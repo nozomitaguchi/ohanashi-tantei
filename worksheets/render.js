@@ -468,6 +468,18 @@
     return list;
   }
   const countText = issue => issue.count || 'きほん 16まい ＋ チャレンジ 4まい ＋ おまけ 8まい';
+
+  /* ---------- ほうこく と ひとこと ----------
+   * おはなし探偵の 芯は「よむ → かんがえる → つたえる」。さいごの「つたえる」を、1まいごとに 形に する。
+   *   report … お子さんが おうちの人に 話す お題（子どもが 読む 文。ふりがなの きまりは 本文と 同じ）
+   *   ask    … ほうこくを 聞いた おうちの方が かける「きょうの ひとこと」（おうちの方が 読む 文）
+   * 書いて いない まいには、下の きまった 文を 使う。紙面の 下・解答ガイド・画面（play.js）で 同じ ものを 出す。 */
+  const WAZA = [['てがかりを さがす', 'よむ'], ['すいりする', 'かんがえる'], ['ほうこくする', 'つたえる']];
+  const REPORT = 'どう かんがえたか、おうちの [人|ひと]に はなして みよう。';
+  const ASKS = ['どこを見て、分かったの？', 'どうやって考えたの？', 'いちばん むずかしかったのは、どこ？', 'もう一度やるなら、どこから始める？'];
+  const talkOf = (sheet, n) => ({ report: sheet.report || REPORT, ask: sheet.ask || ASKS[(n || 0) % ASKS.length], own: Boolean(sheet.report || sheet.ask) });
+  // 「」で くくる。中に「」が あれば『』に する（「『あわせて』と…」）。
+  const quote = text => '「' + String(text).replace(/「/g, '『').replace(/」/g, '』') + '」';
   function blocksHTML(sheet) {
     let n = 0;
     return sheet.q.map(b => {
@@ -481,14 +493,17 @@
     const s = e.s, tag = e.sec ? `${e.tag ? e.tag + ' ' : ''}${e.n}/${e.of}` : e.kind === 'om' ? `おまけ ${e.n}/8` : e.kind === 'ch' ? '★ チャレンジ' : `きほん ${e.n}/4`;
     const where = e.sec ? e.wt : e.kind === 'om' ? 'おまけワーク' : `だい${e.week}しゅう『${e.wt}』`;
     const story = s.s ? `<div class="story ${s.letter ? 'letter' : ''}">${s.letter ? `<p class="to">${rb(s.letter.to)}へ</p>` : ''}${s.s.replace(/、\n/g, '、').split('\n').map(l => `<p>${rb(l)}</p>`).join('')}${s.letter ? `<p class="from">${rb(s.letter.from)}より</p>` : ''}</div>` : '';
+    const talk = talkOf(s, pageNo);
+    // 紙面の 下は、左から「ほうこく（お子さん）→ ひとこと（おうちの方）→ サイン」。親子の やりとりの じゅんに ならべる。
     return `<article class="sheet ${e.kind} ${issue.big ? 'big' : ''}" ${s.tight ? 'data-tight="1"' : ''} id="p${pageNo}" data-title="${esc(plain(s.t))}">
       <header class="sh"><span class="where">${rb(where)}</span><span class="tag">${tag}</span></header>
       <div class="ttl"><span class="no"><b>${e.n}</b>まいめ</span><h2>${rb(s.t)}</h2></div>
       <p class="date">ひづけ：<i></i><ruby>月<rt>がつ</rt></ruby><i></i><ruby>日<rt>にち</rt></ruby></p>
       <p class="lead">${rb(s.lead || 'おはなしを よんで、もんだいに こたえよう。')}</p>
       ${story}<div class="body">${blocksHTML(s)}</div>
-      <footer class="sf"><div class="fmsg"><p>できたら おうちの <ruby>人<rt>ひと</rt></ruby>に <ruby>見<rt>み</rt></ruby>せて、どう かんがえたか はなして みよう。</p>
+      <footer class="sf"><div class="fmsg"><p class="rep"><b>ほうこく</b><span>${rb(talk.report)}</span></p>
       <p class="stars">きょうの がんばりに いろを ぬろう <span>☆ ☆ ☆</span></p></div>
+      <div class="fask"><b>おうちの方へ：きょうの ひとこと</b><p>${esc(quote(talk.ask))}</p></div>
       <div class="stamp"><span>おうちの<ruby>人<rt>ひと</rt></ruby>の<br>サイン</span></div>
       <p class="credit">おはなし探偵プリント　${issue.grade || '小1'}・${issue.label}　${pageNo}</p></footer></article>`;
   }
@@ -504,6 +519,7 @@
       <h1>${rb(issue.title)}</h1><p class="cv-count">${rb(countText(issue))}</p></div>
       <img src="${base || ''}assets/hero-cat-detective.jpg" alt=""></div>
       <p class="cv-name">なまえ<span></span></p>
+      <p class="cv-waza"><b>たんていの<br>3つの わざ</b>${WAZA.map((w, i) => `<span><i>${i + 1}</i>${w[0]}<small>${w[1]}</small></span>`).join('')}</p>
       <h3>ちょうさの よてい</h3><p class="cv-note">おわったら □に ✔を つけよう。${issue.sections ? '' : '★は チャレンジだよ。'}</p>
       ${lists}
       <p class="cv-foot">こたえと「おうちの方からの声かけ例」は、べつの PDF「解答例・声かけガイド」に あります。<br>ご家庭で自由に印刷してお使いください。 https://nozomitaguchi.github.io/ohanashi-tantei/</p></article>`;
@@ -527,18 +543,45 @@
   }
   function guideHTML(issue) {
     const intro = `<header class="g-head"><p>おはなし探偵プリント　${issue.grade || '小1'}・${issue.label}</p><h1>解答例・声かけガイド</h1><p class="g-theme">『${esc(plain(issue.title))}』　${esc(plain(countText(issue)).replace(/ /g, ''))}</p></header>
-      <section class="g-intro"><h2>このガイドの使い方</h2>
-      <p>左の「解答例」で答えを確かめ、右の「声かけ例」から、お子さんに合いそうなものを一つ選んで話しかけてみてください。自由に書く問題は、問いに合っていれば解答例とちがっていても丸にしてください。式がちがうときは、まちがいと決める前に「どう考えたの？」と聞いてみると、筋の通った別の考え方が見つかることがあります。</p>
-      <ul><li><b>書くのが大変な日は、話せれば十分です。</b>口で答えてもらい、おうちの方が書きとってもかまいません。</li>
-      <li><b>つまずきは三つに分けて探します。</b>「お話の場面がわかっているか」「計算でまよっているか」「書き方でまよっているか」。丸をかいたり、おはじきを並べたりすると見つけやすくなります。</li>
-      <li><b>ほめるときは、したことを言葉に。</b>「長いお話を最後まで読めたね」「数を表にまとめたね」のように、考え方や取り組み方を伝えてください。</li>
-      <li><b>全部やらなくて大丈夫です。</b>1日1まいが目安ですが、週に2〜3まいでも、順番を入れかえてもかまいません。むずかしい問題は、いっしょに考えたり後日に回したりしてください。</li></ul>
-      ${issue.note ? `<p class="g-note">${esc(issue.note)}</p>` : ''}<p class="g-order">のっている順番：${issue.sections ? issue.sections.map(x => `「${esc(plain(x.title))}」`).join(' → ') : issue.weeks.map((w, i) => `第${i + 1}週「${esc(plain(w.title))}」`).join(' → ') + ' → おまけワーク'}</p></section>`;
-    const body = flat(issue).map(e => {
+      <section class="g-intro"><h2>このプリントが 大切にしていること</h2>
+      <p>おはなし探偵プリントは、答えを出す練習である前に、<b>親子で「読んで・考えて・話す」10分</b>をつくるための道具です。お子さんは探偵になって、三つの「わざ」を使います。</p>
+      <ol class="g-waza"><li><b>てがかりを さがす</b><span>読む</span>お話のどこに何が書いてあるかを見つける</li>
+      <li><b>すいりする</b><span>考える</span>絵や表、式にして、すじ道を立てる</li>
+      <li><b>ほうこくする</b><span>伝える</span>どう考えたかを、おうちの方に話す</li></ol>
+      <p>三つめの「ほうこく」が、いちばんの山場です。人に説明しようとすると、分かったつもりだったところがはっきりし、考えが自分のものになります。プリントの下には、その日の「ほうこく」のお題と、おうちの方からの「きょうの ひとこと」をのせました。</p></section>
+      <section class="g-intro g-flow"><h2>1まいの 流れ（10分ほど）</h2>
+      <ol><li><b>ひとりで読んで、解く。</b>おうちの方は見守ります。手が止まっても、すぐには教えません。</li>
+      <li><b>「ほうこく」を聞く。</b>プリントの下のお題を話してもらいます。とちゅうで直さず、最後まで聞きます。</li>
+      <li><b>「きょうの ひとこと」をたずねる。</b>答えを確かめるためではなく、考えを聞くための問いです。うまく答えられなくてもかまいません。</li>
+      <li><b>したことを言葉にして、サイン。</b>「表にしてから数えたね」のように、やり方や取り組み方をほめて、サインをします。</li></ol></section>
+      <section class="g-intro g-help"><h2>つまずいたときは、三つの「わざ」のどこかを探します</h2>
+      <table><tbody><tr><th>読む</th><td>お話の場面がつかめていない</td><td>いっしょに声に出して読み、「だれが出てきた？」「聞かれているのは何？」とたずねます。</td></tr>
+      <tr><th>考える</th><td>どう進めるかでまよっている</td><td>丸をかく、おはじきを並べる、表にする。数を小さくして考えるのも手です。</td></tr>
+      <tr><th>伝える</th><td>分かっているのに書けない</td><td>口で言えれば十分です。おうちの方が書きとってもかまいません。</td></tr></tbody></table>
+      <h2>こんなときは</h2>
+      <ul><li><b>答えがちがっていた。</b>「ちがうよ」の前に「どう考えたの？」。話すうちに、自分で気づくことがよくあります。式や書き方が解答例とちがっても、すじが通っていれば丸です。</li>
+      <li><b>やりたがらない日。</b>1問だけ、「ほうこく」だけでも十分です。全部やることが目的ではありません。週に2〜3まいでも、順番を入れかえてもかまいません。</li>
+      <li><b>むずかしすぎる。</b>★チャレンジやおまけは、いっしょに考えるページです。答えを見ながら「なるほど」と話すだけでも力になります。</li>
+      <li><b>かんたんすぎる。</b>「数を変えたらどうなる？」「おうちの人に問題を出してみて」と、作る側に回ってもらいます。</li></ul>
+      ${issue.note ? `<p class="g-note">${esc(issue.note)}</p>` : ''}</section>
+      <p class="g-order">ガイドの見方：左が「解答例」、右が「声かけ例」です。「まめちしき」は、お子さんの「なんで？」に答えるための、おうちの方むけの知識です。<br>のっている順番：${issue.sections ? issue.sections.map(x => `「${esc(plain(x.title))}」`).join(' → ') : issue.weeks.map((w, i) => `第${i + 1}週「${esc(plain(w.title))}」`).join(' → ') + ' → おまけワーク'}</p>`;
+    const sub = (cls, label, items) => arr(items).length ? `<div class="g-sub ${cls}"><h5>${label}</h5>${arr(items).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '';
+    // 「ほうこく」のお題と「きょうの ひとこと」は、そのプリントのために書いたものだけをのせる（共通の問いかけは紙面の下にあるので、ここではくり返さない）。
+    // 同じ組み合わせが何まいも続くとき（文章題50の同じレベルなど）は、はじめに1回だけ、まとめてのせる。
+    const sheets = flat(issue), talks = sheets.map((e, i) => talkOf(e.s, i + 2)), keys = talks.map(t => t.own ? t.report + '\n' + t.ask : '');
+    const body = sheets.map((e, i) => {
+      const s = e.s, talk = talks[i], first = keys[i] && keys[i] !== keys[i - 1];
+      let run = 1; while (first && keys[i + run] === keys[i]) run++;
+      const single = first && run === 1;
+      const shared = first && run > 1 ? `<section class="g-run"><h3>ここからの${run}まいは、「ほうこく」のお題と「きょうの ひとこと」が共通です</h3><div class="g-run-cols">${sub('rep', 'お子さんの「ほうこく」のお題', plain(talk.report))}${sub('ask', 'きょうの ひとこと', quote(talk.ask))}</div></section>` : '';
       const head = e.sec ? `${esc(plain(e.wt))}・${e.n}まいめ` : e.kind === 'om' ? `おまけ・${e.n}まいめ` : `第${e.week}週・${e.n}まいめ`;
-      const ans = answersOf(e.s).map(a => `<div class="ga">${a.n ? `<span class="gn">(${a.n})</span>` : ''}<div>${a.lines.map(l => `<p>${esc(l)}</p>`).join('')}${a.extra}</div></div>`).join('');
-      return `<section class="g-item"><h3><span>${head}</span>${esc(plain(e.s.t))}${e.kind === 'ch' ? '<em>チャレンジ</em>' : ''}</h3>
-        <div class="g-cols"><div class="g-ans"><h4>解答例</h4>${ans}</div><div class="g-tip"><h4>おうちの方からの声かけ例</h4>${e.s.aim ? `<p class="aim">${esc(plain(e.s.aim))}</p>` : ''}<ul>${arr(e.s.tip).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></div></section>`;
+      const ans = answersOf(s).map(a => `<div class="ga">${a.n ? `<span class="gn">(${a.n})</span>` : ''}<div>${a.lines.map(l => `<p>${esc(l)}</p>`).join('')}${a.extra}</div></div>`).join('');
+      const more = sub('know', 'まめちしき', s.know) + sub('life', 'くらしで ためそう', s.life);
+      return `${shared}<section class="g-item"><h3><span>${head}</span>${esc(plain(s.t))}${e.kind === 'ch' ? '<em>チャレンジ</em>' : ''}${s.aim ? `<small>${esc(plain(s.aim))}</small>` : ''}</h3>
+        <div class="g-box"><div class="g-cols"><div class="g-ans"><h4>解答例</h4>${ans}${single ? sub('rep', 'お子さんの「ほうこく」のお題', plain(talk.report)) : ''}</div>
+        <div class="g-tip"><h4>おうちの方からの声かけ例</h4>${single ? sub('ask', 'きょうの ひとこと', quote(talk.ask)) : ''}
+        <ul>${arr(s.tip).map(t => `<li>${esc(t)}</li>`).join('')}</ul>${sub('praise', 'ほめどころ', arr(s.praise).map(quote))}</div></div>
+        ${more ? `<div class="g-more">${more}</div>` : ''}</div></section>`;
     }).join('');
     return `<div class="guide">${intro}${body}</div>`;
   }
@@ -578,8 +621,8 @@
   }
   const fitAll = scope => (scope || document).querySelectorAll('.sheet:not(.cover)').forEach(fitSheet);
 
-  const api = { fitSheet, fitAll, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, ICONS,
-    icon, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText };
+  const api = { fitSheet, fitAll, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, quote, ICONS,
+    icon, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, talkOf, WAZA };
   root.OTPrint = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

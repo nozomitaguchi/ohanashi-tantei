@@ -3,6 +3,8 @@
 //   node scripts/build-pdf.cjs [2027-01 ...]
 // print.html を開いて印刷するだけなので、画面のプレビューと同じ見た目になる。
 // OT_FONTSOURCE に @fontsource の場所を渡すと、Google Fonts の代わりに手元のフォントを使う（オフライン用）。
+// ○ ★ → ① などの記号と、ガイドのページ番号の行は、パソコンに入っている Noto Sans CJK JP で描く（Ubuntu なら fonts-noto-cjk と fonts-noto-cjk-extra）。
+// 入っていないと ほかのフォントで代用されるので、作ったあとに pdffonts で NotoSansCJKjp になっているかを確かめる。
 const fs = require('node:fs'), path = require('node:path');
 let chromium;
 try { ({ chromium } = require('playwright-core')); } catch { try { ({ chromium } = require('playwright')); } catch { console.error('playwright-core が見つかりません。npm i --no-save playwright-core を実行してください。'); process.exit(1); } }
@@ -48,7 +50,7 @@ const FONTS = [['Klee One', 'klee-one', [400, 600]], ['Zen Maru Gothic', 'zen-ma
     await page.pdf({
       path: file, format: 'A4', printBackground: true, preferCSSPageSize: true,
       displayHeaderFooter: doc === 'guide', headerTemplate: '<span></span>',
-      footerTemplate: `<div style="width:100%;text-align:center;font-size:7.5pt;color:#8A909C;font-family:sans-serif">おはなし探偵プリント ${issue.grade}・${issue.label}　解答例・声かけガイド　<span class="pageNumber"></span> / <span class="totalPages"></span></div>`
+      footerTemplate: `<div lang="ja" style="width:100%;text-align:center;font-size:7.5pt;color:#8A909C;font-family:'Noto Sans CJK JP','Hiragino Sans','Yu Gothic',sans-serif">おはなし探偵プリント ${issue.grade}・${issue.label}　解答例・声かけガイド　<span class="pageNumber"></span> / <span class="totalPages"></span></div>`
     });
     console.log(`${path.relative(root, file)}  ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
   }

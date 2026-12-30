@@ -12,20 +12,58 @@
   function load() {
     try { const d = JSON.parse(localStorage.getItem(KEY)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; }
   }
+  const LAST = 'storyDetectiveLastIssueV1';   // さいごに ひらいた 号（「きょうの ちょうさ」で つづきを 出す）
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch {} };
   const sid = (issue, i) => issue.id + '/' + i;
-  const doneCount = issue => P.flat(issue).filter((_, i) => rec[sid(issue, i)]).length;
+  // 中身を 入れかえた プリントには、データに rev を つける。前の 中身で ついた「とけた」や はなまるは 引きつがない。
+  const revOf = e => e.s.rev || 0;
+  const got = (issue, i, e) => { const r = rec[sid(issue, i)]; return r && (r.rev || 0) === revOf(e || P.flat(issue)[i]) ? r : null; };
+  const doneCount = issue => P.flat(issue).filter((e, i) => got(issue, i, e)).length;
+  const signed = (issue, i, e) => Boolean((got(issue, i, e) || {}).sign);
+  const openIndex = issue => P.flat(issue).findIndex((e, i) => !got(issue, i, e));
+  const whereOf = e => e.sec ? plain(e.wt) : e.kind === 'om' ? 'おまけ' : `だい${e.week}しゅう`;
+  // はなまる：ほうこくを 聞いた おうちの方が おす サイン。うずまきと 花びらを その場で かく。
+  const HANAMARU = (() => {
+    const at = (r, a) => (24 + r * Math.cos(a)).toFixed(1) + ' ' + (24 + r * Math.sin(a)).toFixed(1);
+    const swirl = Array.from({ length: 48 }, (_, i) => at(1 + i * .2, i * .33 - 1.2)).join(' L');
+    const petals = Array.from({ length: 9 }, (_, i) => at(15.2, Math.PI * 2 * i / 8 - Math.PI / 2));
+    return `<svg class="hanamaru" viewBox="0 0 48 48" aria-hidden="true"><path d="M${swirl}"/><path d="M${petals[0]}${petals.slice(1).map(q => ` A6.4 6.4 0 0 1 ${q}`).join('')}"/></svg>`;
+  })();
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const isNum = v => /^\d+$/.test(String(v));
   const KANA = 'あいうえおかきくけこ';
 
   /* ---------- ホームと 一覧 ---------- */
+  // きょうの ちょうさ：さいごに ひらいた 号の つづき。まだ なければ、いまの 月の 号（なければ いちばん はじめの 号）。
+  function todaySheet() {
+    const list = issues(), month = new Date().getMonth() + 1;
+    let last = null; try { last = localStorage.getItem(LAST); } catch {}
+    const monthly = list.filter(i => i.weeks && !i.big);
+    const issue = list.find(i => i.id === last && openIndex(i) >= 0) || monthly.find(i => i.month === month && openIndex(i) >= 0) || monthly.find(i => openIndex(i) >= 0);
+    if (!issue) return null;
+    const index = openIndex(issue);
+    return { issue, index, e: P.flat(issue)[index] };
+  }
+  function todayCard() {
+    const t = todaySheet();
+    if (!t) return '';
+    const started = doneCount(t.issue) > 0;
+    return `<section class="today-card" aria-label="きょうの ちょうさ"><div class="today-copy"><span class="ot-eyebrow">きょうの ちょうさ</span>
+      <strong class="today-title">${rb(t.e.s.t)}</strong><span class="muted">${t.issue.label} ・ ${rb(whereOf(t.e))}${t.e.kind === 'ch' ? ' ・ チャレンジ' : ''} ・ 10ぷんくらい</span></div>
+      <button class="ot-primary-btn" id="today-start">${started ? 'つづきを よむ' : 'この おはなしを よむ'}</button></section>`;
+  }
   window.sheetHomeSection = () => !issues().length ? '' : `<div class="ot-section-head sheet-head"><h2>よんで かんがえる</h2><span class="muted">めいろ・てんつなぎ・○×・とけい・すいり</span></div>
-    <div class="ot-level-grid">${issues().map(is => { const n = P.flat(is).length, d = doneCount(is); return `<button class="ot-level-card" data-issue="${is.id}"><span class="ot-level-badge">${is.label}</span>
+    ${todayCard()}<div class="ot-level-grid">${issues().map(is => { const n = P.flat(is).length, d = doneCount(is); return `<button class="ot-level-card" data-issue="${is.id}"><span class="ot-level-badge">${is.label}</span>
       <strong class="ot-level-name">${rb(is.title)}</strong><span class="ot-progress-label">とけた おはなし　${d} / ${n}</span>
       <span class="ot-progress-track" aria-hidden="true"><span class="ot-progress-fill" data-progress="${100 * d / n}"></span></span></button>`; }).join('')}</div>`;
-  window.bindSheetHome = root => root.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => issuePage(b.dataset.issue));
-  window.sheetRecordCount = () => Object.keys(rec).length;
-  window.clearSheetRecords = () => { rec = {}; try { localStorage.removeItem(KEY); } catch {} };
+  window.bindSheetHome = root => {
+    root.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => issuePage(b.dataset.issue));
+    const today = root.querySelector('#today-start'), t = today && todaySheet();
+    if (t) today.onclick = () => play(t.issue, t.index);
+  };
+  window.sheetSignCount = () => issues().reduce((n, is) => n + P.flat(is).filter((e, i) => signed(is, i, e)).length, 0);
+  window.sheetRecordCount = () => issues().reduce((n, is) => n + doneCount(is), 0);
+  window.clearSheetRecords = () => { rec = {}; try { localStorage.removeItem(KEY); localStorage.removeItem(LAST); } catch {} };
 
   function groupsOf(issue) {
     const groups = [];
@@ -39,10 +77,11 @@
   function issuePage(id) {
     stopVoice(); stopTalk();
     const issue = P.ISSUES.find(i => i.id === id);
+    try { localStorage.setItem(LAST, id); } catch {}
     show(`<div class="ot-section-head"><span class="ot-eyebrow">${issue.label} / ${P.flat(issue).length}まい</span><button class="ot-ghost-btn" id="sheet-back">もどる</button></div>
-      <h1 class="level-heading">${rb(issue.title)}</h1><p>すきな おはなしを えらぼう。とけた おはなしには ✓が つくよ。</p>
+      <h1 class="level-heading">${rb(issue.title)}</h1><p>すきな おはなしを えらぼう。とけた おはなしには ✓が つくよ。おうちの <ruby>人<rt>ひと</rt></ruby>に ほうこく して サインを もらうと、はなまるが つくよ。</p>
       ${groupsOf(issue).map(g => `<h2 class="sheet-group">${rb(g.title)}</h2><div class="sheet-list">${g.items.map(({ e, i }) =>
-        `<button class="sheet-item ${rec[sid(issue, i)] ? 'is-done' : ''}" data-i="${i}"><span class="sheet-no">${rec[sid(issue, i)] ? '✓' : e.kind === 'ch' ? '★' : e.n}</span><span>${rb(e.s.t)}</span></button>`).join('')}</div>`).join('')}
+        `<button class="sheet-item ${got(issue, i, e) ? 'is-done' : ''} ${signed(issue, i, e) ? 'is-signed' : ''}" data-i="${i}"><span class="sheet-no">${got(issue, i, e) ? '✓' : e.kind === 'ch' ? '★' : e.n}</span><span class="sheet-name">${rb(e.s.t)}</span>${signed(issue, i, e) ? `<span class="sheet-sign" role="img" aria-label="サインを もらった">${HANAMARU}</span>` : ''}</button>`).join('')}</div>`).join('')}
       <p class="sheet-print"><a href="print.html#${issue.id}">この 号の プリント（PDF）を 見る</a></p>`);
     app.querySelector('#sheet-back').onclick = home;
     app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => play(issue, Number(b.dataset.i)));
@@ -361,7 +400,8 @@
     const list = P.flat(issue), e = list[index], s = e.s;
     const steps = s.q.filter(b => b.p || PROMPT[b.k]), figs = s.q.filter(b => !b.p && !PROMPT[b.k]);
     let pos = 0, helped = false, tries = 0, widget = null;
-    const where = e.sec ? plain(e.wt) : e.kind === 'om' ? 'おまけ' : `だい${e.week}しゅう`;
+    const where = whereOf(e);
+    try { localStorage.setItem(LAST, issue.id); } catch {}
     const story = s.s ? s.s.replace(/、\n/g, '、').split('\n').map(l => `<p class="ot-story-body">${rb(l)}</p>`).join('') : '';
     show(`<div class="ot-section-head"><span class="ot-eyebrow">${issue.label} ・ ${where}</span><button class="ot-ghost-btn" id="quit">一覧に もどる</button></div>
       <div class="ot-play-grid sheet-play"><section class="ot-story-page ot-sheet" aria-label="おはなし"><h1 class="sheet-title">${rb(s.t)}</h1>
@@ -413,20 +453,59 @@
     function next() {
       stopTalk();
       if (++pos < steps.length) return step();
-      rec = { ...load(), [sid(issue, index)]: { helped, date: new Date().toISOString() } };
-      try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch {}
-      const more = list.findIndex((_, i) => i > index && !rec[sid(issue, i)]);
-      show(`<section class="ot-result-card"><img class="ot-result-illust ot-illust-blend" src="assets/result-stamp-cat.jpg" alt=""><div class="ot-eyebrow">ちょうさ おしまい！</div>
-        <h1>${rb(s.t)}</h1><p>さいごまで よく かんがえたね。おうちの <ruby>人<rt>ひと</rt></ruby>に、どう かんがえたか はなして みよう。</p>
-        <details class="parent-tip"><summary>おうちの方へ（声かけの例）</summary><ul></ul></details>
+      rec = load();
+      const key = sid(issue, index);
+      rec = { ...rec, [key]: { helped, date: new Date().toISOString(), ...(revOf(e) ? { rev: revOf(e) } : {}), ...(signed(issue, index, e) ? { sign: true } : {}) } };
+      save();
+      report();
+    }
+    // ほうこくタイム：とけた あとに、どう かんがえたかを おうちの 人に はなす。聞いた おうちの方が サイン（はなまる）を おす。
+    function report() {
+      const key = sid(issue, index), talk = P.talkOf(s, index + 2);
+      const more = list.findIndex((x, i) => i > index && !got(issue, i, x));
+      show(`<section class="ot-result-card report-card"><img class="ot-result-illust ot-illust-blend" src="assets/result-stamp-cat.jpg" alt=""><div class="ot-eyebrow">ちょうさ おしまい！</div>
+        <h1>${rb(s.t)}</h1><p>さいごまで よく かんがえたね。つぎは、たんていの ほうこくだよ。</p>
+        <div class="report-box"><span class="report-label">ほうこくタイム</span><p class="report-mission">${rb(talk.report)}</p></div>
+        <div class="report-parent"></div>
         <div class="actions">${more >= 0 ? '<button class="ot-primary-btn" id="sheet-next">つぎの おはなしへ</button>' : ''}<button class="ot-ghost-btn" id="sheet-list">おはなしを えらぶ</button></div></section>`);
-      const ul = app.querySelector('.parent-tip ul');
-      [].concat(s.tip || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
+      // おうちの方むけの文には ふりがなを つけない（show の あとで 足す）。
+      const parent = app.querySelector('.report-parent');
+      parent.innerHTML = `<p class="ask-label">おうちの方へ：きょうの ひとこと</p><p class="ask-text"></p>
+        <button type="button" class="sign-btn" id="sheet-sign"><span class="sign-mark">${HANAMARU}</span><span class="sign-text"></span></button>
+        <details class="parent-tip"><summary>声かけのヒント・ほめどころを 見る</summary><div class="tip-body"></div></details>`;
+      parent.querySelector('.ask-text').textContent = P.quote(talk.ask);
+      const body = parent.querySelector('.tip-body');
+      const section = (title, items, quote) => {
+        items = [].concat(items || []).filter(Boolean);
+        if (!items.length) return;
+        body.append(el('h3', '', title));
+        const ul = el('ul');
+        items.forEach(t => { const li = document.createElement('li'); li.textContent = quote ? P.quote(t) : t; ul.append(li); });
+        body.append(ul);
+      };
+      section('考え方のヒント', s.tip);
+      section('ほめどころ', s.praise, true);
+      section('まめちしき', s.know);
+      section('くらしで ためそう', s.life);
+      const sign = parent.querySelector('#sheet-sign');
+      const paint = () => {
+        const on = signed(issue, index, e);
+        sign.classList.toggle('is-signed', on); sign.setAttribute('aria-pressed', on);
+        sign.querySelector('.sign-text').innerHTML = on ? '<b>はなまる！</b>ほうこく できたね' : '<b>おうちの方の サイン</b>ほうこくを 聞いたら、ここを おす';
+      };
+      sign.onclick = () => {
+        rec = load();
+        const entry = { ...(got(issue, index, e) || { helped, date: new Date().toISOString(), ...(revOf(e) ? { rev: revOf(e) } : {}) }) };
+        if (entry.sign) delete entry.sign; else entry.sign = true;
+        rec = { ...rec, [key]: entry }; save(); paint();
+        if (entry.sign) { playCorrectChime(); OhanashiUI.playStampAnimation(sign.querySelector('.sign-mark')); }
+      };
+      paint();
       if (more >= 0) app.querySelector('#sheet-next').onclick = () => play(issue, more);
       app.querySelector('#sheet-list').onclick = () => issuePage(issue.id);
     }
     step();
   }
   window.addEventListener('pagehide', stopTalk);
-  window.OTPlay = { play, issuePage, W };
+  window.OTPlay = { play, issuePage, W, todaySheet };
 })();

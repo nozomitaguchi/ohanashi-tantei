@@ -31,8 +31,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-o
 }
 .cover-copy .ot-eyebrow{margin-bottom:12px}
 .cover-resume{margin:8px 0 0;color:var(--ot-ink-soft);font-size:.85rem}
-.ot-hero+.ot-section-head{margin:24px 0 14px;align-items:center}
-.ot-hero+.ot-section-head h2{margin:0;font-size:1.25rem}
+.ot-hero+.ot-section-head,.waza-strip+.ot-section-head{margin:24px 0 14px;align-items:center}
+.ot-hero+.ot-section-head h2,.waza-strip+.ot-section-head h2{margin:0;font-size:1.25rem}
 @media(max-width:780px){
   .ot-hero{justify-items:center;gap:0;text-align:center;padding:12px 0 24px}
   .ot-hero-visual img{width:min(58vw,240px);height:auto;max-height:none}
@@ -48,7 +48,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-o
   .ot-brand{gap:6px}.ot-brand-title{font-size:1.1rem}
   .ot-brand-icon{width:34px;height:34px}
   #parent{padding:6px 12px}
-  .ot-hero+.ot-section-head{margin:20px 0 12px}
+  .ot-hero+.ot-section-head,.waza-strip+.ot-section-head{margin:20px 0 12px}
   .ot-level-grid{gap:10px}
   .ot-level-card[data-level]{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;padding:14px 16px;align-items:center}
   .ot-level-card[data-level] .ot-level-badge{align-self:center}
@@ -202,3 +202,59 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-o
 .ot-sheet .match .mi .ic, .match-play .ic { width: 44px; height: 44px; vertical-align: middle; }
 .ox-row .ic { width: 44px; height: 44px; vertical-align: middle; }
 .q-listen { display: inline-block; margin: 2px 0 8px; font-size: .95rem; }
+
+/* ---------- たんていの 3つの わざ（読む・考える・伝える）と、ほうこくタイム ---------- */
+/* ホーム：表紙の すぐ下に、3つの わざを ならべる */
+.waza-strip{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 18px;padding:16px 0 18px;border-bottom:1px dashed var(--ot-border-strong)}
+.waza-strip h2{margin:0;font-size:.95rem;color:var(--ot-ink-soft);white-space:nowrap}
+.waza-strip ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.waza-strip li{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 14px 8px 8px;border-radius:var(--ot-radius-pill);background:var(--ot-surface);border:1px solid var(--ot-border);line-height:1.5}
+.waza-strip b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ot-ink);color:#fff;font-size:.85rem}
+.waza-strip li:nth-child(2) b{background:var(--ot-slate)}.waza-strip li:nth-child(3) b{background:var(--ot-vermilion)}
+.waza-strip span{font-weight:700;font-size:.98rem}
+.waza-strip small{margin-left:auto;color:var(--ot-ink-muted);font-size:.78rem;white-space:nowrap}
+@media(max-width:900px){.waza-strip{grid-template-columns:1fr}.waza-strip small{display:none}}
+@media(max-width:600px){.waza-strip ol{gap:6px}.waza-strip li{flex-direction:column;gap:2px;padding:8px 4px;border-radius:var(--ot-radius-md);text-align:center}.waza-strip span{font-size:.82rem}}
+
+/* ホーム：きょうの ちょうさ（つづきの 1まい） */
+.today-card{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;margin:0 0 16px;padding:16px 20px;border-radius:var(--ot-radius-md);background:var(--ot-ochre-soft);border:1px solid rgba(217,155,38,.4)}
+.today-copy{flex:1;min-width:min(100%,15rem);display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.today-card .ot-eyebrow{margin:0;background:#fff}
+.today-title{font-size:1.2rem;line-height:1.9}
+.today-card .ot-primary-btn{flex:none}
+@media(max-width:600px){.today-card .ot-primary-btn{width:100%}}
+
+/* 一覧：サインを もらった おはなしの はなまる */
+.sheet-name{flex:1;min-width:0}
+.sheet-sign{flex:none;width:30px;height:30px;color:var(--ot-vermilion)}
+.hanamaru{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ほうこくタイム：とけた あとに、どう かんがえたかを おうちの 人に はなす */
+.report-box{max-width:34rem;margin:18px auto 0;padding:14px 18px 16px;border-radius:var(--ot-radius-md);background:var(--ot-sage-soft);text-align:left}
+.report-label{display:inline-block;padding:1px 14px;border-radius:var(--ot-radius-pill);background:var(--ot-sage);color:#fff;font-size:.85rem;font-weight:700;line-height:1.85;letter-spacing:.04em}
+.report-mission{margin:8px 0 0;font-size:1.15rem;font-weight:700;line-height:2.1}
+.ot-result-card .report-mission{text-align:left}
+.report-parent{max-width:34rem;margin:12px auto 0;padding:12px 18px 14px;border:1.5px dashed var(--ot-border-strong);border-radius:var(--ot-radius-md);text-align:left;font-family:var(--ot-font-body)}
+.report-parent:empty{display:none}
+.report-parent .ask-label{margin:0;font-size:.8rem;font-weight:700;color:#8A5D0A}
+.report-parent .ask-text{margin:2px 0 0;font-size:1.02rem;font-weight:700;line-height:1.8}
+.sign-btn{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:8px 18px 8px 10px;border:1.5px solid var(--ot-border-strong);border-radius:var(--ot-radius-pill);background:#fff;color:var(--ot-ink);font:500 .9rem/1.6 var(--ot-font-display);text-align:left;cursor:pointer;transition:background .18s var(--ot-ease),border-color .18s}
+.sign-btn:hover{background:var(--ot-surface-warm)}
+.sign-mark{flex:none;width:50px;height:50px;border-radius:50%;border:2px dashed var(--ot-vermilion);color:transparent;padding:5px}
+.sign-text b{display:block;font-size:1rem}
+.sign-btn.is-signed{border-color:var(--ot-vermilion);background:var(--ot-vermilion-soft)}
+.sign-btn.is-signed .sign-mark{border-color:transparent;color:var(--ot-vermilion);padding:0}
+.sign-btn.is-signed .sign-text b{color:#9E3A1E}
+.report-parent .parent-tip{margin-top:8px}
+.tip-body h3{margin:10px 0 2px;font-size:.84rem;color:var(--ot-ink)}
+.tip-body ul{margin:0;padding-left:1.2em}
+.tip-body li{margin-bottom:3px;line-height:1.8}
+
+/* おうちの方へ：3つの わざと 役わり */
+.waza-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px;counter-reset:waza}
+.waza-list li{counter-increment:waza;position:relative;padding:10px 14px 10px 52px;border-radius:var(--ot-radius-sm);background:var(--ot-surface-tint);border:1px solid var(--ot-border);line-height:1.8}
+.waza-list li::before{content:counter(waza);position:absolute;left:14px;top:12px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ot-ink);color:#fff;font:700 .85rem/1 var(--ot-font-display)}
+.waza-list b{margin-right:8px;font-family:var(--ot-font-display)}
+.waza-list span{display:inline-block;margin-right:10px;padding:0 10px;border-radius:var(--ot-radius-pill);background:var(--ot-sage-soft);color:#256350;font-size:.78rem;font-weight:700;line-height:1.7}
+.role-list{margin:8px 0;padding-left:1.2em}
+.role-list li{margin-bottom:6px}

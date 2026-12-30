@@ -1,6 +1,6 @@
 // プリント（worksheets/*.js）の式・答え・パズルの一意性・ふりがなを確かめる。
 const assert = require('node:assert/strict');
-const fs = require('node:fs'), vm = require('node:vm');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const P = require('../worksheets/render.js');
 vm.runInThisContext(fs.readFileSync('worksheets/extra.js', 'utf8'), { filename: 'extra.js' });
 for (const f of fs.readdirSync('worksheets').filter(f => /^((pre-)?\d{4}-\d{2}|drill-\d+)\.js$/.test(f)).sort()) vm.runInThisContext(fs.readFileSync('worksheets/' + f, 'utf8'), { filename: f });
@@ -8,6 +8,8 @@ for (const f of fs.readdirSync('worksheets').filter(f => /^((pre-)?\d{4}-\d{2}|d
 vm.runInThisContext(['questions.js', 'learning.js', 'worksheets/books.js'].map(f => fs.readFileSync(f, 'utf8')).join('\n'), { filename: 'books' });
 const KANJI = /[一-龯]/;
 const stripRuby = s => String(s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '');
+// 紙に のる 字数（ふりがなは 数えない）
+const countText = s => String(s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1').replace(/\s/g, '').length;
 const ADULT = new Set(['a', 'n', 'alt', 'e', 'checks', 'k', 'note', 'vals', 'short', 'cls', 'g', 'step', 'hints', 'b', 'deco', 'pts', 'lines', 'moves', 'start', 'rungs', 'name', 'from', 'to', 'icon', 'type']);
 function childText(node, out) {
   if (typeof node === 'string') out.push(node);
@@ -20,7 +22,7 @@ function childText(node, out) {
   }
   return out;
 }
-let sheets = 0, blocks = 0;
+let sheets = 0, blocks = 0, talks = 0;
 assert.ok(P.ISSUES.length >= 1);
 for (const issue of P.ISSUES) {
   assert.match(issue.id, /^[a-z0-9-]+$/);
@@ -37,7 +39,8 @@ for (const issue of P.ISSUES) {
     assert.ok(s.t && s.aim && !/[\[\]|{}]/.test(s.aim) && Array.isArray(s.q) && s.q.length, at);
     assert.ok(Array.isArray(s.tip) && s.tip.length >= (issue.sections ? 1 : 2) && s.tip.every(Boolean), at + ' 声かけ例');
     // 子どもが読むところには、ふりがなのない漢字を残さない。記法の閉じ忘れも見つける。
-    for (const text of childText({ t: s.t, lead: s.lead, s: s.s, letter: s.letter, q: s.q }, [])) {
+    // report（お子さんの「ほうこく」のお題）は 子どもが読むので、ふりがなの きまりは 本文と同じ。
+    for (const text of childText({ t: s.t, lead: s.lead, s: s.s, letter: s.letter, q: s.q, report: s.report }, [])) {
       const bare = stripRuby(text);
       if (!issue.autoRuby) assert.ok(!KANJI.test(bare), `${at} ふりがなのない漢字: ${bare}`);
       assert.ok(!/[\[\]|]/.test(bare), `${at} ふりがな記法のまちがい: ${text}`);
@@ -124,6 +127,20 @@ for (const issue of P.ISSUES) {
       if (b.k === 'tens') assert.ok(b.items.every(i => i.ones < 10), where);
     }
     assert.ok(P.answersOf(s).some(a => a.lines.length || a.extra), at + ' 解答');
+    // 声かけ：ほうこく（report）と きょうの ひとこと（ask）は 2つで ひと組。おうちの方むけの文には 記法を使わない。
+    if (s.report || s.ask) {
+      talks++;
+      assert.ok(typeof s.report === 'string' && typeof s.ask === 'string' && s.report && s.ask, at + ' report と ask は 両方 書く');
+      assert.ok(countText(s.report) <= 40, `${at} ほうこくは 40字まで（紙の下の らんで 2行に おさまる 長さ）。いま ${countText(s.report)}字: ${s.report}`);
+      assert.ok(s.ask.length <= 48 && /[？?]$/.test(s.ask), `${at} きょうの ひとことは 48字までの 問いかけに する（${s.ask.length}字）: ${s.ask}`);
+    }
+    for (const key of ['ask', 'praise', 'know', 'life']) for (const text of [].concat(s[key] || [])) {
+      assert.ok(typeof text === 'string' && text.trim(), `${at} ${key}`);
+      assert.ok(!/[\[\]|{}]/.test(text), `${at} ${key} に ふりがな・アイコンの記法は 使えません: ${text}`);
+    }
+    if (s.praise) assert.ok([].concat(s.praise).every(x => x.length <= 60), at + ' ほめどころは 60字まで');
+    // 中身を 入れかえた プリントの しるし（play.js が、前の 中身で ついた「とけた」を 引きつがない ために 使う）
+    if (s.rev != null) assert.ok(Number.isInteger(s.rev) && s.rev > 1, at + ' rev は 2いじょうの 整数（中身を 入れかえた プリントに つける）');
   }
 }
 // おはなしの録音：一覧にあるものは ファイルがあり、録音したときと 文が同じであること（文を直したら録音しなおす）
@@ -132,4 +149,4 @@ for (const [key, fp] of Object.entries(manifest)) {
   assert.ok(fs.existsSync(path.join(__dirname, '..', N.fileOf(key))), key + ' の録音ファイルがない');
   assert.equal(fp, N.fingerprint(N.textOf(key)), key + ' の文が録音したときと変わっている。録音しなおすか、node scripts/narration.cjs manifest で一覧から外す');
 }
-console.log(`${P.ISSUES.length}号・${sheets}まい・${blocks}ブロックの式、答え、パズルの一意性、ふりがなを確認しました。おはなしの録音は ${Object.keys(manifest).length}/${N.sheetKeys().length} まい。`);
+console.log(`${P.ISSUES.length}号・${sheets}まい・${blocks}ブロックの式、答え、パズルの一意性、ふりがなを確認しました。ほうこく・きょうの ひとことを 書いたのは ${talks}/${sheets} まい。おはなしの録音は ${Object.keys(manifest).length}/${N.sheetKeys().length} まい。`);

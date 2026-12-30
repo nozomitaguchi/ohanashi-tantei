@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- /ohanashi-tantei/ の下で、ページのないアドレスを開いたときに GitHub Pages が出すページ。
+     どの深さのアドレスからも出るので、絵や行き先は /ohanashi-tantei/ から書く（公開する場所を変えたら直す）。 -->
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ページが見つかりません｜おはなし探偵</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#FAF7F0">
+<link rel="apple-touch-icon" sizes="180x180" href="/ohanashi-tantei/assets/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="96x96" href="/ohanashi-tantei/assets/favicon.png">
+<script>
+// 大文字・おわりの「/」・「.html」のちがいだけなら、本当のページへ そのまま案内する（? と # の うしろは のこす）。
+(function () {
+  var base = '/ohanashi-tantei/', pages = { '': '', index: '', print: 'print.html' };
+  var rest = location.pathname.slice(base.length).toLowerCase().replace(/\/+$/, '').replace(/\.html?$/, '');
+  if (location.pathname.indexOf(base) === 0 && rest in pages) location.replace(base + pages[rest] + location.search + location.hash);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="/ohanashi-tantei/ohanashi-tantei-theme.css">
+<style>
+.lost{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(20px,6vh,56px)}
+.lost img{width:auto;max-width:min(380px,74vw);max-height:42vh}
+.lost-words{display:flex;flex-direction:column;align-items:center}
+.lost h1{margin:6px 0 8px;font-size:clamp(1.4rem,4.2vw,2rem);font-weight:700;line-height:1.6;letter-spacing:.02em}
+.lost p{margin:0 0 26px;color:var(--ot-ink-soft);font-size:1.02rem;line-height:1.9;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.lost-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px}
+.lost-links a{text-decoration:none}
+.lost-links .ot-ghost-btn{min-height:54px;padding:12px 24px;font-size:1rem}
+/* スマホを よこに したとき：絵を 左、言葉を 右に ならべて、1 画面に おさめる */
+@media (orientation:landscape) and (max-height:520px){
+  .lost{flex-direction:row;justify-content:center;gap:28px;text-align:left;padding-top:14px}
+  .lost img{max-width:36vw;max-height:calc(100vh - 100px)}
+  .lost-words{align-items:flex-start}
+  .lost-links{justify-content:flex-start}
+}
+</style>
+</head><body>
+<header class="ot-header"><div class="ot-header-inner"><a href="/ohanashi-tantei/" class="ot-brand"><img src="/ohanashi-tantei/assets/header-cat.webp" width="132" height="130" class="ot-brand-icon" alt=""><span class="ot-brand-title">おはなし探偵</span></a></div></header>
+<main class="ot-container lost">
+<img class="ot-illust" src="/ohanashi-tantei/assets/hero-cat.webp" width="720" height="540" alt="">
+<div class="lost-words"><div class="ot-eyebrow">ちょうさ中…</div>
+<h1>この ページは、<br>見つかりませんでした。</h1>
+<p>虫めがねで さがしましたが、ここには 何も ないようです。</p>
+<div class="lost-links"><a class="ot-primary-btn" href="/ohanashi-tantei/">おはなし探偵を ひらく</a><a class="ot-ghost-btn" href="/ohanashi-tantei/print.html">プリントを 見る</a></div></div>
+</main>
+</body></html>

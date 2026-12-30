@@ -1,6 +1,8 @@
 {
   "name": "おはなし探偵",
   "short_name": "おはなし探偵",
+  "description": "小１の文章題を、よんで、式をつくって、考える。ふりがなと読み聞かせ音声つきの算数学習アプリ。",
+  "categories": ["education", "kids"],
   "lang": "ja",
   "start_url": "./",
   "scope": "./",

@@ -106,8 +106,18 @@ build-pdf.cjs は print.html をそのまま印刷し、紙面からはみ出し
 - 画面の「ほうこくタイム」（play.js）では、ほうこくを聞いたおうちの方がサインをおすと、はなまるがつく。記録は `storyDetectiveSheetsV1` の各シートの `sign`。ホームの「きょうの ちょうさ」は、最後に開いた号（`storyDetectiveLastIssueV1`）の続きを出し、なければ今月の号の1まいめを出す。その日に1まい解いたあとは、同じ場所が「とけたね！」に変わり、サインがまだなら「ほうこくタイムへ」、つづきがあれば「もう 1まい よむ」を出す（日付は各シートの記録の `date` で見る）。
 
 ## 共有・ホーム画面
-index.htmlに説明・OGP・Twitterカード・構造化データを設定しています。
-assets/share.pngは1200×630の共有画像です。
+index.html と print.html に、説明・OGP・Twitterカード・構造化データを設定しています。作者は、ポートフォリオ（nozomitaguchi.github.io）と同じ `https://nozomitaguchi.github.io/#person` で表しています。
+
+共有画像（1200×630）は `node scripts/make-share.cjs` で作ります（playwright-core と Chrome、フォントを読むためのネットワークが必要）。
+
+- `assets/share.jpg`：index.html 用。ホームの1枚めと同じ言葉と、ねこの探偵（`assets/hero-cat.webp`）。
+- `assets/share-print.jpg`：print.html 用。プリントの紙面を print.html からそのまま写して重ねています。
+- 言葉・絵・プリントの見た目を変えたら作り直し、index.html と print.html にある画像の `?v=20261230` を新しくします（SNS は古い画像を長く覚えています）。X はカードの左下にサイト名を重ねるので、左下には何も置いていません。
+
+sitemap.xml の場所は、ポートフォリオの robots.txt に書いてあります（robots.txt はホストの直下のものしか読まれないので、このリポジトリには置いていません）。ページを足したら sitemap.xml にも足します。
+
+404.html は、`/ohanashi-tantei/` の下でページのないアドレスを開いたときに出ます。大文字・おわりの「/」・「.html」のちがいだけなら、本当のページへ案内します。どの深さのアドレスからも出るので、絵や行き先は `/ohanashi-tantei/` から書いています。
+
 Safariの共有メニューから「ホーム画面に追加」でアイコンを追加できます。ネット接続が必要です。
 
 アイコンは、ヘッダーと同じねこの顔（`assets/header-cat-icon.jpg`）から `python3 scripts/make-icons.py`（Pillow と numpy）で作ります。
@@ -115,7 +125,7 @@ Safariの共有メニューから「ホーム画面に追加」でアイコン�
 - `assets/favicon.png`（96×96）：ブラウザのタブ用。小さくても顔が分かるように、顔を大きく切りとっています。角は丸くすきとおらせてあり、暗いタブでは紙の色の札に見えます。
 - `assets/apple-touch-icon.png`（180×180）：iPad・iPhone のホーム画面用。角は iOS が丸めるので、四角のままです（すきとおらせると黒くなります）。
 - `assets/icon-192.png`、`icon-512.png`、`icon-maskable-512.png`：manifest.webmanifest 用（Android などのホーム画面）。maskable は、丸く切りぬかれてもねこが欠けないように、まん中に小さめに置いています。
-- 絵を変えたら、index.html・print.html・manifest.webmanifest のアイコンの `?v=5` を新しくします（ブラウザはアイコンを長く覚えています）。manifest を変えたら、index.html の `manifest.webmanifest?v=6` も新しくします。ホーム画面に追加ずみのアイコンは、追加し直すまで変わりません。
+- 絵を変えたら、index.html・print.html・manifest.webmanifest のアイコンの `?v=5` を新しくします（ブラウザはアイコンを長く覚えています）。manifest を変えたら、index.html の `manifest.webmanifest?v=7` も新しくします。ホーム画面に追加ずみのアイコンは、追加し直すまで変わりません。
 
 ## 読み上げ音声の作り直し
 

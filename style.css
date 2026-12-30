@@ -27,6 +27,18 @@ html{touch-action:manipulation}
 .ot-modal-card::backdrop{background:rgba(30,36,48,.42);backdrop-filter:blur(3px)}
 .ot-modal-card p{text-align:left}
 .dialog-actions,.ot-result-card .actions{justify-content:center}
+/* ひくい 画面（スマホの よこむき など）で ダイアログが おさまらない ときも、見出しから 見せて、ボタンは 下に とめて おく。
+   中身は ボタンの 上で スクロールする。下の よはくは ダイアログでは なく ボタンの わくが もつ（とめる 位置が ブラウザで ずれない ように）。 */
+.ot-modal-card{padding-bottom:0}
+.ot-modal-card .dialog-actions{position:sticky;bottom:0;margin:0;padding:18px 0 28px;background:var(--ot-surface)}
+.ot-modal-card>:has(+.dialog-actions){margin-bottom:0}
+@media(max-height:480px){
+  .ot-modal-card{max-height:94dvh;padding:14px 22px 0}
+  .ot-modal-card .ot-stamp-badge{margin-bottom:2px;padding:1px 14px}
+  .ot-modal-card h2{margin:0 0 4px;font-size:1.2rem}
+  .ot-modal-card .dialog-actions{padding:10px 0 14px}
+  .ot-modal-card .dialog-actions button{min-height:46px;padding-block:6px}
+}
 .ot-result-card h1,.ot-parent-article h1,.level-heading{font-size:clamp(1.5rem,4vw,2rem)}
 .score{font-size:2rem;font-weight:700;color:var(--ot-sage)}
 .ot-result-illust{max-height:180px;object-fit:contain}

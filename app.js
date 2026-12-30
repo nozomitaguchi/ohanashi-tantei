@@ -312,6 +312,7 @@ function checkAnswer() {
   if (review) review.onclick = () => dialog.close();
   OhanashiUI.settle(450);   // 「これにする」の 2度おしで、読む まえに とじて しまわないように
   dialog.showModal();
+  dialog.scrollTop = 0;   // ひくい 画面で 中身が 長い とき、ボタンに あわせて 下まで おくられないように、見出しから 見せる
   OhanashiUI.playStampAnimation(dialog.querySelector('.ot-stamp-badge'));
 }
 

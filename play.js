@@ -485,8 +485,10 @@
       };
       section('考え方のヒント', s.tip);
       section('ほめどころ', s.praise, true);
-      section('まめちしき', s.know);
-      section('くらしで ためそう', s.life);
+      // パズルの 種類ごとの まめちしきと くらしの話は、その種類の 1まいめにだけ 書いて ある（make-drills.cjs の TALK）。同じ 種類の ほかの まいでも 出す。
+      const ofSet = k => s[k] || (s.set ? (list.find(x => x.s.set === s.set && x.s[k]) || e).s[k] : '');
+      section('まめちしき', ofSet('know'));
+      section('くらしで ためそう', ofSet('life'));
       const sign = parent.querySelector('#sheet-sign');
       const paint = () => {
         const on = signed(issue, index, e);

@@ -345,6 +345,25 @@ svg.dots { display: block; height: calc(72mm + var(--dtx, 0mm)); margin: 0 auto;
 .g-run .g-sub.rep { margin: 0; padding: 0; border: 0; }
 .g-run .g-sub.ask { margin: 0; }
 .g-run .g-sub.ask p { font-size: 9.6pt; }
+.g-set h3 small { margin-left: 3mm; font: 500 8.2pt/1.6 "Noto Sans JP", "Noto Sans CJK JP", sans-serif; color: var(--soft); }
+.g-set table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: .2mm 0 .6mm; }
+.g-set th { text-align: left; padding: 0 3mm .2mm 0; font: 700 8pt/1.7 var(--maru); letter-spacing: .04em; color: var(--kd); }
+.g-set th:nth-child(2) { color: #8A5D0A; } .g-set th:nth-child(3) { color: #B4472A; }
+.g-set td { vertical-align: top; padding: .8mm 3mm .8mm 0; border-top: 1px dashed #E3CF9D; font-size: 9pt; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.g-set td:nth-child(2) { font-weight: 700; }
+.g-set .g-more { margin-top: .4mm; border-top: 1px dashed #E3CF9D; background: none; }
+.g-set .g-more .g-sub { padding: 1.2mm 4mm 0 0; }
+.g-set .g-more .g-sub + .g-sub { padding: 1.2mm 0 0 4mm; }
+.g-set .g-sub.tips { margin-top: .4mm; padding-top: 1mm; border-top: 1px dashed #E3CF9D; }
+.g-set .g-sub.tips h5 { color: var(--kd); }
+.g-set .g-sub.tips ul, .g-own { margin: 0; padding-left: 4.4mm; font-size: 9pt; line-height: 1.6; }
+/* 同じ種類の パズルの 解答例は、2列に ならべる（声かけは 上の わくに まとめて ある） */
+.g-minis { margin-bottom: 1mm; }
+.g-item.g-mini { display: inline-block; vertical-align: top; width: calc(50% - 2mm); margin: 0 0 3.5mm; }
+.g-item.g-mini:nth-child(odd) { margin-right: 4mm; }
+.g-item.g-mini h3 { flex-wrap: wrap; gap: 0 3mm; }
+.g-item.g-mini h3 i { flex-basis: 100%; display: flex; align-items: baseline; gap: 3mm; font-style: normal; }
+.g-mini .g-own { padding: 1.4mm 3mm 1.6mm 7.4mm; background: #FDF7E8; }
 .g-item { break-inside: avoid; margin-bottom: 4.5mm; }
 .g-item h3 { font: 700 11pt/1.6 var(--maru); margin: 0 0 1mm; display: flex; align-items: baseline; gap: 3mm; }
 .g-item h3 span { color: var(--kd); border-bottom: 2px solid var(--k); font-size: 9.6pt; white-space: nowrap; }
@@ -354,7 +373,7 @@ svg.dots { display: block; height: calc(72mm + var(--dtx, 0mm)); margin: 0 auto;
 .g-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 .g-ans { background: #F3F6FA; padding: 2mm 4mm 2.5mm; }
 .g-tip { background: #FDF7E8; padding: 2mm 4mm 2.5mm; }
-.g-cols h4 { margin: 0 0 .6mm; font: 700 9pt/1.7 var(--maru); color: var(--kd); }
+.g-cols h4, .g-mini h4 { margin: 0 0 .6mm; font: 700 9pt/1.7 var(--maru); color: var(--kd); }
 .g-tip h4 { color: #8A5D0A; }
 .g-tip ul { margin: 0; padding-left: 1.15em; } .g-tip li { margin-bottom: .5mm; }
 .g-sub h5 { margin: 0; font: 700 8pt/1.7 var(--maru); letter-spacing: .04em; }

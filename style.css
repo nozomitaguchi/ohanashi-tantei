@@ -107,7 +107,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ot-slate);outline-o
 .sheet-print{margin-top:22px;font-size:.9rem}.sheet-print a{color:inherit;font-weight:700;text-underline-offset:4px}
 .sheet-title{font-size:clamp(1.2rem,3vw,1.5rem);margin:0 0 8px;line-height:1.7}
 .ot-sheet{font-weight:500;--k:#4A6FA5;--kd:#2F4F7D;--ks:#E9F0F8;word-break:keep-all;overflow-wrap:anywhere}
-.ot-sheet .nb{white-space:nowrap}
+.nb{white-space:nowrap}
 .ot-sheet .ic{width:1.9em;height:1.9em;vertical-align:-.55em}
 .ot-sheet .letter-from{text-align:right}
 .fig-scroll{overflow-x:auto;margin:10px 0;padding-bottom:2px}

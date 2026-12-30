@@ -139,6 +139,8 @@ for (const issue of P.ISSUES) {
       assert.ok(!/[\[\]|{}]/.test(text), `${at} ${key} に ふりがな・アイコンの記法は 使えません: ${text}`);
     }
     if (s.praise) assert.ok([].concat(s.praise).every(x => x.length <= 60), at + ' ほめどころは 60字まで');
+    // set：同じ種類の パズルで 声かけを 順に 使う ときの、種類の 名前（ガイドが まとめて のせる ときの 見出しに なる）
+    if (s.set != null) assert.ok(typeof s.set === 'string' && s.set.trim() && !/[\[\]|{}]/.test(s.set) && s.report && s.ask, at + ' set は 記法なしの 名前。report と ask も 書く');
     // 中身を 入れかえた プリントの しるし（play.js が、前の 中身で ついた「とけた」を 引きつがない ために 使う）
     if (s.rev != null) assert.ok(Number.isInteger(s.rev) && s.rev > 1, at + ' rev は 2いじょうの 整数（中身を 入れかえた プリントに つける）');
   }

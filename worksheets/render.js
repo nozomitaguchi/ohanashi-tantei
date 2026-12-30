@@ -55,11 +55,15 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const BLANK = '<span class="bl">（<i></i>）</span>';
   function rb(s) {
+    // カタカナに ふりがなを つけた ことばは、つづく 助詞と 句読点までを ひとまとまりに して（[ドッジボール|どっじぼーる]でも）、行の とちゅうで 分けない。
+    // （overflow-wrap: anywhere の もとでは、Chrome が ふりがなの ついた カタカナの 中で 行を 分ける ことが あるため。しるしは さいごに span に 直す）
     return esc(s == null ? '' : s)
+      .replace(/[「『（(\d]*\[[ァ-ヶー]{2,}\|[^\]]+\](?:\[[^\]|]+\|[^\]]+\]|[^\s　、。！？\[{_])*[、。！？」』）)]*/g, '\u0001$&\u0002')
       .replace(/(\d+)\[([^\]|]+)\|([^\]]+)\]/g, '<span class="nb">$1<ruby>$2<rt>$3</rt></ruby></span>')   // 「10本」を行末で分けない
       .replace(/\[([^\]|]+)\|([^\]]+)\]/g, '<ruby>$1<rt>$2</rt></ruby>')
       .replace(ICON_RE, (m, k, v) => icon(k, v))
-      .replace(/__/g, BLANK).replace(/\n/g, '<br>');
+      .replace(/__/g, BLANK).replace(/\n/g, '<br>')
+      .replace(/\u0001/g, '<span class="nb">').replace(/\u0002/g, '</span>');
   }
   const plain = s => String(s == null ? '' : s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1')
     .replace(ICON_RE, (m, k, v) => ICONS[k] ? (v === 'l' ? '大きい ' : v === 's' ? '小さい ' : '') + ICONS[k][0] + (v === 'k' ? 'の かげ' : '') : m).replace(/__/g, '（　）');
@@ -568,7 +572,23 @@
     const sub = (cls, label, items) => arr(items).length ? `<div class="g-sub ${cls}"><h5>${label}</h5>${arr(items).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '';
     // 「ほうこく」のお題と「きょうの ひとこと」は、そのプリントのために書いたものだけをのせる（共通の問いかけは紙面の下にあるので、ここではくり返さない）。
     // 同じ組み合わせが何まいも続くとき（文章題50の同じレベルなど）は、はじめに1回だけ、まとめてのせる。
-    const sheets = flat(issue), talks = sheets.map((e, i) => talkOf(e.s, i + 2)), keys = talks.map(t => t.own ? t.report + '\n' + t.ask : '');
+    // パズルの種類ごとに 何とおりかの 声かけを 順に 使って いる ところ（シートの set が 同じで、2まい以上 つづく。パズルドリルと おまけ）は、
+    // 声かけと、どのプリントにも 共通の ヒントを 種類ごとに 1回だけ まとめて のせ、1まいごとには 解答例（と、その プリントだけの ヒント）を 2列に ならべる。
+    const sheets = flat(issue), talks = sheets.map((e, i) => talkOf(e.s, i + 2)), sets = sheets.map(e => (e.s.report && e.s.set) || '');
+    const grouped = sets.map((k, i) => Boolean(k) && (k === sets[i - 1] || k === sets[i + 1]));
+    const keys = talks.map((t, i) => t.own && !grouped[i] ? t.report + '\n' + t.ask : '');
+    const membersOf = i => { let a = i, b = i; while (sets[a - 1] === sets[i]) a--; while (sets[b + 1] === sets[i]) b++; return sheets.slice(a, b + 1).map(x => x.s); };
+    const commonTips = i => { const m = membersOf(i); return arr(m[0].tip).filter(t => m.every(x => arr(x.tip).includes(t))); };
+    const setBox = i => {
+      const members = membersOf(i), seen = new Set(), common = commonTips(i);
+      const rows = members.filter(m => !seen.has(m.report + '\n' + m.ask) && seen.add(m.report + '\n' + m.ask));
+      const more = sub('know', 'まめちしき', members.map(m => m.know).find(Boolean)) + sub('life', 'くらしで ためそう', members.map(m => m.life).find(Boolean));
+      return `<section class="g-run g-set"><h3>「${esc(sets[i])}」${members.length}まいの声かけ<small>プリントの下には、このうちの1組がのっています</small></h3>
+        <table><thead><tr><th>お子さんの「ほうこく」のお題</th><th>きょうの ひとこと</th><th>ほめどころ</th></tr></thead>
+        <tbody>${rows.map(m => `<tr><td>${esc(plain(m.report))}</td><td>${esc(quote(m.ask))}</td><td>${arr(m.praise).map(x => esc(quote(x))).join('<br>')}</td></tr>`).join('')}</tbody></table>
+        ${common.length ? `<div class="g-sub tips"><h5>考え方のヒント</h5><ul>${common.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+        ${more ? `<div class="g-more">${more}</div>` : ''}</section>`;
+    };
     const body = sheets.map((e, i) => {
       const s = e.s, talk = talks[i], first = keys[i] && keys[i] !== keys[i - 1];
       let run = 1; while (first && keys[i + run] === keys[i]) run++;
@@ -576,8 +596,17 @@
       const shared = first && run > 1 ? `<section class="g-run"><h3>ここからの${run}まいは、「ほうこく」のお題と「きょうの ひとこと」が共通です</h3><div class="g-run-cols">${sub('rep', 'お子さんの「ほうこく」のお題', plain(talk.report))}${sub('ask', 'きょうの ひとこと', quote(talk.ask))}</div></section>` : '';
       const head = e.sec ? `${esc(plain(e.wt))}・${e.n}まいめ` : e.kind === 'om' ? `おまけ・${e.n}まいめ` : `第${e.week}週・${e.n}まいめ`;
       const ans = answersOf(s).map(a => `<div class="ga">${a.n ? `<span class="gn">(${a.n})</span>` : ''}<div>${a.lines.map(l => `<p>${esc(l)}</p>`).join('')}${a.extra}</div></div>`).join('');
+      const badge = e.kind === 'ch' ? '<em>チャレンジ</em>' : '', aim = s.aim ? `<small>${esc(plain(s.aim))}</small>` : '';
+      const title = `<h3><span>${head}</span>${esc(plain(s.t))}${badge}${aim}</h3>`;
+      if (grouped[i]) {
+        // 2列に ならべる カードの 見出しは、1行めが「なんまいめ・題」、2行めが「チャレンジ・ねらい」。となりの カードと 高さが そろう。
+        // セクションの 名前が まとめの 箱の 名前と 同じ ときは、「○まいめ」だけに する（箱の すぐ 下に ならぶので、くり返さない）。
+        const own = arr(s.tip).filter(t => !commonTips(i).includes(t));
+        const mini = `<h3><span>${e.sec && plain(e.wt) === sets[i] ? `${e.n}まいめ` : head}</span>${esc(plain(s.t))}${badge || aim ? `<i>${badge}${aim}</i>` : ''}</h3>`;
+        return `${sets[i] !== sets[i - 1] ? setBox(i) + '<div class="g-minis">' : ''}<section class="g-item g-mini">${mini}<div class="g-box"><div class="g-ans"><h4>解答例</h4>${ans}</div>${own.length ? `<ul class="g-own">${own.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div></section>${sets[i] !== sets[i + 1] ? '</div>' : ''}`;
+      }
       const more = sub('know', 'まめちしき', s.know) + sub('life', 'くらしで ためそう', s.life);
-      return `${shared}<section class="g-item"><h3><span>${head}</span>${esc(plain(s.t))}${e.kind === 'ch' ? '<em>チャレンジ</em>' : ''}${s.aim ? `<small>${esc(plain(s.aim))}</small>` : ''}</h3>
+      return `${shared}<section class="g-item">${title}
         <div class="g-box"><div class="g-cols"><div class="g-ans"><h4>解答例</h4>${ans}${single ? sub('rep', 'お子さんの「ほうこく」のお題', plain(talk.report)) : ''}</div>
         <div class="g-tip"><h4>おうちの方からの声かけ例</h4>${single ? sub('ask', 'きょうの ひとこと', quote(talk.ask)) : ''}
         <ul>${arr(s.tip).map(t => `<li>${esc(t)}</li>`).join('')}</ul>${sub('praise', 'ほめどころ', arr(s.praise).map(quote))}</div></div>

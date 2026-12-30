@@ -127,7 +127,7 @@ html{touch-action:manipulation}
 @media(hover:hover){.sheet-item:hover{background:var(--ot-surface-warm)}}
 .sheet-no{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ot-slate-soft);color:#2F4F7D;display:grid;place-items:center;font-size:.9rem}
 .sheet-item.is-done .sheet-no{background:var(--ot-sage);color:#fff}
-.sheet-print{margin-top:22px;font-size:.9rem}.sheet-print a{color:inherit;font-weight:700;text-underline-offset:4px}
+.sheet-print{margin:10px 0 0;font-size:.9rem}.sheet-print a{display:inline-block;padding:12px 0;color:inherit;font-weight:700;text-underline-offset:4px}
 .sheet-title{font-size:clamp(1.2rem,3vw,1.5rem);margin:0 0 8px;line-height:1.7}
 .ot-sheet{font-weight:500;--k:#4A6FA5;--kd:#2F4F7D;--ks:#E9F0F8;word-break:keep-all;overflow-wrap:anywhere}
 .nb{white-space:nowrap}

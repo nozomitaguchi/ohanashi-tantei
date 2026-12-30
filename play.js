@@ -44,22 +44,41 @@
     const index = openIndex(issue);
     return { issue, index, e: P.flat(issue)[index] };
   }
+  // きょう とけた プリント（いちばん あたらしい もの）。とけた 日は、きょうの カードを「おしまい」に かえる。
+  const sameDay = iso => { const d = new Date(iso), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate(); };
+  function doneToday() {
+    let best = null;
+    for (const issue of issues()) P.flat(issue).forEach((e, index) => { const r = got(issue, index, e); if (r && r.date && sameDay(r.date) && (!best || r.date > best.date)) best = { issue, index, e, date: r.date }; });
+    return best;
+  }
+  // きょうの ちょうさ：まだなら つづきの 1まい。きょう とけて いたら「ほうこくタイムへ」（サインが まだの とき）と「もう 1まい」。
   function todayCard() {
-    const t = todaySheet();
-    if (!t) return '';
+    const t = todaySheet(), d = doneToday();
+    if (!t && !d) return '';
+    if (d) {
+      const sign = signed(d.issue, d.index, d.e);
+      return `<section class="today-card is-done" aria-label="きょうの ちょうさ"><div class="today-copy"><span class="ot-eyebrow">きょうの ちょうさ</span>
+        <strong class="today-title"><span class="today-mark" aria-hidden="true">${sign ? HANAMARU : '✓'}</span>${rb(d.e.s.t)}</strong>
+        <span class="muted">${sign ? 'ほうこくも できたね。また あした、つづきを よもう。' : 'とけたね！ おうちの ひとに ほうこく して、サインを もらおう。'}</span></div>
+        <div class="today-actions">${sign ? '' : '<button class="ot-primary-btn" id="today-report">ほうこくタイムへ</button>'}${t ? '<button class="ot-ghost-btn" id="today-start">もう 1まい よむ</button>' : ''}</div></section>`;
+    }
     const started = doneCount(t.issue) > 0;
     return `<section class="today-card" aria-label="きょうの ちょうさ"><div class="today-copy"><span class="ot-eyebrow">きょうの ちょうさ</span>
       <strong class="today-title">${rb(t.e.s.t)}</strong><span class="muted">${t.issue.label} ・ ${rb(whereOf(t.e))}${t.e.kind === 'ch' ? ' ・ チャレンジ' : ''} ・ 10ぷんくらい</span></div>
-      <button class="ot-primary-btn" id="today-start">${started ? 'つづきを よむ' : 'この おはなしを よむ'}</button></section>`;
+      <div class="today-actions"><button class="ot-primary-btn" id="today-start">${started ? 'つづきを よむ' : 'この おはなしを よむ'}</button></div></section>`;
   }
+  window.sheetTodayCard = () => issues().length ? todayCard() : '';
+  const kindOf = issue => issue.big ? 'pre' : issue.weeks ? 'month' : 'drill';   // バッジの いろ
   window.sheetHomeSection = () => !issues().length ? '' : `<div class="ot-section-head sheet-head"><h2>よんで かんがえる</h2><span class="muted">めいろ・てんつなぎ・○×・とけい・すいり</span></div>
-    ${todayCard()}<div class="ot-level-grid">${issues().map(is => { const n = P.flat(is).length, d = doneCount(is); return `<button class="ot-level-card" data-issue="${is.id}"><span class="ot-level-badge">${is.label}</span>
+    <div class="ot-level-grid">${issues().map(is => { const n = P.flat(is).length, d = doneCount(is); return `<button class="ot-level-card" data-issue="${is.id}" data-kind="${kindOf(is)}"><span class="ot-level-badge">${is.label}</span>
       <strong class="ot-level-name">${rb(is.title)}</strong><span class="ot-progress-label">とけた おはなし　${d} / ${n}</span>
       <span class="ot-progress-track" aria-hidden="true"><span class="ot-progress-fill" data-progress="${100 * d / n}"></span></span></button>`; }).join('')}</div>`;
   window.bindSheetHome = root => {
-    root.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => issuePage(b.dataset.issue));
+    root.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => go([['issue', b.dataset.issue]]));
     const today = root.querySelector('#today-start'), t = today && todaySheet();
-    if (t) today.onclick = () => play(t.issue, t.index);
+    if (t) today.onclick = () => go(sheetRoute(t.issue, t.index));
+    const rep = root.querySelector('#today-report'), d = rep && doneToday();
+    if (d) rep.onclick = () => go(sheetRoute(d.issue, d.index, 1));
   };
   window.sheetSignCount = () => issues().reduce((n, is) => n + P.flat(is).filter((e, i) => signed(is, i, e)).length, 0);
   window.sheetRecordCount = () => issues().reduce((n, is) => n + doneCount(is), 0);
@@ -74,6 +93,8 @@
     });
     return groups;
   }
+  // 画面を うつる ときは app.js の go(道すじ) を よぶ（ブラウザの「もどる」で 前の 画面に もどれる ように）。
+  const sheetRoute = (issue, index, report) => [['issue', issue.id], ['sheet', issue.id, index, ...(report ? [1] : [])]];
   function issuePage(id) {
     stopVoice(); stopTalk();
     const issue = P.ISSUES.find(i => i.id === id);
@@ -83,8 +104,8 @@
       ${groupsOf(issue).map(g => `<h2 class="sheet-group">${rb(g.title)}</h2><div class="sheet-list">${g.items.map(({ e, i }) =>
         `<button class="sheet-item ${got(issue, i, e) ? 'is-done' : ''} ${signed(issue, i, e) ? 'is-signed' : ''}" data-i="${i}"><span class="sheet-no">${got(issue, i, e) ? '✓' : e.kind === 'ch' ? '★' : e.n}</span><span class="sheet-name">${rb(e.s.t)}</span>${signed(issue, i, e) ? `<span class="sheet-sign" role="img" aria-label="サインを もらった">${HANAMARU}</span>` : ''}</button>`).join('')}</div>`).join('')}
       <p class="sheet-print"><a href="print.html#${issue.id}">この 号の プリント（PDF）を 見る</a></p>`);
-    app.querySelector('#sheet-back').onclick = home;
-    app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => play(issue, Number(b.dataset.i)));
+    app.querySelector('#sheet-back').onclick = () => go([]);
+    app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(sheetRoute(issue, Number(b.dataset.i))));
   }
 
   /* ---------- よみあげ（録音があれば録音、なければ 端末の 日本語音声） ---------- */
@@ -162,12 +183,21 @@
     const kid = a.kid.concat(a.free ? ['こたえは ひとつじゃ ないよ。じぶんの かんがえで いいよ。'] : []);
     return kid.map(l => `<p>${l}</p>`).join('') + a.extra + (a.adult.length ? `<div class="for-parent"><b>おうちの方へ</b>${a.adult.map(l => `<p>${escText(l)}</p>`).join('')}</div>` : '');
   }
+  // 表の 見出し「あかおに（3てん）」は、せまい 画面では「（」の 前で おりかえしたい。Safari は そこで おりかえして くれないので、
+  // 見えない 切れ目（ゼロはばの 空白）を 入れて おく。紙の HTML は 変えない。
+  function softBreaks(root) {
+    root.querySelectorAll('table.tb th').forEach(th => {
+      const walker = document.createTreeWalker(th, NodeFilter.SHOW_TEXT), nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(n => { if (/[^\u200B]（/.test(n.data)) n.data = n.data.replace(/([^\u200B])（/g, '$1\u200B（'); });
+    });
+  }
   // 「こたえの れいを みる」ボタン。見せる ものが ない（こたえが 自由で、例も ない）ときは 出さない。
   const hasExample = a => Boolean(a.kid.length || a.adult.length || a.extra);
   const revealHTML = a => hasExample(a) ? '<button type="button" class="ot-ghost-btn reveal" aria-expanded="false">こたえの れいを みる</button><div class="self-answer" hidden></div>' : '';
   function bindReveal(root, b, a) {
     const btn = root.querySelector('.reveal'), box = root.querySelector('.self-answer');
-    if (btn) btn.onclick = () => { box.innerHTML = answerHTML(b, a); box.hidden = false; btn.hidden = true; btn.setAttribute('aria-expanded', 'true'); };
+    if (btn) btn.onclick = () => { box.innerHTML = answerHTML(b, a); softBreaks(box); box.hidden = false; btn.hidden = true; btn.setAttribute('aria-expanded', 'true'); };
   }
   // ゆびで かく・なぞる ための 面。host の 上に かさねる。画面の 向きが かわっても、かいた ものは のこす。
   function sketch(host) {
@@ -535,13 +565,15 @@
   const PROMPT = { maze: 'きまりに あう マスを たどって、ゴールまで すすもう。', rooms: 'だれが どの へやに いるか、えらびましょう。' };
 
   /* ---------- 1まいを とく ---------- */
-  function play(issue, index) {
+  // reportOnly：もう とけた プリントの「ほうこくタイム」だけを ひらく（ホームの きょうの カードから）
+  function play(issue, index, reportOnly) {
     stopVoice(); stopTalk();
     const list = P.flat(issue), e = list[index], s = e.s;
     const steps = s.q.filter(b => b.p || PROMPT[b.k]), figs = s.q.filter(b => !b.p && !PROMPT[b.k]);
     let pos = 0, helped = false, tries = 0, widget = null;
     const where = whereOf(e);
     try { localStorage.setItem(LAST, issue.id); } catch {}
+    if (reportOnly && got(issue, index, e)) return report();
     const story = s.s ? s.s.replace(/、\n/g, '、').split('\n').map(l => `<p class="ot-story-body">${rb(l)}</p>`).join('') : '';
     show(`<div class="ot-section-head"><span class="ot-eyebrow">${issue.label} ・ ${where}</span><button class="ot-ghost-btn" id="quit">いちらんに もどる</button></div>
       <div class="ot-play-grid sheet-play"><section class="ot-story-page ot-sheet" aria-label="おはなし"><h1 class="sheet-title">${rb(s.t)}</h1>
@@ -549,7 +581,8 @@
       ${s.letter ? `<p class="ot-story-body">${rb(s.letter.to)}へ</p>` : ''}${story || `<p class="ot-story-body">${rb(s.lead || '')}</p>`}${s.letter ? `<p class="ot-story-body letter-from">${rb(s.letter.from)}より</p>` : ''}
       ${figs.map(b => `<div class="fig-scroll">${(P.K[b.k] || P.K.text).html(b)}</div>`).join('')}</section>
       <section class="solve ot-notebook-card ot-sheet" aria-label="もんだい"></section></div>`, '.sheet-title');
-    app.querySelector('#quit').onclick = () => issuePage(issue.id);
+    app.querySelector('#quit').onclick = () => go([['issue', issue.id]]);
+    softBreaks(app.querySelector('.ot-story-page'));
     const listen = app.querySelector('#sheet-listen');
     if (listen) listen.onclick = () => talk(plain((s.letter ? plain(s.letter.to) + 'へ。' : '') + s.s), listen, recordedSheet(issue, index) ? sheetAudioFile(issue, index) : null);
     const solve = app.querySelector('.solve');
@@ -564,6 +597,7 @@
       if (qListen) qListen.onclick = () => talk(plain(b.p || PROMPT[b.k]), qListen, null);
       const changed = () => { check.disabled = !widget.ready(); };
       widget = (W[b.k] || selfCheck)(b, solve.querySelector('.widget'), changed, s);
+      softBreaks(solve);
       window.OTPlay.widget = widget;
       check.textContent = widget.self ? (pos + 1 === steps.length ? 'できた！ おしまい' : 'できた！ つぎへ') : 'これにする';
       check.onclick = () => widget.self ? next() : grade(b);
@@ -578,9 +612,10 @@
       dialog.innerHTML = `<div class="ot-stamp-badge ${ok ? 'ot-stamp-badge--ok' : 'ot-stamp-badge--retry'}" aria-hidden="true">${ok ? '✓' : '↻'}</div>
         <h2 id="sheet-feedback">${ok ? 'せいかい！' : 'もう いちど かんがえて みよう'}</h2>
         ${ok ? `<div class="sheet-answer">${answerHTML(b)}</div>` : `<p>${widget.why ? widget.why() : tries >= 2 ? 'むずかしい ときは、こたえを みて たしかめても いいよ。' : 'おはなしを もう いちど よんで、たしかめて みよう。'}</p>`}
-        <div class="dialog-actions"><button class="ot-primary-btn" value="go">${ok ? (pos + 1 === steps.length ? 'おしまい' : 'つぎの もんだいへ') : 'もう いちど やってみる'}</button>
+        <div class="dialog-actions"><button class="ot-primary-btn" value="go" autofocus>${ok ? (pos + 1 === steps.length ? 'おしまい' : 'つぎの もんだいへ') : 'もう いちど やってみる'}</button>
         ${!ok && tries >= 2 ? '<button class="ot-ghost-btn" value="show">こたえを みる</button>' : ''}</div>`;
       app.append(dialog);
+      softBreaks(dialog);
       dialog.onclick = ev => { const t = ev.target.closest('button[value]'); if (t) dialog.close(t.value); };
       dialog.onclose = () => {
         const how = dialog.returnValue; dialog.remove();
@@ -588,6 +623,7 @@
         else if (how === 'show') { widget.solve(); solve.querySelector('#sheet-check').disabled = false; }
       };
       dialog.showModal();
+      dialog.scrollTop = 0;   // こたえが 長い とき、ボタンに あわせて 下まで おくられて しまうので、上から 見せる
       OhanashiUI.playStampAnimation(dialog.querySelector('.ot-stamp-badge'));
     }
     function next() {
@@ -603,7 +639,7 @@
     function report() {
       const key = sid(issue, index), talk = P.talkOf(s, index + 2);
       const more = list.findIndex((x, i) => i > index && !got(issue, i, x));
-      show(`<section class="ot-result-card report-card"><img class="ot-result-illust ot-illust-blend" src="assets/result-stamp-cat.jpg" alt=""><div class="ot-eyebrow">ちょうさ おしまい！</div>
+      show(`<section class="ot-result-card report-card"><img class="ot-result-illust ot-illust" src="assets/result-cat.webp" width="420" height="546" alt=""><div class="ot-eyebrow">ちょうさ おしまい！</div>
         <h1>${rb(s.t)}</h1><p>さいごまで よく かんがえたね。つぎは、たんていの ほうこくだよ。</p>
         <div class="report-box"><span class="report-label">ほうこくタイム</span><p class="report-mission">${rb(talk.report)}</p></div>
         <div class="report-parent"></div>
@@ -643,8 +679,8 @@
         if (entry.sign) { playCorrectChime(); OhanashiUI.playStampAnimation(sign.querySelector('.sign-mark')); }
       };
       paint();
-      if (more >= 0) app.querySelector('#sheet-next').onclick = () => play(issue, more);
-      app.querySelector('#sheet-list').onclick = () => issuePage(issue.id);
+      if (more >= 0) app.querySelector('#sheet-next').onclick = () => go(sheetRoute(issue, more));
+      app.querySelector('#sheet-list').onclick = () => go([['issue', issue.id]]);
     }
     step();
   }

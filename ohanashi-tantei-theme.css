@@ -4,7 +4,8 @@
    Drop-in stylesheet for https://nozomitaguchi.github.io/ohanashi-tantei/
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+/* Web fonts (Zen Maru Gothic, Noto Sans JP, Klee One) are linked from the <head> of
+   index.html and print.html, so the browser can fetch them in parallel with this file. */
 
 :root {
   /* Paper & Surface */
@@ -88,12 +89,12 @@ rt {
   line-height: 1;
 }
 
-/* Seamless Illustration Blend on Paper Background */
-.ot-illust-blend {
+/* Illustrations: the screen copies (assets/*.webp) have a transparent paper,
+   so they sit on any light surface without a visible box. */
+.ot-illust {
   display: block;
   max-width: 100%;
   height: auto;
-  mix-blend-mode: multiply;
   user-select: none;
   pointer-events: none;
 }
@@ -143,9 +144,7 @@ rt {
 .ot-brand-icon {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-  mix-blend-mode: multiply;
+  object-fit: contain;
 }
 
 .ot-brand-title {
@@ -171,9 +170,11 @@ rt {
   transition: background 0.18s var(--ot-ease), transform 0.18s var(--ot-ease), border-color 0.18s;
 }
 
-.ot-ghost-btn:hover {
-  background: var(--ot-surface-warm);
-  border-color: var(--ot-ink);
+@media (hover: hover) {
+  .ot-ghost-btn:hover {
+    background: var(--ot-surface-warm);
+    border-color: var(--ot-ink);
+  }
 }
 
 .ot-ghost-btn:active {
@@ -252,10 +253,12 @@ rt {
   color: rgba(255, 255, 255, 0.8);
 }
 
-.ot-primary-btn:hover {
-  background: #2C3445;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(30, 36, 48, 0.22);
+@media (hover: hover) {
+  .ot-primary-btn:hover {
+    background: #2C3445;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30, 36, 48, 0.22);
+  }
 }
 
 .ot-primary-btn:active {
@@ -328,10 +331,12 @@ rt {
   transition: transform 0.2s var(--ot-ease), box-shadow 0.2s var(--ot-ease), border-color 0.2s;
 }
 
-.ot-level-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--ot-shadow-hover);
-  border-color: var(--ot-border-strong);
+@media (hover: hover) {
+  .ot-level-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ot-shadow-hover);
+    border-color: var(--ot-border-strong);
+  }
 }
 
 /* Level-specific restrained ink badge accents */
@@ -436,9 +441,11 @@ rt {
   transition: background 0.18s, border-color 0.18s;
 }
 
-.ot-audio-btn:hover {
-  background: var(--ot-ochre-soft);
-  border-color: var(--ot-ochre);
+@media (hover: hover) {
+  .ot-audio-btn:hover {
+    background: var(--ot-ochre-soft);
+    border-color: var(--ot-ochre);
+  }
 }
 
 .ot-audio-btn.is-playing {
@@ -537,9 +544,11 @@ rt {
   transition: border-color 0.16s, background 0.16s, transform 0.14s var(--ot-ease);
 }
 
-.ot-choice-btn:hover {
-  border-color: var(--ot-ink);
-  background: var(--ot-surface-tint);
+@media (hover: hover) {
+  .ot-choice-btn:hover {
+    border-color: var(--ot-ink);
+    background: var(--ot-surface-tint);
+  }
 }
 
 .ot-choice-btn.is-selected {
@@ -608,8 +617,10 @@ rt {
   transition: transform 0.12s var(--ot-ease), box-shadow 0.12s, background 0.15s;
 }
 
-.ot-tile-btn:hover {
-  background: var(--ot-surface-tint);
+@media (hover: hover) {
+  .ot-tile-btn:hover {
+    background: var(--ot-surface-tint);
+  }
 }
 
 .ot-tile-btn:active,

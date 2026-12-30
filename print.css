@@ -1,5 +1,5 @@
 /* おはなし探偵プリント — A4 プリント本体（画面プレビューと PDF で共通） */
-@import url('https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+/* フォント（Klee One・Zen Maru Gothic・Noto Sans JP）は index.html と print.html の <head> で 読みこむ。 */
 
 @page { size: A4; margin: 0; }
 @page guide { size: A4; margin: 13mm 13mm 15mm; }

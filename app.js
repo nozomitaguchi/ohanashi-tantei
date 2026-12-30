@@ -35,6 +35,67 @@ function recordAnswer() {
   try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch {}
 }
 
+/* ---------- りれき：ブラウザの「もどる」「すすむ」を、アプリの 画面に あわせる ---------- */
+// iPad では 画面の 左はしからの スワイプが「もどる」に なる。なにも しないと サイトの そとへ 出て しまうので、
+// 画面を うつる たびに りれきを つみ、「もどる」で ひとつ 前の 画面へ もどれる ように する。
+// りれきの 1つ 1つに「ホームからの 道すじ」を もたせる。れい：[['level', 2], ['quiz', [10, 11, 12, 13, 14]]]
+// 画面を うつる ボタンは、画面を かく 関数を じかに よばずに go(道すじ) を よぶ（ホームは go([])）。
+// 問題の とちゅうや 結果の 画面は、りれきを ふやさない（quiz・sheet の 中の できごと）。
+const SCREENS = {
+  level: level => chooseLevel(level),
+  quiz: ids => start(ids),
+  parents: () => parents(),
+  issue: id => OTPlay.issuePage(id),
+  sheet: (id, index, report) => OTPlay.play(OTPrint.ISSUES.find(issue => issue.id === id), index, Boolean(report)),
+};
+let route = [];       // いま 見せて いる 画面の 道すじ
+let selfMoves = 0;    // じぶんで history.go した 回数。その popstate では 画面を かきなおさない
+let selfTimer = 0;
+const sameRoute = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const stateRoute = () => { const r = history.state && history.state.ot; return Array.isArray(r) ? r : []; };
+function draw(path) {
+  route = path;
+  const last = path[path.length - 1];
+  try {
+    if (Array.isArray(last) && Object.prototype.hasOwnProperty.call(SCREENS, last[0])) SCREENS[last[0]](...last.slice(1));
+    else home();
+  } catch {
+    route = [];
+    home();
+  }
+}
+function moveBack(steps) {
+  selfMoves++;
+  clearTimeout(selfTimer);
+  selfTimer = setTimeout(() => { selfMoves = 0; }, 1000);   // りれきが うごかなかった ときの ほけん
+  history.go(-steps);
+}
+function go(path) {
+  let same = 0;
+  while (same < route.length && same < path.length && sameRoute(route[same], path[same])) same++;
+  try {
+    if (same === route.length) {            // 先へ すすむ：1だん ごとに りれきを つむ
+      for (let i = same + 1; i <= path.length; i++) history.pushState({ot: path.slice(0, i)}, '');
+    } else if (same === path.length) {      // 前の 画面へ もどる：りれきも もどす
+      moveBack(route.length - same);
+    } else {                                // となりの 画面へ：いまの りれきを 書きかえる
+      const keep = Math.min(route.length, path.length);
+      history.replaceState({ot: path.slice(0, keep)}, '');
+      for (let i = keep + 1; i <= path.length; i++) history.pushState({ot: path.slice(0, i)}, '');
+    }
+  } catch {}
+  draw(path);
+}
+window.addEventListener('popstate', () => {
+  if (selfMoves) {                          // go() が もどした ぶん。画面は もう かいて ある
+    selfMoves--;
+    if (!sameRoute(stateRoute(), route)) { try { history.replaceState({ot: route}, ''); } catch {} }
+    return;
+  }
+  draw(stateRoute());                       // ブラウザの「もどる」「すすむ」
+});
+try { history.scrollRestoration = 'manual'; } catch {}
+
 function show(html, focusSelector) {
   app.innerHTML = html;
   addRuby(app);
@@ -48,9 +109,9 @@ function show(html, focusSelector) {
   window.scrollTo(0, 0);
 }
 
-function card(kind, value, label, name, ids) {
+function card(kind, value, label, name, ids, tone) {
   const done = ids.filter(id => saved[id]).length;
-  return `<button class="ot-level-card" data-${kind}="${value}"><span class="ot-level-badge">${label}</span>
+  return `<button class="ot-level-card" data-${kind}="${value}"${tone ? ` data-tone="${tone}"` : ''}><span class="ot-level-badge">${label}</span>
     <strong class="ot-level-name">${name}</strong><span class="ot-progress-label">とけた おはなし　${done} / ${ids.length}</span>
     <span class="ot-progress-track" aria-hidden="true"><span class="ot-progress-fill" data-progress="${100 * done / ids.length}"></span></span></button>`;
 }
@@ -70,16 +131,17 @@ function home() {
     <h1 class="ot-hero-title">おはなしの中に、<br>ヒントがある。</h1><p class="ot-hero-sub">おはなしをよんで、式をつくろう。</p>
     <button class="ot-primary-btn" id="start">${!next.length ? 'もう一度 あそぶ' : started ? 'つづきから はじめる' : '５問から はじめる'}</button>
     ${next.length && started ? `<p class="cover-resume">つぎは レベル ${questions[next[0]].level} の ${next.length}問</p>` : ''}</div>
-    <div class="ot-hero-visual"><img class="ot-illust-blend" src="assets/hero-cat-detective.jpg" alt="チェックのぼうしをかぶり、虫めがねをのぞくねこの探偵"></div></section>
+    <div class="ot-hero-visual"><img class="ot-illust" src="assets/hero-cat.webp" width="720" height="540" decoding="async" alt="チェックのぼうしをかぶり、虫めがねをのぞくねこの探偵"></div></section>
     ${wazaStrip()}
+    ${window.sheetTodayCard ? sheetTodayCard() : ''}
     <div class="ot-section-head"><h2>レベルを えらぶ</h2><span class="muted">全５レベル · 50問</span></div>
     <div class="ot-level-grid">${levels.map((name, i) => card('level', i + 1, 'レベル ' + (i + 1), name, sessions(i + 1).flat())).join('')}</div>
     ${window.sheetHomeSection ? sheetHomeSection() : ''}
     <a class="print-banner" href="print.html"><span class="ot-level-badge">プリント</span>
     <strong>えんぴつで じっくり 考える プリントも あるよ</strong>
     <span class="muted">まいつき 28まい。PDFを ダウンロード（こたえ・声かけガイドつき）</span></a>`);
-  app.querySelector('#start').onclick = () => start(next.length ? next : sessions(1)[0]);
-  app.querySelectorAll('[data-level]').forEach(b => b.onclick = () => chooseLevel(Number(b.dataset.level)));
+  app.querySelector('#start').onclick = () => { const ids = next.length ? next : sessions(1)[0]; go([['level', questions[ids[0]].level], ['quiz', ids]]); };
+  app.querySelectorAll('[data-level]').forEach(b => b.onclick = () => go([['level', Number(b.dataset.level)]]));
   window.bindSheetHome?.(app);
 }
 
@@ -88,9 +150,9 @@ function chooseLevel(level) {
   const sets = sessions(level);
   show(`<div class="ot-section-head"><span class="ot-eyebrow">レベル ${level} / ${sets.flat().length}問</span><button class="ot-ghost-btn" id="level-back">もどる</button></div>
     <h1 class="level-heading">${levels[level - 1]}</h1><p>チャレンジを えらぼう。とけた 問題も、もう一度 あそべるよ。</p>
-    <div class="ot-level-grid session-grid">${sets.map((ids, i) => card('session', i, 'おはなし ' + (5*i+1) + '〜' + (5*i+ids.length), 'チャレンジ ' + (i+1), ids)).join('')}</div>`);
-  app.querySelector('#level-back').onclick = home;
-  app.querySelectorAll('[data-session]').forEach(b => b.onclick = () => start(sets[Number(b.dataset.session)]));
+    <div class="ot-level-grid session-grid">${sets.map((ids, i) => card('session', i, 'おはなし ' + (5*i+1) + '〜' + (5*i+ids.length), 'チャレンジ ' + (i+1), ids, level)).join('')}</div>`);
+  app.querySelector('#level-back').onclick = () => go([]);
+  app.querySelectorAll('[data-session]').forEach(b => b.onclick = () => go([['level', level], ['quiz', sets[Number(b.dataset.session)]]]));
 }
 
 function start(ids) {
@@ -118,7 +180,7 @@ function newQuestion() {
     <button class="ot-audio-btn" id="listen"></button><span role="status" id="voice-status"></span>
     ${q.t.split('\n').map((line,i,lines) => `<p class="${i === lines.length-1 ? 'ot-story-question' : 'ot-story-body'}">${line}</p>`).join('')}</section>
     <section class="solve ot-notebook-card" aria-label="問題"></section></div>`, '.session-status');
-  app.querySelector('#quit').onclick = () => chooseLevel(q.level);
+  app.querySelector('#quit').onclick = () => go([['level', q.level]]);
   app.querySelector('#listen').onclick = listen;
   refreshVoiceButton();
   renderStep();
@@ -226,7 +288,7 @@ function checkAnswer() {
   dialog.setAttribute('aria-labelledby', 'feedback-title');
   dialog.innerHTML = `<div class="ot-stamp-badge ${correct ? 'ot-stamp-badge--ok' : 'ot-stamp-badge--retry'}" aria-hidden="true">${correct ? '✓' : '↻'}</div>
     <h2 id="feedback-title">${correct ? (step === 2 ? '見つけたね！' : '手がかりが 見つかった！') : 'もう一度 考えてみよう'}</h2>
-    <p>${detail}</p>${correct && step === 2 && q.talk ? `<p class="talk-prompt"><strong>はなして みよう</strong>${q.talk}</p>` : ''}<div class="dialog-actions"><button class="ot-primary-btn" id="dialog-primary">${correct ? (step === 2 ? nextLabel() : 'つぎの 手がかりへ') : 'もう一度 考える'}</button>
+    <p>${detail}</p>${correct && step === 2 && q.talk ? `<p class="talk-prompt"><strong>はなして みよう</strong>${q.talk}</p>` : ''}<div class="dialog-actions"><button class="ot-primary-btn" id="dialog-primary" autofocus>${correct ? (step === 2 ? nextLabel() : 'つぎの 手がかりへ') : 'もう一度 考える'}</button>
     ${correct ? '<button class="ot-ghost-btn" id="review">おはなしを 見る</button>' : ''}</div>`;
   app.append(dialog);
   addRuby(dialog);
@@ -254,7 +316,7 @@ function checkAnswer() {
 function finish() {
   const level = questions[sequence[0]].level;
   const next = nextQuestions(saved, lastSet);
-  show(`<section class="ot-result-card"><img class="ot-result-illust ot-illust-blend" src="assets/result-stamp-cat.jpg" alt=""><div class="ot-eyebrow">調査 おしまい！</div><h1>おはなしのヒント、<br>見つけられたね。</h1>
+  show(`<section class="ot-result-card"><img class="ot-result-illust ot-illust" src="assets/result-cat.webp" width="420" height="546" alt=""><div class="ot-eyebrow">調査 おしまい！</div><h1>おはなしのヒント、<br>見つけられたね。</h1>
     <div class="score">${results.length}問</div><p>最後まで 考えた おはなしの数</p>
     <div class="ot-result-stats"><div class="ot-stat-box">そのまま 見つけた<br>${results.filter(r=>!r.helped).length}問</div><div class="ot-stat-box">考えなおして 見つけた<br>${results.filter(r=>r.helped).length}問</div></div>
     <div class="report-box"><span class="report-label">ほうこくタイム</span><p class="report-mission">きょうの おはなしから １つ えらんで、どうして その 式に したかを おうちの 人に はなそう。</p></div>
@@ -264,8 +326,8 @@ function finish() {
   // おうちの方むけの文には ふりがなを つけない（show の あとで 足す）。
   app.querySelector('.report-parent').innerHTML = `<p class="ask-label">おうちの方へ：きょうの ひとこと</p>
     <p class="ask-text">「${results.some(r => r.helped) ? '考えなおして見つけたのは、どのお話？ どこで気がついたの？' : 'いちばん むずかしかったのは、どのお話？ どうやって考えたの？'}」</p>`;
-  if (next.length) app.querySelector('#continue').onclick = () => start(next);
-  app.querySelector('#again').onclick = () => chooseLevel(level);
+  if (next.length) app.querySelector('#continue').onclick = () => go([['level', questions[next[0]].level], ['quiz', next]]);
+  app.querySelector('#again').onclick = () => go([['level', level]]);
 }
 
 function parents() {
@@ -316,7 +378,7 @@ function parents() {
     window.clearSheetRecords?.();
     updateCount();
   };
-  app.querySelector('#return').onclick = home;
+  app.querySelector('#return').onclick = () => go([]);
   app.querySelector('h1').focus();
   window.scrollTo(0,0);
 }
@@ -330,7 +392,9 @@ window.addEventListener('storage', event => {
   }
 });
 
-document.querySelector('#home').onclick = e => { e.preventDefault(); home(); };
-document.querySelector('#parent').onclick = parents;
+document.querySelector('#home').onclick = e => { e.preventDefault(); go([]); };
+document.querySelector('#parent').onclick = () => go([['parents']]);
 addRuby(document.querySelector('header'));
+// 読みこみなおした ときは ホームから。りれきが 先へ すすんだ ままなら、ホームの 位置まで もどして おく。
+if (stateRoute().length) { try { moveBack(stateRoute().length); } catch {} }
 home();

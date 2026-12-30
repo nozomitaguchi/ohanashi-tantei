@@ -262,6 +262,15 @@
   const paintRow = (r, on) => `<div class="paint">${r.l ? `<b>${rb(r.l)}</b>` : ''}${r.a ? '<span class="pe">ひだり</span>' : ''}${Array.from({ length: r.cells }, (_, i) => `<i class="${on && on.includes(i) ? 'on' : ''}"></i>`).join('')}${r.a ? '<span class="pe">みぎ</span>' : ''}</div>`;
   const chainText = w => plain(String(w).replace(/\{[^}]+\}/g, ''));
 
+  // ビンゴで そろう れつ。w = [上, 左, 左上から 右下, 右上から 左下] の 書きかた（ガイドは 漢字、画面は かな）
+  function bingoLines(b, w) {
+    const hit = b.g.map(r => r.map(e => evalExpr(e) === b.target)), n = b.g.length, lines = [];
+    for (let i = 0; i < n; i++) { if (hit[i].every(Boolean)) lines.push(`${w[0]}から ${i + 1}ばんめの よこの れつ`); if (hit.every(r => r[i])) lines.push(`${w[1]}から ${i + 1}ばんめの たての れつ`); }
+    if (hit.every((r, i) => r[i])) lines.push(`${w[2]}への ななめ`);
+    if (hit.every((r, i) => r[n - 1 - i])) lines.push(`${w[3]}への ななめ`);
+    return lines;
+  }
+
   /* ---------- 問題ブロック: html(b) と answer(b) ---------- */
   const K = {
     text: { html: b => `<p class="tx">${rb(b.s)}</p>` },
@@ -282,7 +291,7 @@
     ox: {
       html: b => `<table class="ox"><tbody>${b.items.map(i => `<tr><td class="box"></td><td>${rb(i[0])}</td></tr>`).join('')}</tbody></table>`,
       answer: b => b.pick ? ['○を つけるもの：' + b.items.filter(i => i[1]).map(i => '「' + plain(i[0]) + '」').join('')]
-        : ['上から ' + b.items.map(i => i[1] ? '○' : '×').join('・')].concat(b.items.filter(i => i[2]).map(i => '・' + i[2]))
+        : ['上から ' + b.items.map(i => i[1] ? '○' : '×').join('・')].concat(b.items.filter(i => i[2]).map(i => '・' + plain(i[2])))
     },
     order: {
       html: b => `<table class="ox"><tbody>${b.items.map(i => `<tr><td class="box"></td><td>${rb(i[0])}</td></tr>`).join('')}</tbody></table>`,
@@ -300,11 +309,11 @@
     table: {
       html: b => tableHTML(b.head, b.rows, b.cls),
       answer: b => b.rows.filter(r => r.some(c => c && typeof c === 'object')).map(r => (typeof r[0] === 'string' ? plain(r[0]) + '：' : '') +
-        r.map((c, i) => c && typeof c === 'object' ? (b.head && b.head[i] && typeof r[0] === 'string' ? plain(b.head[i]) + ' ' : '') + c.a + plain(c.u || '') : null).filter(Boolean).join('／'))
+        r.map((c, i) => c && typeof c === 'object' ? (b.head && b.head[i] && typeof r[0] === 'string' ? plain(b.head[i]) + ' ' : '') + plain(c.a) + plain(c.u || '') : null).filter(Boolean).join('／'))
     },
     pattern: {
       html: b => `<table class="pat ${b.noidx ? 'num' : ''}"><tbody>${b.noidx ? '' : `<tr>${b.seq.map((_, i) => `<th>${i + 1}</th>`).join('')}</tr>`}<tr>${b.seq.map((v, i) => `<td>${b.free || (b.blanks || []).includes(i) ? '' : rb(v)}</td>`).join('')}</tr></tbody></table>`,
-      answer: b => b.free ? arr(b.a).map(plain) : [b.noidx ? b.seq.map((v, i) => b.blanks.includes(i) ? `【${v}】` : v).join('、') : b.blanks.map(i => `${i + 1}ばんめ：${plain(b.seq[i])}`).join('、')].concat(arr(b.note))
+      answer: b => b.free ? arr(b.a).map(plain) : [b.noidx ? b.seq.map((v, i) => b.blanks.includes(i) ? `【${v}】` : v).join('、') : b.blanks.map(i => `${i + 1}ばんめ：${plain(b.seq[i])}`).join('、')].concat(arr(b.note).map(plain))
     },
     fill: {
       html: b => `${b.bank ? `<div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>` : ''}<ol class="fill">${b.items.map((i, n) => `<li><span class="cn">${CIRC[n]}</span>${rb(i[0])}</li>`).join('')}</ol>`,
@@ -351,14 +360,8 @@
     },
     bingo: {
       html: b => `<table class="tb bingo"><tbody>${b.g.map(r => '<tr>' + r.map(e => `<td>${fmtExpr(e)}</td>`).join('') + '</tr>').join('')}</tbody></table>`,
-      answer: b => {
-        const hit = b.g.map(r => r.map(e => evalExpr(e) === b.target)), n = b.g.length, lines = [];
-        for (let i = 0; i < n; i++) { if (hit[i].every(Boolean)) lines.push(`上から ${i + 1}ばんめの よこの れつ`); if (hit.every(r => r[i])) lines.push(`左から ${i + 1}ばんめの たての れつ`); }
-        if (hit.every((r, i) => r[i])) lines.push('左上から 右下への ななめ');
-        if (hit.every((r, i) => r[n - 1 - i])) lines.push('右上から 左下への ななめ');
-        return [`答えが ${b.target} になる式：` + b.g.flat().filter(e => evalExpr(e) === b.target).map(fmtExpr).join('、'), 'そろう れつ：' + lines.join('、')];
-      },
-      lines: b => { const hit = b.g.map(r => r.map(e => evalExpr(e) === b.target)), n = b.g.length; let c = 0; for (let i = 0; i < n; i++) { if (hit[i].every(Boolean)) c++; if (hit.every(r => r[i])) c++; } if (hit.every((r, i) => r[i])) c++; if (hit.every((r, i) => r[n - 1 - i])) c++; return c; }
+      answer: b => [`答えが ${b.target} になる式：` + b.g.flat().filter(e => evalExpr(e) === b.target).map(fmtExpr).join('、'), 'そろう れつ：' + bingoLines(b, ['上', '左', '左上から 右下', '右上から 左下']).join('、')],
+      lines: b => bingoLines(b, []).length
     },
     // 絵を ならべて 数えさせる。rows = [[アイコン名, 数, ラベル]]、line = [アイコン名…]（ひだりから みぎへ 1れつ）
     pics: {
@@ -457,6 +460,91 @@
       s += '</tr>';
     }
     return s + '</tbody></table>';
+  }
+
+  /* ---------- 画面（play.js）で 見せる こたえ ----------
+   * answer(b) は 解答ガイド（おうちの方）むけの 書きかたで、漢字に ふりがなが ない。画面の こたえは 子どもが 読むので、かなで 組みなおす。
+   * 手で 書いた 解答例・説明（a・n・○×の 3つめ・note）は、ふりがなの ない 漢字が なければ 子どもむけ（kid）に、あれば おうちの方むけ（adult）に 分ける。
+   * 子どもにも 読ませたい 文は、データに [漢字|よみ] で ふりがなを 書く（ガイドは plain で ふりがなを 外すので、紙は 変わらない）。
+   * 「（自由）」は「こたえは ひとつでは ない」の しるし（free）として 外し、画面が ひとこと そえる。 */
+  const bareKanji = s => /[一-龯々]/.test(String(s).replace(/\[[^\]|]+\|[^\]]+\]/g, ''));
+  const nb = s => `<span class="nb">${s}</span>`;
+  const clockWords = (h, m) => `${h}じ${m ? (m === 30 ? `30ぷん（${h}じはん）` : m + (m % 10 ? 'ふん' : 'ぷん')) : ''}`;   // 10ぷん・15ふん
+  function kidText(raw) {
+    let t = String(raw), free = false; const adult = [];
+    if (/^自由(?:。|（|$)/.test(t)) { free = true; t = t.replace(/^自由。?/, '').replace(/^（(.*)）$/, '$1'); }
+    const tail = t.match(/（([^（）]*)）$/);
+    if (tail) {
+      const rest = tail[1].replace(/^自由(?:。|$)/, ''), marked = rest !== tail[1], head = t.slice(0, tail.index);
+      if (marked) free = true;
+      // かっこの 中だけが おうちの方むけ（「（ひき算の 場面に なって いれば OK）」など）なら、かっこの 前は 子どもに 見せる。
+      if (marked || (bareKanji(rest) && !bareKanji(head.replace(/^(?:例|別の答え)：/, '')))) {
+        t = head;
+        if (bareKanji(rest)) adult.push(plain(rest)); else if (rest) t += `（${rest}）`;
+      }
+    }
+    if (bareKanji(t.replace(/^(?:例|別の答え)：/, ''))) { adult.unshift(plain(t)); t = ''; }
+    return { kid: t ? [rb(t.replace(/^例：/, 'れい：').replace(/^別の答え：/, 'ほかの こたえ：').replace(/ ?OK/g, ' いいよ'))] : [], adult, free };
+  }
+  const KID = {
+    calc: (b, kid) => (b.rows || [b]).forEach(r => {
+      const v = evalExpr(r.e);
+      kid.push(`${r.l ? rb(r.l) + '　' : ''}${nb(`しき　${fmtExpr(r.e)} ＝ ${v}`)}　${nb(`こたえ　${v}${rb(r.uw || r.u || '')}`)}`);
+      if (r.alt) kid.push(`（${fmtExpr(r.alt)} ＝ ${evalExpr(r.alt)} でも いいよ）`);
+    }),
+    ans: (b, kid, hand) => {
+      const rows = b.rows || [b];
+      if (rows.some(r => bareKanji(r.a))) return rows.forEach(r => hand(r.a));
+      kid.push(rows.map(r => nb(`${r.l ? rb(r.l) + ' ' : ''}${rb(r.a)}${rb(r.u || '')}`)).join(b.sep ? ` ${rb(b.sep)} ` : b.stack ? '<br>' : '、'));
+    },
+    ox: (b, kid, hand) => {
+      if (b.pick) return kid.push('○を つける もの：' + b.items.filter(i => i[1]).map(i => '「' + rb(i[0]) + '」').join(''));
+      kid.push('うえから ' + b.items.map(i => i[1] ? '○' : '×').join('・'));
+      b.items.forEach(i => i[2] && hand(i[2]));
+    },
+    order: (b, kid) => kid.push('うえから ' + b.items.map(i => i[1]).join('・'), '（' + b.items.slice().sort((x, y) => x[1] - y[1]).map(i => rb(String(i[0]).replace(/[。、]$/, ''))).join(' → ') + '）'),
+    pick: (b, kid) => kid.push(b.a == null ? 'どれを えらんでも いいよ。' : arr(b.a).map(i => rb(b.opts[i])).join('、')),
+    match: (b, kid) => b.l.forEach((x, i) => kid.push(`${rb(x)} — ${rb(b.r[b.a[i]])}`)),
+    table: (b, kid) => b.rows.filter(r => r.some(c => c && typeof c === 'object')).forEach(r => kid.push((typeof r[0] === 'string' ? rb(r[0]) + '：' : '') +
+      r.map((c, i) => c && typeof c === 'object' ? nb((b.head && b.head[i] && typeof r[0] === 'string' ? rb(b.head[i]) + ' ' : '') + rb(c.a) + rb(c.u || '')) : null).filter(Boolean).join('／'))),
+    pattern: (b, kid, hand) => {
+      if (b.free) return arr(b.a).forEach(hand);
+      kid.push(b.noidx ? b.seq.map((v, i) => b.blanks.includes(i) ? `【${v}】` : v).join('、') : b.blanks.map(i => nb(`${i + 1}ばんめ：${rb(b.seq[i])}`)).join('、'));
+      arr(b.note).forEach(hand);
+    },
+    fill: (b, kid, hand) => b.items.some(i => bareKanji(i[1])) ? b.items.forEach((i, n) => hand(CIRC[n] + ' ' + i[1])) : kid.push(b.items.map((i, n) => nb(CIRC[n] + ' ' + rb(i[1]))).join('　')),
+    sort: (b, kid) => b.groups.forEach(g => kid.push(`${rb(g[0])}：${g[1].map(rb).join('・')}`)),
+    logic: (b, kid) => { const s = solveLogic(b)[0] || []; kid.push(b.who.map((w, i) => nb(`${rb(w)}：${rb(b.what[s[i]])}`)).join('／')); },
+    rooms: () => {},
+    maze: (b, kid) => { const p = solveMaze(b)[0] || []; kid.push((b.label ? rb(b.label) + '　' : '') + p.map(([r, c]) => b.g[r][c]).join('→\u200b')); },
+    bars: (b, kid) => kid.push(b.rows.map(r => nb(`${rb(r[0])}：${r[1]}ます`)).join('、') + ' を ぬる'),
+    picto: (b, kid) => kid.push(b.cols.map(c => nb(`${rb(c)} ${count(b.cards, c)}`)).join('／')),
+    chart: (b, kid) => kid.push('あいて いた ます：' + b.blanks.slice().sort((x, y) => x - y).join('、')),
+    clocks: (b, kid) => kid.push(b.items.map((t, i) => nb(`${CIRC[i]} ${clockWords(t[0], t[1])}`)).join('　')),
+    bingo: (b, kid) => kid.push(`こたえが ${b.target}に なる しき：` + b.g.flat().filter(e => evalExpr(e) === b.target).map(e => nb(fmtExpr(e))).join('、'),
+      'そろう れつ：' + bingoLines(b, ['うえ', 'ひだり', 'ひだりうえから みぎした', 'みぎうえから ひだりした']).join('、')),
+    combo: (b, kid) => {
+      const all = combos(b), n = b.count || 3;
+      kid.push(`ぴったりの かいかたは、ぜんぶで ${all.length}とおり。${all.length > n ? `ちがう ${n}とおりが できたら いいよ。` : ''}`,
+        ...all.map(c => '・' + c.map(([i, k]) => nb(rb(b.items[i][0]) + (k > 1 ? ` ${k}つ` : ''))).join(' と ') + nb('（' + c.map(([i, k]) => Array(k).fill(b.items[i][1]).join('＋')).join('＋') + '＝' + b.total + '）')));
+    },
+    scene: (b, kid) => kid.push('えの かず：' + b.items.map(([k, n]) => nb(`${ICONS[k][0]} ${n}`)).join('／')),
+    diff: (b, kid) => kid.push(`ちがう ところは ${diffCells(b).length}こ。`),
+    walk: (b, kid) => { const e = walkEnd(b); kid.push(cellName(b.g[e[0]][e[1]]) + 'に つくよ。'); },
+    paint: (b, kid) => (b.rows || [b]).forEach(r => kid.push((r.l ? rb(r.l) + '：' : '') + (r.a ? `ひだりから ${r.a.map(i => i + 1).join('・')}ばんめを ぬる` : `${r.count}こ ぬる（どこを ぬっても いいよ）`))),
+    trace: (b, kid) => kid.push(b.lines ? 'せんから おおきく はみださずに、さいごまで なぞれたら いいよ。' : 'なぞった あと、あいた ますに じぶんでも かけたら いいよ。かたちが すこし ちがっても だいじょうぶ。'),
+    dots: (b, kid) => kid.push(`1から ${b.pts.length}まで じゅんに つなぐと、${bareKanji(b.name) ? 'えが' : `「${rb(b.name)}」が`} できるよ。`),
+    road: (b, kid) => kid.push('かべに ぶつからずに、ゴールまで いけたら いいよ。'),
+    amida: (b, kid) => { const m = amidaMap(b); kid.push(b.top.map((x, i) => nb(`${rb(x)} → ${rb(b.bottom[m[i]])}`)).join('／')); },
+    chain: (b, kid) => { let n = 0; kid.push(b.seq.map(w => nb(w == null ? '【' + rb(b.a[n++]) + '】' : rb(String(w).replace(/\{[^}]+\}/g, '')))).join(' → ')); }
+  };
+  // { kid: 子どもむけの 行（HTML）, adult: おうちの方むけの 行（文字）, extra: 図, free: こたえが ひとつでは ない }
+  function screenAnswer(b) {
+    const out = { kid: [], adult: [], extra: K[b.k].extra ? K[b.k].extra(b) : '', free: false };
+    const hand = text => { const r = kidText(text); out.kid.push(...r.kid); out.adult.push(...r.adult); out.free = out.free || r.free; };
+    (KID[b.k] || ((x, kid, h) => arr(x.a).forEach(h)))(b, out.kid, hand);
+    arr(b.n).forEach(hand);
+    return out;
   }
 
   /* ---------- プリント 1 まい ---------- */
@@ -651,7 +739,7 @@
   const fitAll = scope => (scope || document).querySelectorAll('.sheet:not(.cover)').forEach(fitSheet);
 
   const api = { fitSheet, fitAll, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, quote, ICONS,
-    icon, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, talkOf, WAZA };
+    icon, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, talkOf, WAZA, screenAnswer, bareKanji, CIRC };
   root.OTPrint = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -22,7 +22,7 @@ function childText(node, out) {
   }
   return out;
 }
-let sheets = 0, blocks = 0, talks = 0;
+let sheets = 0, blocks = 0, talks = 0, steps = 0, forParent = 0;
 assert.ok(P.ISSUES.length >= 1);
 for (const issue of P.ISSUES) {
   assert.match(issue.id, /^[a-z0-9-]+$/);
@@ -125,6 +125,21 @@ for (const issue of P.ISSUES) {
         }
       }
       if (b.k === 'tens') assert.ok(b.items.every(i => i.ones < 10), where);
+      // 画面（play.js）で 見せる こたえ：子どもが 読む 行には、ふりがなのない漢字も 記法の のこりも 出さない。
+      // 手で 書いた 解答例・説明（a・n・note・○×の 3つめ）は、ふりがなを 書けば 子どもむけに、書かなければ「おうちの方へ」に 分かれる（render.js の screenAnswer）。
+      // （文章題50の 本は 画面では とかないので、しらべない。）
+      if (!issue.autoRuby && (b.p || b.k === 'maze' || b.k === 'rooms')) {
+        const ans = P.screenAnswer(b);
+        steps++;
+        for (const line of ans.kid) {
+          const text = line.replace(/<ruby>.*?<\/ruby>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '');
+          assert.ok(!KANJI.test(text), `${where} 画面の こたえに ふりがなのない漢字: ${text}`);
+          assert.ok(!/[\[\]|{}]|__/.test(text), `${where} 画面の こたえに 記法の のこり: ${text}`);
+        }
+        for (const line of ans.adult) assert.ok(!/[\[\]|{}]/.test(line), `${where} おうちの方むけの こたえに 記法の のこり: ${line}`);
+        assert.ok(ans.kid.length || ans.adult.length || ans.extra || ans.free, where + ' 画面で 見せる こたえが ない');
+        if (ans.adult.length) forParent++;
+      }
     }
     assert.ok(P.answersOf(s).some(a => a.lines.length || a.extra), at + ' 解答');
     // 声かけ：ほうこく（report）と きょうの ひとこと（ask）は 2つで ひと組。おうちの方むけの文には 記法を使わない。
@@ -151,4 +166,4 @@ for (const [key, fp] of Object.entries(manifest)) {
   assert.ok(fs.existsSync(path.join(__dirname, '..', N.fileOf(key))), key + ' の録音ファイルがない');
   assert.equal(fp, N.fingerprint(N.textOf(key)), key + ' の文が録音したときと変わっている。録音しなおすか、node scripts/narration.cjs manifest で一覧から外す');
 }
-console.log(`${P.ISSUES.length}号・${sheets}まい・${blocks}ブロックの式、答え、パズルの一意性、ふりがなを確認しました。ほうこく・きょうの ひとことを 書いたのは ${talks}/${sheets} まい。おはなしの録音は ${Object.keys(manifest).length}/${N.sheetKeys().length} まい。`);
+console.log(`${P.ISSUES.length}号・${sheets}まい・${blocks}ブロックの式、答え、パズルの一意性、ふりがなを確認しました。画面の こたえは ${steps}もん（うち、おうちの方むけの 説明つき ${forParent}もん）。ほうこく・きょうの ひとことを 書いたのは ${talks}/${sheets} まい。おはなしの録音は ${Object.keys(manifest).length}/${N.sheetKeys().length} まい。`);

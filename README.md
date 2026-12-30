@@ -113,6 +113,7 @@ index.html と print.html に、説明・OGP・Twitterカード・構造化デ�
 - `assets/share.jpg`：index.html 用。ホームの1枚めと同じ言葉と、ねこの探偵（`assets/hero-cat.webp`）。
 - `assets/share-print.jpg`：print.html 用。プリントの紙面を print.html からそのまま写して重ねています。
 - 言葉・絵・プリントの見た目を変えたら作り直し、index.html と print.html にある画像の `?v=20261230` を新しくします（SNS は古い画像を長く覚えています）。X はカードの左下にサイト名を重ねるので、左下には何も置いていません。
+- `assets/share.png`：前の共有画像。いまは使っていませんが、前に貼られたリンクが読みに来るので、消さずに残しています。
 
 sitemap.xml の場所は、ポートフォリオの robots.txt に書いてあります（robots.txt はホストの直下のものしか読まれないので、このリポジトリには置いていません）。ページを足したら sitemap.xml にも足します。
 

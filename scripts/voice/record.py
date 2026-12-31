@@ -2,7 +2,7 @@
 
   python3 scripts/voice/record.py make 10   … 録音のない文を、1回ぶん（約3,200字、10分ほど）ずつ声のモデルに注文する。10は回数の上限（無料の枠は1日10回）
   python3 scripts/voice/record.py cut       … 無音で区切って書き起こし、台本の1文ずつに切り分ける
-  python3 scripts/voice/record.py listen    … 耳レビュー。台本を見せずに書き起こさせて、台本と比べる。意見が分かれた文は、べつの耳に聞かせる
+  python3 scripts/voice/record.py listen    … 耳レビュー。台本を見せずに書き起こさせて、台本と比べる。2つの耳が台本どおりに聞けば合格。そうでない文は、べつの耳にも聞かせる
   python3 scripts/voice/record.py report    … まだ合格していない文と、聞こえかた
   python3 scripts/voice/record.py publish   … 合格した文だけを audio/v/ に入れ、一覧（index.js）を書き直す
   python3 scripts/voice/record.py all 10    … 上をぜんぶ続けて
@@ -20,8 +20,7 @@ SITE = ROOT / 'audio/v'
 WORK = pathlib.Path(os.environ.get('OT_VOICE_WORK') or ROOT.parent / 'ohanashi-voice-work')
 VOICE, TTS = 'en-us-hali', 'gemini-3.8-flash-tts'
 STYLE = 'やさしく落ち着いた日本人女性の読み聞かせ。小学1年生に算数のお話の問題を読んであげるように、ゆっくり、はっきり、あたたかく話す。数字はとくにはっきり読む。'
-EARS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite']                                    # ふだんの耳（回数の枠が広い）
-KEEN = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview']   # 意見が分かれた文の耳（1日20回ずつ）
+EARS = ['gemini-3.1-flash-lite', 'gemini-4-helium', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview']   # 無料の枠は、はじめの耳が1日500回、ほかは20回ずつ
 SIZE = 3200                                                                                   # 1回の注文の字数。声は1回に11分ほどが上限
 
 
@@ -64,9 +63,10 @@ def hear(clips, model):
     """音（mp3 の bytes）のならびを書き起こす。返りは {何番め: ひらがな}"""
     parts = [{'text': HEAR}]
     for i, blob in enumerate(clips): parts += [{'text': f'番号 {i + 1}'}, {'inlineData': {'mimeType': 'audio/mp3', 'data': base64.b64encode(blob).decode()}}]
-    r = patient(lambda: call(f'/models/{model}:generateContent', {'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'temperature': 0, 'responseMimeType': 'application/json'}}))
+    r = patient(lambda: call(f'/models/{model}:generateContent', {'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'temperature': 0, 'responseMimeType': 'application/json', **({'thinkingConfig': {'thinkingLevel': 'minimal'}} if 'helium' in model else {})}}))
     text = ''.join(p.get('text', '') for p in r['candidates'][0]['content']['parts'] if not p.get('thought'))
     rows = re.findall(r'"n"\s*:\s*"?\D*(\d+)"?\s*,\s*"kana"\s*:\s*"((?:[^"\\]|\\.)*)"', text)   # かっこの閉じ忘れがあっても拾えるように、組だけを読む
+    if len(rows) == len(clips): rows = [(i + 1, k) for i, (_, k) in enumerate(rows)]            # 番号を 100、200… と書く耳がある
     return {int(n) - 1: json.loads(f'"{k}"') for n, k in rows if 0 < int(n) <= len(clips)}
 
 
@@ -91,11 +91,11 @@ def pieces(a, sr, gap=.5):
         if q and since is None: since = i
         if not q and since is not None:
             if (i - since) * .01 >= gap:
-                if since * .01 - at > .05: out.append((round(at, 2), round(since * .01, 2)))
+                if since * .01 - at > .12: out.append((round(at, 2), round(since * .01, 2)))
                 at = i * .01
             since = None
     end = len(a) / sr if since is None else since * .01
-    return out + ([(round(at, 2), round(end, 2))] if end - at > .05 else [])
+    return out + ([(round(at, 2), round(end, 2))] if end - at > .12 else [])
 
 
 def part(a, sr, s, e, before=.05, after=.12):
@@ -124,7 +124,7 @@ def plain(s):
     for c in s: out += VOWEL.get(out[-1], '') if c == 'ー' and out else c
     for a, b in (('づ', 'ず'), ('ぢ', 'じ'), ('を', 'お'), ('ゔ', 'ぶ'), ('は', 'わ'), ('へ', 'え')): out = out.replace(a, b)
     out = re.sub('(?<=[おこそとのほもよろごぞどぼぽょ])[おう]+', 'う', out); out = re.sub('(?<=[うくすつぬふむゆるぐずぶぷゅ])う+', 'う', out)
-    return re.sub('(?<=[えけせてねめれげぜでべぺ])[えい]+', 'い', out).replace('わわ', 'わ')
+    return re.sub('(?<=[えけせてねめれげぜでべぺ])[えい]+', 'い', out).replace('わわ', 'わ').replace('じゅっ', 'じっ')
 
 
 def far(a, b): return 1 - difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
@@ -154,10 +154,10 @@ def names(): return sorted((p.stem for p in WORK.glob('raw/*.json')), key=lambda
 def load(p, other): return json.loads(p.read_text()) if p.exists() else other
 
 
-def make(most):
+def make(most, lines=None):
     waiting = {x['key'] for n in names() for x in load(WORK / f'raw/{n}.json', {})['lines'] if x['key'] not in load(WORK / 'failed.json', {}).get(n, [])}   # 注文ずみで、まだ落第していない文
     packs, size = [[]], 0
-    for x in missing():
+    for x in lines or missing():
         if x['key'] in waiting: continue
         n = len(x.get('say') or x['text']) + 2
         if size + n > SIZE: packs.append([]); size = 0
@@ -182,7 +182,7 @@ def make(most):
 # ---------- 2 切る ----------
 def assign(chunks, heard, want, marks, most=16):
     """台本の1文ずつに、つづいたかたまりを順番にあてはめる。合わなさの合計がいちばん小さい分け方をえらぶ（動的計画法）。
-    台本にない声（モデルのつくりごと、くりかえし）はとばせる。文の中の長い無音と、文のあいだの短い無音は、切り方のまちがいのしるしとして損にする"""
+    台本にない声（モデルのつくりごと、くりかえし）はとばせる。文の中の長い無音と、文のあいだの短い無音は、切り方のまちがいのしるしとして損にする（同じくらい合うなら、いちばん長い無音のところで切る）"""
     N, M = len(want), len(chunks); gap = [0.0] + [chunks[k][0] - chunks[k - 1][1] for k in range(1, M)]; best = np.full((N + 1, M + 1), 1e9); back = {}; best[0][0] = 0
 
     def put(i, j, cost, came):
@@ -193,11 +193,11 @@ def assign(chunks, heard, want, marks, most=16):
             if d >= 1e9: continue
             if j < M: put(i, j + 1, d + .5 + .5 * len(heard[j]), (i, j))
             if i == N: continue
-            put(i + 1, j, d + 4 + len(want[i]), (i, j)); near, size, pause = Steps(want[i]), 0, []
+            put(i + 1, j, d + 4 + len(want[i]), (i, j)); near, size, pause, inner = Steps(want[i]), 0, [], 0
             for n in range(1, min(most, M - j) + 1):
-                if n > 1: pause = sorted(pause + [max(0, gap[j + n - 1] - .7) * 3])
+                if n > 1: pause = sorted(pause + [max(0, gap[j + n - 1] - .7) * 3]); inner += gap[j + n - 1]
                 q = near.add(heard[j + n - 1]); size += len(heard[j + n - 1]); edge = (max(0, .75 - gap[j]) if j else 0) + (max(0, .75 - gap[j + n]) if j + n < M else 0)
-                put(i + 1, j + n, d + (q if q <= .5 * max(len(want[i]), 7) else 1.8 * q) + .05 * n + sum(pause[:max(0, len(pause) - marks[i])]) + 2 * edge, (i, j))
+                put(i + 1, j + n, d + (q if q <= .5 * max(len(want[i]), 7) else 1.8 * q) + .05 * n + .4 * inner + sum(pause[:max(0, len(pause) - marks[i])]) + 2 * edge, (i, j))
                 if size > 2 * len(want[i]) + 12: break
     out, i, j = [None] * N, N, M
     while (i, j) != (0, 0):
@@ -207,95 +207,84 @@ def assign(chunks, heard, want, marks, most=16):
     return out
 
 
-def agreed(texts):
-    """同じかたまりの書き起こしのうち、いちばんほかと似ているもの。2つ以上が似ていれば決まり"""
-    t = [plain(x) for x in texts]; near = [sorted(far(a, b) for j, b in enumerate(t) if j != i) for i, a in enumerate(t)]
-    i = min(range(len(t)), key=lambda i: sum(near[i])); return t[i], bool(near[i]) and near[i][0] < .35
-
-
 def cut():
     (WORK / 'cut').mkdir(parents=True, exist_ok=True)
     for name in names():
         to = WORK / f'cut/{name}.json'
         if to.exists(): continue
-        a, sr = read(WORK / f'raw/{name}.wav'); lines = load(WORK / f'raw/{name}.json', {})['lines']; keep = WORK / f'cut/{name}.chunks.json'; chunks = pieces(a, sr); small = {}
-        heard = {int(k): v for k, v in load(keep, {}).items()}   # {かたまり: [書き起こし…]}。2つの耳で聞いて、合わないところは少ない数で聞き直す（一度に40も聞かせると、いくつかをまとめて1つに書いてしまう）
-
-        def job(model, ks):
-            for k in ks: small.setdefault(k, mp3(part(a, sr, *chunks[k], .1, .15), sr, '64k'))
-            return [(ks[i], text) for i, text in hear([small[k] for k in ks], model).items()]
-        for size in (12, 5, 3):
-            rest = [k for k in range(len(chunks)) if k not in heard or not agreed(heard[k])[1]]
-            with cf.ThreadPoolExecutor(4) as ex:
-                for got in [ex.submit(job, m, rest[i:i + size]) for m in EARS for i in range(0, len(rest), size)]:
-                    for k, text in got.result(): heard.setdefault(k, []).append(text)
-            keep.write_text(json.dumps(heard, ensure_ascii=False))
-        at = assign(chunks, [agreed(heard[k])[0] if k in heard else '' for k in range(len(chunks))], [plain(x['text']) for x in lines], [len(re.findall('[、。！？「」]+', x['text'].rstrip('、。！？」'))) for x in lines])
+        a, sr = read(WORK / f'raw/{name}.wav'); lines = load(WORK / f'raw/{name}.json', {})['lines']; chunks = pieces(a, sr); clips = [mp3(part(a, sr, *c, .1, .15), sr, '64k') for c in chunks]
+        want = [plain(x['text']) for x in lines]; marks = [len(re.findall('[、。！？「」]+', x['text'].rstrip('、。！？」'))) for x in lines]; heard = [''] * len(chunks); doubt = list(range(len(chunks)))
+        for size in (12, 4, 2):       # はじめは12ずつ聞かせる（40もわたすと、いくつかをまとめて1つに書く）。台本と合わない文のところだけ、少ない数で聞き直して、切り直す
+            groups = [doubt[i:i + size] for i in range(0, len(doubt), size)]
+            with cf.ThreadPoolExecutor(6) as ex:
+                for ks, got in zip(groups, ex.map(lambda ks: hear([clips[k] for k in ks], EARS[0]), groups)):
+                    for i, k in enumerate(ks): heard[k] = plain(got.get(i, ''))
+            at = assign(chunks, heard, want, marks); used, doubt = set(), []
+            for w, p in zip(want, at):
+                mine = [k for k, c in enumerate(chunks) if p and p[0] <= c[0] and c[1] <= p[1]]; used.update(mine)
+                if far(''.join(heard[k] for k in mine), w) > .1: doubt += mine
+            doubt = sorted({*doubt, *set(range(len(chunks))) - used})
+            if not doubt: break
         to.write_text(json.dumps([{'key': x['key'], 'text': x['text'], 'at': p} for x, p in zip(lines, at)], ensure_ascii=False)); print(name, len(lines), '文に切りました。声が見つからない文', sum(p is None for p in at), flush=True)
 
 
 # ---------- 3 耳レビュー ----------
-def ballots(rows, votes):
-    """1文ずつの票。ok は台本どおりに聞こえた数、no は台本とちがう聞こえ方。漢字まじりの答えと、番号がずれた答え（となりの文の書き起こし）は数えない"""
-    want = [plain(r['text']) for r in rows]; out = []
+def ballots(name):
+    """1文ずつの票 [(文, 台本どおりに聞いた耳, {台本とちがって聞いた耳: 聞こえ方}, 判定)]。判定は、2つの耳が台本どおりなら「合格」、耳を4つ使っても決まらなければ「落第」、まだ耳が足りなければ「途中」。
+    漢字まじりの答えと、番号がずれた答え（となりの文の書き起こし）は数えない"""
+    rows = load(WORK / f'cut/{name}.json', []); votes = load(WORK / f'heard/{name}.json', {}); want = [plain(r['text']) for r in rows]; out = []
     for i, r in enumerate(rows):
         ok, no = [], {}
-        for model, text in votes.get(r['key'], []):
+        for ear, text in votes.get(r['key'], {}).items():
             h = plain(text)
-            if h == want[i]: ok.append(model); continue
-            if re.search('[0-9一-龯]', h): continue
+            if h == want[i]: ok.append(ear); continue
             near = min([far(h, want[j]) for j in range(max(0, i - 6), min(len(want), i + 7)) if j != i] or [1])
-            if far(h, want[i]) > .3 and near < far(h, want[i]) - .1: continue
-            no.setdefault(model, []).append(h)
-        out.append((r, ok, no))
+            if re.search('[0-9一-龯]', h) or far(h, want[i]) > .3 and near < far(h, want[i]) - .1: continue
+            no[ear] = h
+        out.append((r, ok, no, '落第' if not r['at'] else '合格' if len(ok) >= 2 and len(ok) > len(no) else '落第' if len(votes.get(r['key'], {})) >= 4 else '途中'))
     return out
 
 
-def passed(ok, no): bad = sum(map(len, no.values())); return len(ok) >= 2 and len(ok) > bad
-
-
 def listen():
-    (WORK / 'heard').mkdir(parents=True, exist_ok=True)
+    (WORK / 'heard').mkdir(parents=True, exist_ok=True); spent = set()
     for name in names():
-        rows = [r for r in load(WORK / f'cut/{name}.json', []) if r['at']]; to = WORK / f'heard/{name}.json'; votes = load(to, {}); a, sr = read(WORK / f'raw/{name}.wav'); small = {}
+        to = WORK / f'heard/{name}.json'; votes = load(to, {}); a, sr = read(WORK / f'raw/{name}.wav'); small = {}
 
-        def ask(model, group):
+        def ask(ear, group):
             for r in group: small.setdefault(r['key'], mp3(part(a, sr, *r['at']), sr, '64k'))
-            return model, [(group[i]['key'], text) for i, text in hear([small[r['key']] for r in group], model).items()]
-        first = [r for r in rows if len(votes.get(r['key'], [])) < 2]
-        for turn, (models, size) in enumerate(((EARS, 20), (EARS, 7), (KEEN[:2], 8), (KEEN[2:], 8))):   # ふだんの耳 → 少ない数でもう一度 → 意見が分かれたままの文は、よく聞こえる耳で
-            rest = first if turn == 0 else [r for r, ok, no in ballots(rows, votes) if not passed(ok, no) or (turn == 1 and no)]
-            if not rest or (turn == 0 and not first): continue
-            with cf.ThreadPoolExecutor(4) as ex:
-                for job in cf.as_completed([ex.submit(ask, m, rest[i:i + size]) for m in models for i in range(0, len(rest), size)]):
-                    try: model, got = job.result()
-                    except Limit: continue             # この耳は、きょうはもう使えない
-                    for key, text in got: votes.setdefault(key, []).append([model, text])
+            return [(group[i]['key'], text) for i, text in hear([small[r['key']] for r in group], ear).items()]
+        for ear in EARS:                         # 2つの耳が台本どおりに聞くまで、つぎの耳に回す
+            rest = [r for r, _, _, state in ballots(name) if state == '途中' and ear not in votes.get(r['key'], {})]; size = 20 if ear == EARS[0] else 40
+            if not rest or ear in spent: continue
+            with cf.ThreadPoolExecutor(6) as ex:
+                for job in cf.as_completed([ex.submit(ask, ear, rest[i:i + size]) for i in range(0, len(rest), size)]):
+                    try: got = job.result()
+                    except Limit: spent.add(ear); continue         # この耳は、きょうはもう使えない
+                    for key, text in got: votes.setdefault(key, {})[ear] = text
             to.write_text(json.dumps(votes, ensure_ascii=False))
-        print(name, len(rows), '文を聞きました。合格', sum(passed(ok, no) for _, ok, no in ballots(rows, votes)), flush=True)
+        state = [b[3] for b in ballots(name)]; print(name, len(state), '文を聞きました。' + '、'.join(f'{k} {state.count(k)}' for k in ('合格', '落第', '途中') if k in state), flush=True)
+    if len(spent) == len(EARS): print('きょうの聞き取りの回数を使いきりました。日本時間の17時をすぎたら、もう一度 listen を実行してください')
 
 
 def report():
-    failed = {}
-    for name in names():
-        rows = load(WORK / f'cut/{name}.json', []); votes = load(WORK / f'heard/{name}.json', {})
-        if not votes: continue
-        bad = [(r, ok, no) for r, ok, no in ballots(rows, votes) if not r['at'] or not passed(ok, no)]; failed[name] = [r['key'] for r, _, _ in bad]
-        if bad: print(f'## {name}　合格していない文 {len(bad)} / {len(rows)}')
-        for r, ok, no in bad:
-            print(f"  {r['text']}　〔そのとおり {len(ok)}〕" if r['at'] else f"  {r['text']}　〔声が見つからない〕")
-            for h in sorted({h for hs in no.values() for h in hs}): print('      →', h)
-    WORK.mkdir(parents=True, exist_ok=True); (WORK / 'failed.json').write_text(json.dumps(failed)); return failed
+    """合格していない文と、聞こえ方。落第した文は、つぎの make でもう一度注文する"""
+    every, failed = {n: ballots(n) for n in names()}, {}; done = {r['key'] for b in every.values() for r, _, _, state in b if state == '合格'}
+    for name, b in every.items():
+        b = [x for x in b if x[0]['key'] not in done]; failed[name] = [r['key'] for r, _, _, state in b if state == '落第']
+        if b: print(f'## {name}')
+        for r, ok, no, state in b:
+            print(f"  {state}　{r['text']}　〔" + (f'台本どおりに聞いた耳 {len(ok)}' if r['at'] else '声が見つからない') + '〕')
+            for h in sorted(set(no.values())): print('      →', h)
+    (WORK / 'failed.json').write_text(json.dumps(failed))
 
 
 # ---------- 4 サイトに入れる ----------
 def publish():
-    SITE.mkdir(parents=True, exist_ok=True); bad = report(); n = 0; need = {x['key'] for x in missing()}
+    SITE.mkdir(parents=True, exist_ok=True); report(); n = 0; need = {x['key'] for x in missing()}
     for name in names():
-        if name not in bad: continue
         a, sr = read(WORK / f'raw/{name}.wav')
-        for r in load(WORK / f'cut/{name}.json', []):
-            if r['at'] and r['key'] in need and r['key'] not in bad[name]: (SITE / f"{r['key']}.mp3").write_bytes(mp3(finish(part(a, sr, *r['at']), sr), sr)); n += 1
+        for r, _, _, state in ballots(name):
+            if state == '合格' and r['key'] in need: (SITE / f"{r['key']}.mp3").write_bytes(mp3(finish(part(a, sr, *r['at']), sr), sr)); need.remove(r['key']); n += 1
     index(); print('入れた録音', n)
 
 
@@ -313,4 +302,6 @@ if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else ''; most = int(sys.argv[2]) if len(sys.argv) > 2 else 10
     todo = {'make': [lambda: make(most)], 'cut': [cut], 'listen': [listen], 'report': [report], 'publish': [publish], 'index': [index], 'all': [lambda: make(most), cut, listen, publish]}.get(what)
     if not todo: sys.exit(__doc__)
-    for f in todo: f()
+    try:
+        for f in todo: f()
+    except Limit: sys.exit('きょうの聞き取りの回数を使いきりました。日本時間の17時をすぎたら、同じ命令をもう一度実行してください（できたところまでは残っています）')

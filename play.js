@@ -150,9 +150,14 @@
   /* ---------- こたえの 見せかた ---------- */
   // P.screenAnswer が、子どもむけの 行（かな・ふりがなつき）と、おうちの方むけの 説明（漢字まじり）に 分けて かえす。
   const escText = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  // 数の うしろの ふりがなを、よみあげの 読みに そろえる：8本（ほん）→（ぽん）、7日（にち）→（なのか）、2人（にん）→（ふたり）。紙の HTML は 変えない。
+  const countRuby = html => html.replace(/(<rt>がつ<\/rt><\/ruby>(?:<\/span>)?、?\s*(?:<span[^>]*>)?)1<ruby>日<rt>にち<\/rt><\/ruby>/g, '$1<ruby>1日<rt>ついたち</rt></ruby>').replace(/(\d+)<ruby>([^<]+)<rt>([^<]+)<\/rt><\/ruby>/g, (all, n, word, yomi) => {
+    const said = S.counted(Number(n), yomi) || yomi, end = said.slice(-yomi.length);
+    return end === yomi ? all : end.slice(1) === yomi.slice(1) ? `${n}<ruby>${word}<rt>${end}</rt></ruby>` : `<ruby>${n}${word}<rt>${said}</rt></ruby>`;
+  });
   function answerHTML(b, a = P.screenAnswer(b)) {
     const kid = a.kid.concat(a.free ? ['こたえは ひとつじゃ ないよ。じぶんの かんがえで いいよ。'] : []);
-    return kid.map(l => `<p>${l}</p>`).join('') + a.extra + (a.adult.length ? `<div class="for-parent"><b>おうちの方へ</b>${a.adult.map(l => `<p>${escText(l)}</p>`).join('')}</div>` : '');
+    return kid.map(l => `<p>${countRuby(l)}</p>`).join('') + a.extra + (a.adult.length ? `<div class="for-parent"><b>おうちの方へ</b>${a.adult.map(l => `<p>${escText(l)}</p>`).join('')}</div>` : '');
   }
   // 表の 見出し「あかおに（3てん）」は、せまい 画面では「（」の 前で おりかえしたい。Safari は そこで おりかえして くれないので、
   // 見えない 切れ目（ゼロはばの 空白）を 入れて おく。紙の HTML は 変えない。

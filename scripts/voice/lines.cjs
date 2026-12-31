@@ -18,6 +18,7 @@ const S = require(path.join(root, 'speech.js')), P = global.OTPrint;
 const SAY = { ほし: '星', あめ: '飴', かさ: '傘', はな: '花', つき: '月', にじ: '虹', もも: '桃', うめ: '梅', かえる: '蛙', ねる: '寝る', おきる: '起きる', うく: '浮く', しずむ: '沈む', いえ: '家', ひと: '人', いろ: '色',
   しろ: '白', くろ: '黒', あか: '赤', あお: '青', みどり: '緑', きいろ: '黄色', おもい: '重い', かるい: '軽い', あつい: '暑い', さむい: '寒い', あき: '秋', なつ: '夏', はる: '春', ふゆ: '冬', くじ: '9時', よじ: '4時', じゅうじ: '10時',
   いつか: '5日', とおか: '10日', なのか: '7日', よっか: '4日', なまえ: '名前', こたえ: '答え', りゆう: '理由', ななばん: '7番', はちばん: '8番', きゅうばん: '9番', じゅうばん: '10番' };
+const say = text => SAY[text] || (text.startsWith('れい、') ? '例' + text.slice(2) : '');   // 文のはじめの「れい、」は、かなだと「で、」のように弱くなることがある
 
 function lines() {
   const all = new Map();
@@ -25,7 +26,7 @@ function lines() {
     if (s.no) add(from, [S.seg(s.no + 'ばん')]);
     const text = S.kana(s.m); if (!text.replace(/[、。\s「」]/g, '')) return;
     const key = S.key(s.m), old = all.get(key);
-    if (old) { if (!old.from.includes(from)) old.from.push(from); } else all.set(key, { key, text, ...(SAY[text] ? { say: SAY[text] } : {}), from: [from] });
+    if (old) { if (!old.from.includes(from)) old.from.push(from); } else all.set(key, { key, text, ...(say(text) ? { say: say(text) } : {}), from: [from] });
   });
   const issues = P.ISSUES.filter(i => !i.autoRuby), at = m => S.seg(m);
 

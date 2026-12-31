@@ -3,7 +3,7 @@
   python3 scripts/voice/record.py make 10   … 録音のない文を、1回ぶん（約3,200字、10分ほど）ずつ声のモデルに注文する。10は回数の上限（無料の枠は1日10回）
   python3 scripts/voice/record.py cut       … 無音で区切って書き起こし、台本の1文ずつに切り分ける
   python3 scripts/voice/record.py listen    … 耳レビュー。台本を見せずに書き起こさせて、台本と比べる。2つの耳が台本どおりに聞けば合格。そうでない文は、べつの耳にも聞かせる
-  python3 scripts/voice/record.py report    … まだ合格していない文と、聞こえかた
+  python3 scripts/voice/record.py report    … まだ合格していない文と、聞こえかた。音は ohanashi-voice-work/check/鍵.mp3。自分で聞いて決めるときは record.py ok 鍵 …（合格）、record.py ng 鍵 …（作り直し）
   python3 scripts/voice/record.py publish   … 合格した文だけを audio/v/ に入れ、一覧（index.js）を書き直す
   python3 scripts/voice/record.py all 10    … 上をぜんぶ続けて
 
@@ -20,7 +20,7 @@ SITE = ROOT / 'audio/v'
 WORK = pathlib.Path(os.environ.get('OT_VOICE_WORK') or ROOT.parent / 'ohanashi-voice-work')
 VOICE, TTS = 'en-us-hali', 'gemini-3.8-flash-tts'
 STYLE = 'やさしく落ち着いた日本人女性の読み聞かせ。小学1年生に算数のお話の問題を読んであげるように、ゆっくり、はっきり、あたたかく話す。数字はとくにはっきり読む。'
-EARS = ['gemini-3.1-flash-lite', 'gemini-4-helium', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview']   # 無料の枠は、はじめの耳が1日500回、ほかは20回ずつ
+EARS = ['gemini-3.1-flash-lite', 'gemini-4-helium', 'gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-3.7-flash']   # 無料の枠は、はじめの耳が1日500回、ほかは20回ずつ。速くて正確な順
 SIZE = 3200                                                                                   # 1回の注文の字数。声は1回に11分ほどが上限
 
 
@@ -30,17 +30,22 @@ class Limit(Exception):
     def __init__(self, text): super().__init__(text); self.day = 'PerDay' in text or 'per day' in text
 
 
-def call(path, body, timeout=300):
+class Busy(Exception):
+    """混み合っていて（503 など）、何度か待っても返事がない"""
+
+
+def call(path, body, timeout=300, tries=5):
     head = {'Content-Type': 'application/json', 'x-goog-api-key': os.environ.get('GEMINI_API_KEY') or 'placeholder'}
-    for turn in range(5):
+    for turn in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request('https://generativelanguage.googleapis.com/v1beta' + path, json.dumps(body).encode(), head), timeout=timeout) as r: return json.load(r)
         except urllib.error.HTTPError as e:
             text = e.read().decode('utf8', 'replace')
             if e.code == 429: raise Limit(text)
-            if e.code < 500 or turn == 4: raise RuntimeError(f'{e.code} {text[:400]}')
-        except (TimeoutError, urllib.error.URLError):
-            if turn == 4: raise
+            if e.code < 500: raise RuntimeError(f'{e.code} {text[:400]}')
+            if turn == tries - 1: raise Busy(f'{e.code} {text[:200]}')
+        except (TimeoutError, urllib.error.URLError) as e:
+            if turn == tries - 1: raise Busy(str(e))
         time.sleep(4 * (turn + 1))
 
 
@@ -63,10 +68,13 @@ def hear(clips, model):
     """音（mp3 の bytes）のならびを書き起こす。返りは {何番め: ひらがな}"""
     parts = [{'text': HEAR}]
     for i, blob in enumerate(clips): parts += [{'text': f'番号 {i + 1}'}, {'inlineData': {'mimeType': 'audio/mp3', 'data': base64.b64encode(blob).decode()}}]
-    r = patient(lambda: call(f'/models/{model}:generateContent', {'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'temperature': 0, 'responseMimeType': 'application/json', **({'thinkingConfig': {'thinkingLevel': 'minimal'}} if 'helium' in model else {})}}))
+    r = patient(lambda: call(f'/models/{model}:generateContent', {'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'temperature': 0, 'responseMimeType': 'application/json', **({} if model == EARS[0] else {'thinkingConfig': {'thinkingLevel': 'minimal'}})}},
+                               **({'tries': 5} if model == EARS[0] else {'tries': 1, 'timeout': 150})))   # 混んでいるという返事も1回に数えられるので、1日20回の耳ではくりかえさない
     text = ''.join(p.get('text', '') for p in r['candidates'][0]['content']['parts'] if not p.get('thought'))
     rows = re.findall(r'"n"\s*:\s*"?\D*(\d+)"?\s*,\s*"kana"\s*:\s*"((?:[^"\\]|\\.)*)"', text)   # かっこの閉じ忘れがあっても拾えるように、組だけを読む
     if len(rows) == len(clips): rows = [(i + 1, k) for i, (_, k) in enumerate(rows)]            # 番号を 100、200… と書く耳がある
+    elif model == EARS[0] and len(clips) > 1:                                                   # 数が合わないと、番号がずれていることがある（「れい」のような短い音を飛ばす）。半分ずつ聞き直す
+        half = len(clips) // 2; return {**hear(clips[:half], model), **{i + half: k for i, k in hear(clips[half:], model).items()}}
     return {int(n) - 1: json.loads(f'"{k}"') for n, k in rows if 0 < int(n) <= len(clips)}
 
 
@@ -170,7 +178,7 @@ def make(most, lines=None):
     def order(p):
         said = [(x.get('say') or x['text']).strip() for x in p]; text = ' '.join(t if re.search('[。！？」]$', t) else t + '。' for t in said)
         r = patient(lambda: call('/interactions', {'model': TTS, 'input': [{'type': 'user_input', 'content': [{'type': 'text', 'text': text, 'annotations': [{'type': 'speech_metadata', 'style': STYLE}]}]}],
-                                                   'response_format': {'type': 'audio'}, 'generation_config': {'speech_config': [{'voice': VOICE}]}}, timeout=900))
+                                                   'response_format': {'type': 'audio'}, 'generation_config': {'speech_config': [{'voice': VOICE}]}}, timeout=900, tries=2))
         data = [c['data'] for s in r.get('steps', []) for c in s.get('content') or [] if c.get('data')]
         if not data: raise RuntimeError('音が返ってこない: ' + json.dumps(r, ensure_ascii=False)[:400])
         name = time.strftime('%m%d-%H%M%S-') + p[0]['key'][:4]; (WORK / 'raw').mkdir(parents=True, exist_ok=True)
@@ -180,6 +188,7 @@ def make(most, lines=None):
         for job in cf.as_completed([ex.submit(order, p) for p in packs[:most]]):
             try: print(' ', job.result(), flush=True)
             except Limit as e: print('  きょうの回数を使いきりました（日本時間の17時に戻ります）' if e.day else f'  上限 {e}'[:200], flush=True)
+            except (Busy, RuntimeError) as e: print('  できなかった注文があります。その文は、つぎの make でもう一度注文します:', str(e)[:200], flush=True)
 
 
 # ---------- 2 切る ----------
@@ -217,7 +226,7 @@ def cut():
         if to.exists(): continue
         a, sr = read(WORK / f'raw/{name}.wav'); lines = load(WORK / f'raw/{name}.json', {})['lines']; chunks = pieces(a, sr); clips = [mp3(part(a, sr, *c, .1, .15), sr, '64k') for c in chunks]
         want = [plain(x['text']) for x in lines]; marks = [len(re.findall('[、。！？「」]+', x['text'].rstrip('、。！？」'))) for x in lines]; heard = [''] * len(chunks); doubt = list(range(len(chunks)))
-        for size in (12, 4, 2):       # はじめは12ずつ聞かせる（40もわたすと、いくつかをまとめて1つに書く）。台本と合わない文のところだけ、少ない数で聞き直して、切り直す
+        for size in (12, 4, 1):       # はじめは12ずつ聞かせる（40もわたすと、いくつかをまとめて1つに書く）。台本と合わない文のところだけ、少ない数で聞き直して、切り直す
             groups = [doubt[i:i + size] for i in range(0, len(doubt), size)]
             with cf.ThreadPoolExecutor(6) as ex:
                 for ks, got in zip(groups, ex.map(lambda ks: hear([clips[k] for k in ks], EARS[0]), groups)):
@@ -235,48 +244,66 @@ def cut():
 def ballots(name):
     """1文ずつの票 [(文, 台本どおりに聞いた耳, {台本とちがって聞いた耳: 聞こえ方}, 判定)]。判定は、2つの耳が台本どおりなら「合格」、耳を4つ使っても決まらなければ「落第」、まだ耳が足りなければ「途中」。
     漢字まじりの答えと、番号がずれた答え（となりの文の書き起こし）は数えない"""
-    rows = load(WORK / f'cut/{name}.json', []); votes = load(WORK / f'heard/{name}.json', {}); want = [plain(r['text']) for r in rows]; out = []
+    rows = load(WORK / f'cut/{name}.json', []); votes, said = load(WORK / f'heard/{name}.json', {}), load(WORK / 'judged.json', {}).get(name, {}); want = [plain(r['text']) for r in rows]; out = []
     for i, r in enumerate(rows):
         ok, no = [], {}
         for ear, text in votes.get(r['key'], {}).items():
             h = plain(text)
-            if h == want[i]: ok.append(ear); continue
+            if want[i] in (h, plain(re.sub('(?<=[ごに])ー', '', text))): ok.append(ear); continue   # 「ごー たす にー」と、数をのばして書く耳がある
             near = min([far(h, want[j]) for j in range(max(0, i - 6), min(len(want), i + 7)) if j != i] or [1])
             if re.search('[0-9一-龯]', h) or far(h, want[i]) > .3 and near < far(h, want[i]) - .1: continue
             no[ear] = h
-        out.append((r, ok, no, '落第' if not r['at'] else '合格' if len(ok) >= 2 and len(ok) > len(no) else '落第' if len(votes.get(r['key'], {})) >= 4 else '途中'))
+        state = '合格' if len(ok) >= 2 and len(ok) > len(no) else '落第' if len(votes.get(r['key'], {})) >= 4 else '途中'
+        out.append((r, ok, no, '落第' if not r['at'] else said.get(r['key'], state)))
     return out
 
 
 def listen():
-    (WORK / 'heard').mkdir(parents=True, exist_ok=True); spent = set()
-    for name in names():
-        to = WORK / f'heard/{name}.json'; votes = load(to, {}); a, sr = read(WORK / f'raw/{name}.wav'); small = {}
+    (WORK / 'heard').mkdir(parents=True, exist_ok=True); clips, spent = {}, set()
+    for ear in EARS:                             # 2つの耳が台本どおりに聞くまで、つぎの耳に回す。1日20回の耳をむだにしないように、注文をまたいで40文ずつまとめる
+        rest = [(name, r) for name in names() for r, _, _, state in ballots(name) if state == '途中' and ear not in load(WORK / f'heard/{name}.json', {}).get(r['key'], {})]
+        for name in dict.fromkeys(name for name, r in rest if (name, r['key']) not in clips):
+            a, sr = read(WORK / f'raw/{name}.wav'); mine = [r for n, r in rest if n == name]
+            with cf.ThreadPoolExecutor() as ex: clips.update(zip([(name, r['key']) for r in mine], ex.map(lambda r: mp3(part(a, sr, *r['at']), sr, '64k'), mine)))
 
-        def ask(ear, group):
-            for r in group: small.setdefault(r['key'], mp3(part(a, sr, *r['at']), sr, '64k'))
-            return [(group[i]['key'], text) for i, text in hear([small[r['key']] for r in group], ear).items()]
-        for ear in EARS:                         # 2つの耳が台本どおりに聞くまで、つぎの耳に回す
-            rest = [r for r, _, _, state in ballots(name) if state == '途中' and ear not in votes.get(r['key'], {})]; size = 20 if ear == EARS[0] else 40
-            if not rest or ear in spent: continue
-            with cf.ThreadPoolExecutor(6) as ex:
-                for job in cf.as_completed([ex.submit(ask, ear, rest[i:i + size]) for i in range(0, len(rest), size)]):
-                    try: got = job.result()
-                    except Limit: spent.add(ear); continue         # この耳は、きょうはもう使えない
-                    for key, text in got: votes.setdefault(key, {})[ear] = text
-            to.write_text(json.dumps(votes, ensure_ascii=False))
-        state = [b[3] for b in ballots(name)]; print(name, len(state), '文を聞きました。' + '、'.join(f'{k} {state.count(k)}' for k in ('合格', '落第', '途中') if k in state), flush=True)
-    if len(spent) == len(EARS): print('きょうの聞き取りの回数を使いきりました。日本時間の17時をすぎたら、もう一度 listen を実行してください')
+        def ask(group):
+            if ear in spent: raise Limit('PerDay')
+            return hear([clips[name, r['key']] for name, r in group], ear)
+        size = 20 if ear == EARS[0] else 40; groups = [rest[i:i + size] for i in range(0, len(rest), size)]; n = 0
+        with cf.ThreadPoolExecutor(6) as ex:
+            jobs = {ex.submit(ask, group): group for group in groups}
+            for job in cf.as_completed(jobs):
+                try: got = job.result()
+                except Limit: spent.add(ear); continue       # この耳は、きょうはもう使えない
+                except Busy: continue                        # 混み合っている。つぎの耳に回す
+                for i, text in got.items():
+                    name, r = jobs[job][i]; to = WORK / f'heard/{name}.json'; votes = load(to, {}); votes.setdefault(r['key'], {})[ear] = text; to.write_text(json.dumps(votes, ensure_ascii=False)); n += 1
+        if rest: print(ear, f'に {n} / {len(rest)} 文を聞かせました' + ('（きょうの回数は、これでおわり）' if ear in spent else ''), flush=True)
+    for name in names(): state = [b[3] for b in ballots(name)]; print(name, len(state), '文　' + '、'.join(f'{k} {state.count(k)}' for k in ('合格', '落第', '途中') if k in state))
+    if any(b[3] == '途中' for name in names() for b in ballots(name)): print('まだ決まらない文があります。回数を使いきったか、混み合っています。しばらくしてから（1日の回数は日本時間の17時に戻ります）、もう一度 listen を実行してください')
+
+
+def judge(state, keys):
+    """耳の票とちがう判定を、自分で聞いて決める。その文が入っている、いちばん新しい録音につける"""
+    said = load(WORK / 'judged.json', {})
+    for key in keys:
+        name = next((n for n in reversed(names()) if any(r['key'] == key for r in load(WORK / f'cut/{n}.json', []))), None)
+        if not name: print('この鍵の録音はありません', key); continue
+        said.setdefault(name, {})[key] = state
+        if state == '落第' and (SITE / f'{key}.mp3').exists(): (SITE / f'{key}.mp3').unlink()
+    (WORK / 'judged.json').write_text(json.dumps(said, ensure_ascii=False, indent=1)); report()
 
 
 def report():
     """合格していない文と、聞こえ方。落第した文は、つぎの make でもう一度注文する"""
+    (WORK / 'check').mkdir(parents=True, exist_ok=True); [p.unlink() for p in WORK.glob('check/*.mp3')]
     every, failed = {n: ballots(n) for n in names()}, {}; done = {r['key'] for b in every.values() for r, _, _, state in b if state == '合格'}
     for name, b in every.items():
         b = [x for x in b if x[0]['key'] not in done]; failed[name] = [r['key'] for r, _, _, state in b if state == '落第']
-        if b: print(f'## {name}')
+        if b: print(f'## {name}'); a, sr = read(WORK / f'raw/{name}.wav')
         for r, ok, no, state in b:
-            print(f"  {state}　{r['text']}　〔" + (f'台本どおりに聞いた耳 {len(ok)}' if r['at'] else '声が見つからない') + '〕')
+            if r['at']: (WORK / f"check/{r['key']}.mp3").write_bytes(mp3(finish(part(a, sr, *r['at']), sr), sr))   # 自分で聞いて決めるための音
+            print(f"  {r['key']}　{state}　{r['text']}　〔" + (f'台本どおりに聞いた耳 {len(ok)}' if r['at'] else '声が見つからない') + '〕')
             for h in sorted(set(no.values())): print('      →', h)
     (WORK / 'failed.json').write_text(json.dumps(failed))
 
@@ -302,9 +329,10 @@ def index():
 
 
 if __name__ == '__main__':
-    what = sys.argv[1] if len(sys.argv) > 1 else ''; most = int(sys.argv[2]) if len(sys.argv) > 2 else 10
-    todo = {'make': [lambda: make(most)], 'cut': [cut], 'listen': [listen], 'report': [report], 'publish': [publish], 'index': [index], 'all': [lambda: make(most), cut, listen, publish]}.get(what)
+    what, rest = sys.argv[1] if len(sys.argv) > 1 else '', sys.argv[2:]; most = int(rest[0]) if rest and rest[0].isdigit() else 10
+    todo = {'make': [lambda: make(most)], 'cut': [cut], 'listen': [listen], 'report': [report], 'ok': [lambda: judge('合格', rest)], 'ng': [lambda: judge('落第', rest)], 'publish': [publish], 'index': [index], 'all': [lambda: make(most), cut, listen, publish]}.get(what)
     if not todo: sys.exit(__doc__)
     try:
         for f in todo: f()
     except Limit: sys.exit('きょうの聞き取りの回数を使いきりました。日本時間の17時をすぎたら、同じ命令をもう一度実行してください（できたところまでは残っています）')
+    except Busy as e: sys.exit(f'混み合っています。しばらくしてから、同じ命令をもう一度実行してください（できたところまでは残っています）: {e}')

@@ -42,6 +42,7 @@
         return sokuon(n) ? sokuon(n) + c : plainForm;
       case 'さつ': case 'てん': case 'つう': case 'しゅうかん': case 'しゅう':   // いっさつ・はっさつ・じゅっさつ。6は「っ」に ならない（ろくさつ・ろくてん）
         return n % 10 !== 6 && sokuon(n) ? sokuon(n) + c : plainForm;
+      case 'かげつ': return sokuon(n) ? sokuon(n) + c : plainForm;   // いっかげつ・ろっかげつ
       case 'ほん': case 'ぼん': case 'ぽん': case 'ひき': case 'びき': case 'ぴき': case 'ふん': case 'ぷん': case 'はい': case 'ばい': case 'ぱい': {
         const base = { 'ぼん': 'ほん', 'ぽん': 'ほん', 'びき': 'ひき', 'ぴき': 'ひき', 'ぷん': 'ふん', 'ばい': 'はい', 'ぱい': 'はい' }[c] || c;
         if (n && n % 100 === 0) return kanaNumber(n).replace(/く$/, 'っ') + P_ROW[base];
@@ -57,7 +58,7 @@
       case 'つぶん': return counted(n, 'つ') + 'ぶん';   // 花 3つぶん
       case 'マス': case 'ます': return ({ 1: 'ひと', 2: 'ふた' }[n] || kanaNumber(n)) + c;
       case 'か': return { 2: 'ふつか', 3: 'みっか', 4: 'よっか', 5: 'いつか', 6: 'むいか', 7: 'なのか', 8: 'ようか', 9: 'ここのか', 10: 'とおか', 14: 'じゅうよっか', 20: 'はつか', 24: 'にじゅうよっか' }[n] || null;
-      case 'にち': return counted(n, 'か') || plainForm;   // 4日（よっか）・7日（なのか）。1日は いちにち（「3月1日」だけ ついたち）
+      case 'にち': return counted(n, 'か') || plainForm.replace(/きゅうにち$/, 'くにち');   // 4日（よっか）・7日（なのか）・29日（にじゅうくにち）。1日は いちにち（「3月1日」だけ ついたち）
       case 'つ': return { 1: 'ひとつ', 2: 'ふたつ', 3: 'みっつ', 4: 'よっつ', 5: 'いつつ', 6: 'むっつ', 7: 'ななつ', 8: 'やっつ', 9: 'ここのつ', 10: 'とお' }[n] || plainForm;
       case 'きれ': return n === 1 ? 'ひときれ' : n === 2 ? 'ふたきれ' : n === 4 ? 'よきれ' : plainForm;
       case 'ねん': case 'ねんせい': case 'ねんかん': case 'えん':   // 4ねん・4えん・14えん は「よ」
@@ -68,7 +69,7 @@
       default: return null;
     }
   }
-  const COUNTER_WORDS = ['しゅうかん', 'しゅう', 'ねんせい', 'ねんかん', 'ねん', 'つぶん', 'つぶ', 'マス', 'ます', 'かいめ', 'だんめ', 'ばんめ', 'ページ', 'りょう', 'こ', 'かい', 'さつ', 'てん', 'ほん', 'ぼん', 'ぽん', 'ひき', 'びき', 'ぴき', 'ふん', 'ぷん', 'はい', 'ばい', 'ぱい',
+  const COUNTER_WORDS = ['かげつ', 'しゅうかん', 'しゅう', 'ねんせい', 'ねんかん', 'ねん', 'つぶん', 'つぶ', 'マス', 'ます', 'かいめ', 'だんめ', 'ばんめ', 'ページ', 'りょう', 'こ', 'かい', 'さつ', 'てん', 'ほん', 'ぼん', 'ぽん', 'ひき', 'びき', 'ぴき', 'ふん', 'ぷん', 'はい', 'ばい', 'ぱい',
     'じ', 'がつ', 'にん', 'つう', 'つ', 'まい', 'わ', 'きれ', 'えん', 'にち', 'くみ', 'れつ', 'だん', 'ばん', 'もん'];
   const COUNTER_RE = new RegExp('(\\d+)(' + COUNTER_WORDS.sort((a, b) => b.length - a.length).join('|') + ')', 'g');
   const numbersToKana = text => text.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0))

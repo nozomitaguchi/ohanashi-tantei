@@ -49,6 +49,8 @@ html{touch-action:manipulation}
 @media(max-width:600px){.ot-level-grid,.ot-play-grid{grid-template-columns:minmax(0,1fr)}.ot-section-head{flex-wrap:wrap}.ot-step-tabs{gap:2px}.ot-container{padding-inline:14px}.ot-hero-visual img{max-height:180px;object-fit:contain}}
 
 .cover-copy .ot-eyebrow{margin-bottom:12px}
+.cover-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+.cover-actions .ot-audio-btn{margin:0}
 .cover-resume{margin:8px 0 0;color:var(--ot-ink-soft);font-size:.85rem}
 .ot-hero+.ot-section-head,.waza-strip+.ot-section-head,.today-card+.ot-section-head{margin:24px 0 14px;align-items:center}
 .ot-hero+.ot-section-head h2,.waza-strip+.ot-section-head h2,.today-card+.ot-section-head h2{margin:0;font-size:1.25rem}
@@ -60,6 +62,7 @@ html{touch-action:manipulation}
   .ot-hero-title{font-size:clamp(1.6rem,6.3vw,2rem);margin:0;line-height:1.6}
   .ot-hero-sub{margin:8px 0 14px;font-size:1rem;line-height:1.95}
   .cover-copy .ot-primary-btn{width:min(100%,18rem);min-height:50px;padding:10px 20px;box-shadow:0 3px 8px rgba(30,36,48,.12)}
+  .cover-actions{justify-content:center}
 }
 @media(max-width:600px){
   .ot-container,.ot-header-inner{padding-inline:clamp(16px,5vw,24px)}
@@ -208,7 +211,7 @@ html{touch-action:manipulation}
 .for-parent{margin-top:8px;padding:6px 12px 8px;border:1px dashed var(--ot-border-strong);border-radius:8px;background:rgba(255,255,255,.72);color:var(--ot-ink-soft);font-family:var(--ot-font-body);font-size:.82rem;font-weight:400;line-height:1.75;word-break:normal;overflow-wrap:normal}
 .for-parent b{display:block;font-size:.72rem;color:#8A5D0A;letter-spacing:.04em}
 .for-parent p{margin:0}
-.self-answer>.for-parent:first-child{margin-top:0}
+.self-answer>.for-parent:first-child,.self-text>.for-parent:first-child{margin-top:0}
 /* 画面では 答え合わせを しない 問題：紙の 問題の 中身（ことばの わく・ひょう・かきだし）を そのまま 見せる */
 .self-fig{margin:0 0 12px}
 .self-fig .ln{height:34px}.self-fig .wr .wl{height:38px}
@@ -299,7 +302,6 @@ html{touch-action:manipulation}
 .ot-sheet .tlines svg { height: 64px; }
 .ot-sheet .match .mi .ic, .match-play .ic { width: 44px; height: 44px; vertical-align: middle; }
 .ox-row .ic { width: 44px; height: 44px; vertical-align: middle; }
-.q-listen { display: inline-block; margin: 2px 0 8px; font-size: .95rem; }
 
 /* ---------- たんていの 3つの わざ（読む・考える・伝える）と、ほうこくタイム ---------- */
 /* ホーム：表紙の すぐ下に、3つの わざを ならべる */
@@ -370,3 +372,56 @@ html{touch-action:manipulation}
 .waza-list span{display:inline-block;margin-right:10px;padding:0 10px;border-radius:var(--ot-radius-pill);background:var(--ot-sage-soft);color:#256350;font-size:.78rem;font-weight:700;line-height:1.7}
 .role-list{margin:8px 0;padding-left:1.2em}
 .role-list li{margin-bottom:6px}
+
+/* ---------- よみあげ（voice.js）：「きく」ボタン・選択肢の 番号・読んで いる ところの 色・よみあげの 切りかえ ---------- */
+.voice-icon{flex:none;width:1.45em;height:1.45em}
+.voice-icon .body{fill:currentColor}
+.voice-icon .wave{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ot-audio-btn{display:inline-flex;align-items:center;gap:7px;padding:6px 18px 6px 14px}
+/* 「もんだい 1 / 2」や 見出しの 右に「きく」を おく */
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 10px}
+.q-head .ot-step-heading{flex:1;min-width:0;margin:0}
+.q-head .ot-audio-btn{flex:none;margin:0}
+.q-head .level-heading{margin:0;min-width:0}
+.ot-modal-card .ot-audio-btn{margin:0 0 12px}
+.ot-result-card>.ot-audio-btn{margin:2px 0 10px}
+.self-answer .ot-audio-btn{margin:0 0 6px;font-size:.88rem}
+/* 選択肢の 番号。よみあげの「1ばん、…」と 同じ。えらぶと こい 色に なる */
+.choice-no{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ot-slate-soft);color:#2F4F7D;font:700 1rem/1 var(--ot-font-display);transition:background .16s,color .16s}
+.ot-choice-btn.is-numbered{display:flex;align-items:center;gap:12px;padding-left:14px}
+.ot-choice-btn.is-numbered>span{flex:1;min-width:0}
+.ot-choice-btn.is-selected .choice-no{background:var(--ot-ink);color:#fff}
+.ox-row>span{flex:1;min-width:0}
+/* 読んで いる ところ。まわりの 位置が うごかない ように、わくの 外がわは 影で ぬる */
+.is-reading{border-radius:6px;background-color:#FFEFBF;box-shadow:0 0 0 6px #FFEFBF}
+.ot-story-question.is-reading{box-shadow:none;border-radius:0 0 8px 8px}
+.ot-choice-btn.is-reading,.combo-chip.is-reading,.sort-word.is-reading,.sort-into.is-reading,.chain.play .cb.is-reading{border-radius:var(--ot-radius-md);background-color:#FFF6DC;box-shadow:0 0 0 4px var(--ot-ochre)}
+.sort-word.is-reading{border-radius:10px}.sort-into.is-reading{border-radius:0;box-shadow:inset 0 0 0 3px var(--ot-ochre)}
+tr.is-reading{box-shadow:none}
+.report-label.is-reading{background-color:var(--ot-sage);box-shadow:0 0 0 4px #FFEFBF}
+.ot-formula-bar.is-reading{border-radius:var(--ot-radius-md);box-shadow:0 0 0 3px var(--ot-ochre)}
+/* よみあげが オンの ときは、文や 選択肢を おすと そこを 読む */
+.reads-aloud [data-line],.reads-aloud .ot-step-heading,.reads-aloud .sheet-title,.reads-aloud .q-hint,.reads-aloud .help,.reads-aloud .ox-row{cursor:pointer}
+/* 見出しの おびの「よみあげ」：オンで 色が つき、つまみが 右に うごく */
+.ot-header-inner{justify-content:flex-start}
+.voice-toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;padding:6px 14px 6px 12px;border:1px solid var(--ot-border-strong);border-radius:var(--ot-radius-pill);background:var(--ot-surface);color:var(--ot-ink-soft);font:700 .9rem/1.85 var(--ot-font-display);cursor:pointer;transition:background .18s var(--ot-ease),border-color .18s,color .18s}
+.voice-toggle::after{content:'';flex:none;width:34px;height:20px;border-radius:10px;background:radial-gradient(circle at 10px 50%,#fff 7px,transparent 7.6px) var(--ot-ink-muted);transition:background-color .18s}
+.voice-toggle .wave{opacity:0;transition:opacity .18s}
+.voice-toggle[aria-pressed="true"]{border-color:var(--ot-ochre);background:var(--ot-ochre-soft);color:#8A5D0A}
+.voice-toggle[aria-pressed="true"]::after{background:radial-gradient(circle at 24px 50%,#fff 7px,transparent 7.6px) #B87D14}
+.voice-toggle[aria-pressed="true"] .wave{opacity:1}
+@media(hover:hover){.voice-toggle:hover{border-color:var(--ot-ink)}}
+/* よみあげの 切りかえを 知らせる ひとこと（画面の 下に 4びょう） */
+.voice-note{position:fixed;z-index:60;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(30rem,calc(100vw - 32px));margin:0;padding:10px 20px;border-radius:var(--ot-radius-md);background:var(--ot-ink);color:#fff;font:700 .98rem/1.9 var(--ot-font-display);text-align:center;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .2s,transform .2s var(--ot-ease)}
+.voice-note.is-on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){
+  .ot-header-inner{gap:8px}
+  .voice-toggle{width:44px;padding:0;justify-content:center;gap:0}
+  .voice-toggle::after{display:none}
+  .voice-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .voice-toggle:not([aria-pressed="true"]) .wave{opacity:.28}
+  .q-head .ot-audio-btn{padding:4px 14px 4px 10px;font-size:.86rem}
+  .choice-no{width:28px;height:28px}
+  .ot-choice-btn.is-numbered{gap:10px;padding-left:10px}
+}
+@media(prefers-reduced-motion:reduce){.voice-note,.voice-toggle,.choice-no{transition:none}}

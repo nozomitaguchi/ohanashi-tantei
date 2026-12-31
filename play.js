@@ -7,6 +7,9 @@
   if (!P) return;
   const KEY = 'storyDetectiveSheetsV1';
   const rb = P.rb, plain = P.plain;
+  const S = window.OTSpeech, HELP = S.HELP;   // よみあげの 台本。使いかたの 説明は、表示にも 同じ 文を 使う
+  const helpLine = (text, more = '') => `<p class="muted"><span class="help">${rb(text)}</span>${more}</p>`;
+  const choiceNo = i => `<b class="choice-no">${i + 1}</b>`;
   const issues = () => P.ISSUES.filter(i => !i.autoRuby);   // 文章題50は アプリ本体と 同じ 問題なので のぞく
   let rec = load();
   function load() {
@@ -68,6 +71,8 @@
       <div class="today-actions"><button class="ot-primary-btn" id="today-start">${started ? 'つづきを よむ' : 'この おはなしを よむ'}</button></div></section>`;
   }
   window.sheetTodayCard = () => issues().length ? todayCard() : '';
+  // はじめの 画面の「聞く」で 読む もの：きょうの カードの 題名と、号の 題名
+  window.sheetHomeVoice = () => { const d = doneToday() || todaySheet(); return { today: d ? d.e.s.t : '', issues: issues().map(i => [i.id, i.title]) }; };
   const kindOf = issue => issue.big ? 'pre' : issue.weeks ? 'month' : 'drill';   // バッジの いろ
   window.sheetHomeSection = () => !issues().length ? '' : `<div class="ot-section-head sheet-head"><h2>よんで かんがえる</h2><span class="muted">めいろ・てんつなぎ・○×・とけい・すいり</span></div>
     <div class="ot-level-grid">${issues().map(is => { const n = P.flat(is).length, d = doneCount(is); return `<button class="ot-level-card" data-issue="${is.id}" data-kind="${kindOf(is)}"><span class="ot-level-badge">${is.label}</span>
@@ -96,50 +101,16 @@
   // 画面を うつる ときは app.js の go(道すじ) を よぶ（ブラウザの「もどる」で 前の 画面に もどれる ように）。
   const sheetRoute = (issue, index, report) => [['issue', issue.id], ['sheet', issue.id, index, ...(report ? [1] : [])]];
   function issuePage(id) {
-    stopVoice(); stopTalk();
     const issue = P.ISSUES.find(i => i.id === id);
     try { localStorage.setItem(LAST, id); } catch {}
     show(`<div class="ot-section-head"><span class="ot-eyebrow">${issue.label} / ${P.flat(issue).length}まい</span><button class="ot-ghost-btn" id="sheet-back">もどる</button></div>
-      <h1 class="level-heading">${rb(issue.title)}</h1><p>すきな おはなしを えらぼう。とけた おはなしには ✓が つくよ。おうちの ひとに ほうこく して サインを もらうと、はなまるが つくよ。</p>
+      <div class="q-head"><h1 class="level-heading">${rb(issue.title)}</h1>${OTVoice.buttonHTML('list-listen', 'きく')}</div><p class="page-lead">${S.LEAD.issue}</p>
       ${groupsOf(issue).map(g => `<h2 class="sheet-group">${rb(g.title)}</h2><div class="sheet-list">${g.items.map(({ e, i }) =>
         `<button class="sheet-item ${got(issue, i, e) ? 'is-done' : ''} ${signed(issue, i, e) ? 'is-signed' : ''}" data-i="${i}"><span class="sheet-no">${got(issue, i, e) ? '✓' : e.kind === 'ch' ? '★' : e.n}</span><span class="sheet-name">${rb(e.s.t)}</span>${signed(issue, i, e) ? `<span class="sheet-sign" role="img" aria-label="サインを もらった">${HANAMARU}</span>` : ''}</button>`).join('')}</div>`).join('')}
       <p class="sheet-print"><a href="print.html#${issue.id}">この 号の プリント（PDF）を 見る</a></p>`);
     app.querySelector('#sheet-back').onclick = () => go([]);
     app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(sheetRoute(issue, Number(b.dataset.i))));
-  }
-
-  /* ---------- よみあげ（録音があれば録音、なければ 端末の 日本語音声） ---------- */
-  // 録音は scripts/narration.cjs で作り、audio/sheets/index.js に 号:まい目 で のせる。文を直すと一覧から外れ、端末の音声に もどる。
-  let talking = null;
-  const recordedSheet = (issue, index) => Boolean(window.OT_SHEET_AUDIO && OT_SHEET_AUDIO[`${issue.id}:${index}`]);
-  const sheetAudioFile = (issue, index) => `audio/sheets/${issue.id}-${String(index + 1).padStart(2, '0')}.mp3`;
-  function stopTalk() {
-    if (talking instanceof Audio) talking.pause();
-    else if (talking) window.speechSynthesis?.cancel();
-    talking = null;
-    document.querySelectorAll('#sheet-listen, #q-listen').forEach(b => { b.textContent = b.dataset.label || '▶ おはなしを きく'; });
-  }
-  function talk(text, button, file) {
-    const idle = () => { if (button.isConnected) button.textContent = button.dataset.label || '▶ おはなしを きく'; };
-    if (talking) { stopTalk(); idle(); return; }
-    const done = source => () => { if (talking === source) { talking = null; idle(); } };
-    function device() {
-      const synth = window.speechSynthesis;
-      if (!synth || !window.SpeechSynthesisUtterance) { talking = null; idle(); return; }
-      const speech = new SpeechSynthesisUtterance(text.replace(/\s+/g, ''));
-      speech.lang = 'ja-JP'; speech.rate = 0.85;
-      const voice = synth.getVoices().find(v => /^ja(?:[-_]|$)/i.test(v.lang));
-      if (voice) speech.voice = voice;
-      speech.onend = speech.onerror = done(speech);
-      talking = speech; button.textContent = '■ とめる';
-      synth.speak(speech);
-    }
-    if (!file) return device();
-    const audio = new Audio(file);
-    audio.onended = done(audio);
-    audio.onerror = () => { if (talking === audio) device(); };   // 読みこめないときは 端末の音声で
-    talking = audio; button.textContent = '■ とめる';
-    audio.play().catch(audio.onerror);
+    OTVoice.arrive(OTVoice.scope(app, S.listPage(issue.title, 'issue', P.flat(issue).map((e, i) => [e.s.t, `[data-i="${i}"] .sheet-name`])), app.querySelector('#list-listen')));
   }
 
   /* ---------- 入力部品 ---------- */
@@ -197,7 +168,12 @@
   const revealHTML = a => hasExample(a) ? '<button type="button" class="ot-ghost-btn reveal" aria-expanded="false">こたえの れいを みる</button><div class="self-answer" hidden></div>' : '';
   function bindReveal(root, b, a) {
     const btn = root.querySelector('.reveal'), box = root.querySelector('.self-answer');
-    if (btn) btn.onclick = () => { box.innerHTML = answerHTML(b, a); softBreaks(box); box.hidden = false; btn.hidden = true; btn.setAttribute('aria-expanded', 'true'); };
+    if (btn) btn.onclick = () => {
+      const lines = S.answer(b, '.self-text');
+      box.innerHTML = `${lines.length ? OTVoice.buttonHTML('answer-listen', 'きく') : ''}<div class="self-text">${answerHTML(b, a)}</div>`;
+      softBreaks(box); box.hidden = false; btn.hidden = true; btn.setAttribute('aria-expanded', 'true');
+      if (lines.length) OTVoice.arrive(OTVoice.scope(box, lines, box.querySelector('#answer-listen')));
+    };
   }
   // ゆびで かく・なぞる ための 面。host の 上に かさねる。画面の 向きが かわっても、かいた ものは のこす。
   function sketch(host) {
@@ -223,7 +199,7 @@
     return { clear() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height); ctx.restore(); } };
   }
   function sketchPad(root, host, note) {
-    const pad = sketch(host), p = el('p', 'self-note', `${note} <button type="button" class="link-btn" id="wipe">ぜんぶ けす</button>`);
+    const pad = sketch(host), p = el('p', 'self-note', `<span class="help">${rb(note)}</span> <button type="button" class="link-btn" id="wipe">ぜんぶ けす</button>`);
     host.after(p); p.querySelector('#wipe').onclick = pad.clear;
   }
   // 画面では 答え合わせを しない 問題（文で 答える・絵を かく など）。紙に ある 問題の 中身（ことばの わく・ひょう・かきだし）は、そのまま 見せる。
@@ -234,7 +210,7 @@
   function selfCheck(b, root) {
     const a = P.screenAnswer(b), fig = SELF_FIG[b.k] ? SELF_FIG[b.k](b) : '', example = a.kid.length || a.extra;
     // 子どもに 見せる 例が ない ときは、ボタンを 出さず、おうちの方むけの 説明（あれば）を はじめから 見せる。
-    root.innerHTML = `${fig ? `<div class="self-fig">${fig}</div>` : ''}<p class="self-note">こえに だして こたえても、かみに かいても いいよ。<br>${example ? 'おわったら、こたえの れいと くらべて みよう。' : a.free ? 'こたえは ひとつじゃ ないよ。おうちの ひとに はなして みよう。' : 'おわったら、おうちの ひとに みて もらおう。'}</p>
+    root.innerHTML = `${fig ? `<div class="self-fig">${fig}</div>` : ''}<p class="self-note help">${S.SELF.how}<br>${S.selfNote(a)}</p>
       ${example ? revealHTML(a) : a.adult.length ? `<div class="self-answer">${answerHTML(b, { kid: [], adult: a.adult, extra: '', free: false })}</div>` : ''}`;
     bindReveal(root, b, a);
     return { self: true, ready: () => true, correct: () => true, solve() {} };
@@ -252,19 +228,16 @@
     calc: (b, root, ch) => { root.innerHTML = P.K.calc.html(b); return numberFields(root, [...root.querySelectorAll('.ln:not(.grow)')], (b.rows || [b]).map(r => P.evalExpr(r.e)), ch); },
     ans(b, root, ch) {
       const rows = b.rows || [b];
-      if (!rows.every(r => isNum(r.a))) return selfCheck(b, root);
       root.innerHTML = P.K.ans.html(b);
       return numberFields(root, [...root.querySelectorAll('.ln')], rows.map(r => r.a), ch);
     },
     table(b, root, ch) {
       const blanks = b.rows.flat().filter(c => c && typeof c === 'object');
-      if (!blanks.every(c => isNum(c.a))) return selfCheck(b, root);
       root.innerHTML = P.K.table.html(b);
       return numberFields(root, [...root.querySelectorAll('td.blank')], blanks.map(c => c.a), ch);
     },
     fill(b, root, ch) {
       const answers = b.items.flatMap(i => String(i[1]).split('、'));
-      if (!answers.every(isNum) || answers.length !== b.items.map(i => i[0]).join('').split('__').length - 1) return selfCheck(b, root);
       root.innerHTML = P.K.fill.html(b);
       return numberFields(root, [...root.querySelectorAll('.bl i')], answers, ch);
     },
@@ -291,10 +264,9 @@
       const symButton = (pc, at, tap) => { const x = el('button', 'fld sym'); x.type = 'button'; x.setAttribute('aria-label', (at + 1) + 'ばんめの わく'); x.onclick = () => tap(x); pc.append(x); return x; };
       if (b.free) {
         // じぶんで もようを つくる：同じ プリントの ほかの もようで つかった かたちを、わくを おして ならべる。
-        const syms = b.opts || [...new Set(sheet.q.filter(x => x.k === 'pattern' && !x.free).flatMap(x => x.seq).filter(v => v !== '' && !isNum(v)))];
-        if (syms.length < 2) return selfCheck(b, root);
+        const syms = S.freeSymbols(b, sheet);
         const st = b.seq.map(() => -1), a = P.screenAnswer(b);
-        root.innerHTML = `${html}<p class="muted">わくを おすと、かたちが かわるよ。じぶんの きまりで ならべて みよう。</p>${revealHTML(a)}`;
+        root.innerHTML = `${html}${helpLine(HELP.patternFree)}${revealHTML(a)}`;
         cells().forEach((pc, i) => symButton(pc, i, x => { st[i] = st[i] + 1 === syms.length ? -1 : st[i] + 1; x.textContent = st[i] < 0 ? '' : syms[st[i]]; x.classList.toggle('is-filled', st[i] >= 0); }));
         bindReveal(root, b, a);
         return { self: true, ready: () => true, correct: () => true, solve() {} };
@@ -303,19 +275,20 @@
       if (b.seq.every(isNum)) return numberFields(root, cells(), blanks.map(i => b.seq[i]), ch);
       const opts = [...new Set(b.seq)], st = blanks.map(() => -1);
       const btns = cells().map((pc, k) => symButton(pc, blanks[k], x => { st[k] = (st[k] + 1) % opts.length; x.textContent = opts[st[k]]; x.classList.add('is-filled'); ch(); }));
-      root.append(el('p', 'muted', 'わくを おすと、かたちが かわるよ。'));
+      root.insertAdjacentHTML('beforeend', helpLine(HELP.pattern));
       return { ready: () => st.every(v => v >= 0), correct: () => st.every((v, k) => opts[v] === b.seq[blanks[k]]), solve: () => st.forEach((_, k) => { st[k] = opts.indexOf(b.seq[blanks[k]]); btns[k].textContent = opts[st[k]]; btns[k].classList.add('is-filled'); }) };
     },
     ox(b, root, ch) {
       const st = b.items.map(() => null);
-      root.innerHTML = `<div class="ox-list">${b.items.map((it, i) => `<div class="ox-row"><button type="button" class="fld sym" data-i="${i}" aria-label="○か ×を えらぶ"></button><span>${rb(it[0])}</span></div>`).join('')}</div><p class="muted">わくを おすと、○ → × と かわるよ。</p>`;
+      const no = S.numbered(b.items.map(it => it[0])) ? choiceNo : () => '';
+      root.innerHTML = `<div class="ox-list">${b.items.map((it, i) => `<div class="ox-row">${no(i)}<button type="button" class="fld sym" data-i="${i}" aria-label="○か ×を えらぶ"></button><span>${rb(it[0])}</span></div>`).join('')}</div>${helpLine(HELP.ox)}`;
       const paint = () => root.querySelectorAll('[data-i]').forEach((x, i) => { x.textContent = st[i] === null ? '' : st[i] ? '○' : '×'; x.classList.toggle('is-filled', st[i] !== null); });
       root.onclick = e => { const t = e.target.closest('[data-i]'); if (!t) return; const i = Number(t.dataset.i); st[i] = st[i] === true ? false : true; paint(); ch(); };
       return { ready: () => st.every(v => v !== null), correct: () => b.items.every((it, i) => Boolean(it[1]) === st[i]), solve: () => { b.items.forEach((it, i) => st[i] = Boolean(it[1])); paint(); } };
     },
     order(b, root, ch) {
       let st = b.items.map(() => 0);
-      root.innerHTML = `<div class="ox-list">${b.items.map((it, i) => `<div class="ox-row"><button type="button" class="fld sym" data-i="${i}" aria-label="じゅんばんを つける"></button><span>${rb(it[0])}</span></div>`).join('')}</div><p class="muted">さいしょに する ことから、じゅんに おそう。<button type="button" class="link-btn" id="redo">やりなおす</button></p>`;
+      root.innerHTML = `<div class="ox-list">${b.items.map((it, i) => `<div class="ox-row"><button type="button" class="fld sym" data-i="${i}" aria-label="じゅんばんを つける"></button><span>${rb(it[0])}</span></div>`).join('')}</div>${helpLine(HELP.order, '<button type="button" class="link-btn" id="redo">やりなおす</button>')}`;
       const paint = () => root.querySelectorAll('[data-i]').forEach((x, i) => { x.textContent = st[i] || ''; x.classList.toggle('is-filled', st[i] > 0); });
       root.onclick = e => {
         if (e.target.closest('#redo')) st = st.map(() => 0);
@@ -327,14 +300,15 @@
     pick(b, root, ch) {
       const free = b.a == null;   // どれを えらんでも よい 問題
       let st = -1;
-      root.innerHTML = `<div class="ot-choice-list">${b.opts.map((o, i) => `<button type="button" class="ot-choice-btn" data-i="${i}">${rb(o)}</button>`).join('')}</div>`;
+      const numbered = S.numbered(b.opts);
+      root.innerHTML = `<div class="ot-choice-list">${b.opts.map((o, i) => `<button type="button" class="ot-choice-btn${numbered ? ' is-numbered' : ''}" data-i="${i}">${numbered ? choiceNo(i) + `<span>${rb(o)}</span>` : rb(o)}</button>`).join('')}</div>`;
       const paint = () => root.querySelectorAll('[data-i]').forEach((x, i) => { x.classList.toggle('is-selected', i === st); x.setAttribute('aria-pressed', i === st); });
       root.onclick = e => { const t = e.target.closest('[data-i]'); if (!t) return; st = Number(t.dataset.i); paint(); ch(); };
       return { self: free, ready: () => st >= 0, correct: () => free || st === b.a, solve: () => { if (!free) { st = b.a; paint(); } } };
     },
     match(b, root, ch) {
       const st = b.l.map(() => -1); let cur = -1;
-      root.innerHTML = `<div class="match-play"><div>${b.l.map((x, i) => `<button type="button" class="ot-choice-btn" data-l="${i}"><b></b>${rb(x)}</button>`).join('')}</div><div>${b.r.map((x, i) => `<button type="button" class="ot-choice-btn" data-r="${i}"><b></b>${rb(x)}</button>`).join('')}</div></div><p class="muted">ひだりを おしてから、あう ものを みぎから えらぼう。</p>`;
+      root.innerHTML = `<div class="match-play"><div>${b.l.map((x, i) => `<button type="button" class="ot-choice-btn" data-l="${i}"><b></b>${rb(x)}</button>`).join('')}</div><div>${b.r.map((x, i) => `<button type="button" class="ot-choice-btn" data-r="${i}"><b></b>${rb(x)}</button>`).join('')}</div></div>${helpLine(HELP.match)}`;
       const paint = () => {
         root.querySelectorAll('[data-l]').forEach((x, i) => { x.classList.toggle('is-selected', i === cur); x.querySelector('b').textContent = st[i] >= 0 ? KANA[i] : ''; });
         root.querySelectorAll('[data-r]').forEach((x, i) => { const from = st.indexOf(i); x.querySelector('b').textContent = from >= 0 ? KANA[from] : ''; });
@@ -368,7 +342,7 @@
     maze(b, root, ch) {
       const R = b.g.length, C = b.g[0].length, sol = P.solveMaze(b)[0].map(p => p.join(','));
       let path = ['0,0'];
-      root.innerHTML = `<table class="maze m${C} maze-play"><tbody>${b.g.map((row, r) => '<tr>' + row.map((v, c) => `<td><button type="button" data-p="${r},${c}">${r === 0 && c === 0 ? '<small>スタート</small>' : r === R - 1 && c === C - 1 ? '<small>ゴール</small>' : ''}${v}</button></td>`).join('') + '</tr>').join('')}</tbody></table><p class="muted">スタートから、となりの ますを じゅんに おそう。とおった ますを おすと、そこまで もどるよ。</p>`;
+      root.innerHTML = `<table class="maze m${C} maze-play"><tbody>${b.g.map((row, r) => '<tr>' + row.map((v, c) => `<td><button type="button" data-p="${r},${c}">${r === 0 && c === 0 ? '<small>スタート</small>' : r === R - 1 && c === C - 1 ? '<small>ゴール</small>' : ''}${v}</button></td>`).join('') + '</tr>').join('')}</tbody></table>${helpLine(HELP.maze)}`;
       const paint = () => root.querySelectorAll('[data-p]').forEach(x => { x.classList.toggle('on', path.includes(x.dataset.p)); x.classList.toggle('last', path[path.length - 1] === x.dataset.p); });
       root.onclick = e => {
         const t = e.target.closest('[data-p]'); if (!t) return;
@@ -382,14 +356,14 @@
     },
     bingo(b, root, ch) {
       const flat = b.g.flat(), st = flat.map(() => false);
-      root.innerHTML = `<table class="tb bingo bingo-play"><tbody>${b.g.map((r, i) => '<tr>' + r.map((e, j) => `<td><button type="button" data-i="${i * r.length + j}">${P.fmtExpr(e)}</button></td>`).join('') + '</tr>').join('')}</tbody></table><p class="muted">こたえが ${b.target}に なる ますを ぜんぶ おそう。</p>`;
+      root.innerHTML = `<table class="tb bingo bingo-play"><tbody>${b.g.map((r, i) => '<tr>' + r.map((e, j) => `<td><button type="button" data-i="${i * r.length + j}">${P.fmtExpr(e)}</button></td>`).join('') + '</tr>').join('')}</tbody></table>${helpLine(HELP.bingo(b))}`;
       const paint = () => root.querySelectorAll('[data-i]').forEach((x, i) => x.classList.toggle('on', st[i]));
       root.onclick = e => { const t = e.target.closest('[data-i]'); if (!t) return; st[Number(t.dataset.i)] = !st[Number(t.dataset.i)]; paint(); ch(); };
       return { ready: () => st.some(Boolean), correct: () => flat.every((e, i) => (P.evalExpr(e) === b.target) === st[i]), solve: () => { flat.forEach((e, i) => st[i] = P.evalExpr(e) === b.target); paint(); } };
     },
     bars(b, root, ch) {
       const st = b.rows.map(() => 0);
-      root.innerHTML = `<div class="bars-play" style="--n:${b.cells}">${b.rows.map((r, i) => `<div class="bar-row"><b>${rb(r[0])}</b><div class="bar-cells">${Array.from({ length: b.cells }, (_, n) => `<button type="button" data-r="${i}" data-n="${n + 1}" aria-label="${plain(r[0])} ${n + 1}">${n + 1}</button>`).join('')}</div></div>`).join('')}</div><p class="muted">かずの ぶんだけ、ひだりから ますを おそう。</p>`;
+      root.innerHTML = `<div class="bars-play" style="--n:${b.cells}">${b.rows.map((r, i) => `<div class="bar-row"><b>${rb(r[0])}</b><div class="bar-cells">${Array.from({ length: b.cells }, (_, n) => `<button type="button" data-r="${i}" data-n="${n + 1}" aria-label="${plain(r[0])} ${n + 1}">${n + 1}</button>`).join('')}</div></div>`).join('')}</div>${helpLine(HELP.bars)}`;
       const paint = () => root.querySelectorAll('[data-r]').forEach(x => { const on = Number(x.dataset.n) <= st[Number(x.dataset.r)]; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
       root.onclick = e => { const t = e.target.closest('[data-r]'); if (!t) return; const r = Number(t.dataset.r), n = Number(t.dataset.n); st[r] = st[r] === n ? n - 1 : n; paint(); ch(); };
       return { ready: () => st.some(Boolean), correct: () => st.every((v, i) => v === b.rows[i][1]), solve: () => { b.rows.forEach((r, i) => st[i] = r[1]); paint(); } };
@@ -397,7 +371,7 @@
     // ---- 入学準備編から ふやした 型 ----
     diff(b, root, ch) {
       const C = b.a[0].length, want = P.diffCells(b).map(([r, c]) => r * C + c), st = new Set();
-      root.innerHTML = P.K.diff.html(b) + '<p class="muted">みぎの えで、ちがう ところを おそう。</p>';
+      root.innerHTML = P.K.diff.html(b) + helpLine(HELP.diff);
       const cells = [...root.querySelectorAll('figure:last-child td')];
       cells.forEach((td, i) => { td.innerHTML = `<button type="button" class="cell-btn" data-i="${i}" aria-label="${i + 1}ばんめの ます">${td.innerHTML}</button>`; });
       const paint = () => cells.forEach((td, i) => td.classList.toggle('mk', st.has(i)));
@@ -413,7 +387,7 @@
     },
     paint(b, root, ch) {
       const rows = b.rows || [b], st = rows.map(() => new Set());
-      root.innerHTML = P.K.paint.html(b) + '<p class="muted">○を おすと、いろが つくよ。もう いちど おすと、きえるよ。</p>';
+      root.innerHTML = P.K.paint.html(b) + helpLine(HELP.paint);
       [...root.querySelectorAll('.paint')].forEach((row, r) => [...row.querySelectorAll('i')].forEach((x, i) => {
         const btn = el('button', 'pdot'); btn.type = 'button'; btn.dataset.r = r; btn.dataset.i = i; btn.setAttribute('aria-label', `ひだりから ${i + 1}ばんめ`); x.replaceWith(btn);
       }));
@@ -427,7 +401,7 @@
     },
     dots(b, root, ch) {
       let n = 0;   // つないだ てんの かず
-      root.innerHTML = P.K.dots.html(b) + '<p class="muted">1から じゅんばんに、てんを おそう。<button type="button" class="link-btn" id="redo">やりなおす</button></p>';
+      root.innerHTML = P.K.dots.html(b) + helpLine(HELP.dots, '<button type="button" class="link-btn" id="redo">やりなおす</button>');
       const svg = root.querySelector('svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
       line.setAttribute('class', 'dl play'); svg.prepend(line);
       svg.querySelectorAll('[data-d]').forEach(g => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', (Number(g.dataset.d) + 1) + 'の てん'); });
@@ -454,7 +428,7 @@
     },
     road(b, root, ch) {
       const m = P.roadMaze(b), goal = (b.h - 1) + ',' + (b.w - 1); let path = ['0,0'];
-      root.innerHTML = `<div class="road play">${P.roadSVG(b, false)}</div><p class="muted">となりの ますを じゅんに おして、すすもう。とおった ますを おすと、そこまで もどるよ。</p>`;
+      root.innerHTML = `<div class="road play">${P.roadSVG(b, false)}</div>${helpLine(HELP.road)}`;
       const svg = root.querySelector('svg'), NS = 'http://www.w3.org/2000/svg', line = document.createElementNS(NS, 'polyline');
       line.setAttribute('class', 'rl'); svg.append(line);
       for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) {
@@ -481,14 +455,14 @@
     // なぞる 問題は、画面では ゆびで なぞる（答え合わせは しない）
     trace(b, root) {
       root.innerHTML = P.K.trace.html(b);
-      sketchPad(root, root.firstElementChild, `ゆびで なぞって みよう。かみの ${rb('[プリント|ぷりんと]')}では、えんぴつで かいてね。`);
+      sketchPad(root, root.firstElementChild, HELP.trace);
       return { self: true, ready: () => true, correct: () => true, solve() {} };
     },
     // えを かく 問題も、ゆびで かける（答え合わせは しない）
     draw(b, root) {
       const a = P.screenAnswer(b);
       root.innerHTML = `${P.K.draw.html(b)}${revealHTML(a)}`;
-      sketchPad(root, root.firstElementChild, 'ゆびで かいて みよう。かみに かいても いいよ。');
+      sketchPad(root, root.firstElementChild, HELP.draw);
       bindReveal(root, b, a);
       return { self: true, ready: () => true, correct: () => true, solve() {} };
     },
@@ -496,7 +470,7 @@
     sort(b, root, ch) {
       const st = b.bank.map(() => -1); let cur = 0;
       root.innerHTML = `<div class="sort-play"><div class="sort-bank"></div>${b.groups.map((g, j) => `<div class="sort-group"><button type="button" class="sort-into" data-g="${j}">${rb(g[0])}</button><div class="sort-in" data-in="${j}"></div></div>`).join('')}</div>
-        <p class="muted">いろの ついた ことばが はいる なかまを おそう。ことばを おすと、えらびなおせるよ。</p>`;
+        ${helpLine(HELP.sort)}`;
       const word = i => `<button type="button" class="sort-word${i === cur ? ' is-active' : ''}" data-w="${i}" aria-pressed="${i === cur}">${rb(b.bank[i])}</button>`;
       const paint = () => {
         root.querySelector('.sort-bank').innerHTML = b.bank.map((_, i) => st[i] < 0 ? word(i) : '').join('');
@@ -522,7 +496,7 @@
       const sum = r => st[r].reduce((t, i) => t + b.items[i][1], 0), key = r => st[r].slice().sort((x, y) => x - y).join(',');
       root.innerHTML = `<div class="combo-play">${st.map((_, r) => `<div class="combo-row" data-r="${r}"><button type="button" class="combo-no" aria-label="${r + 1}つめの かご">${P.CIRC[r]}</button><div class="combo-items"></div><span class="combo-sum"></span></div>`).join('')}</div>
         <div class="combo-shop">${b.items.map((it, i) => `<button type="button" class="ot-choice-btn" data-i="${i}">${rb(it[0])}<small>${it[1]}${unit}</small></button>`).join('')}</div>
-        <p class="muted">しなものを おすと、いろの ついた かごに はいるよ。かごの なかの しなものを おすと、もどせるよ。</p>`;
+        ${helpLine(HELP.combo)}`;
       const paint = () => root.querySelectorAll('.combo-row').forEach((row, r) => {
         row.classList.toggle('is-active', r === cur); row.classList.toggle('is-full', sum(r) === b.total); row.classList.toggle('is-over', sum(r) > b.total);
         row.querySelector('.combo-items').innerHTML = st[r].map((i, at) => `<button type="button" class="combo-chip" data-at="${at}" aria-label="${plain(b.items[i][0])}を もどす">${rb(b.items[i][0])}</button>`).join('');
@@ -539,7 +513,7 @@
       return {
         ready: () => st.every(x => x.length),
         correct: () => st.every((_, r) => sum(r) === b.total) && new Set(st.map((_, r) => key(r))).size === n,
-        why: () => st.some((_, r) => sum(r) !== b.total) ? `あわせて ${b.total}${unit}に なって いない かごが あるよ。` : 'おなじ かいかたの かごが あるよ。ちがう かいかたを さがして みよう。',
+        why: () => S.comboWhy(b)[st.some((_, r) => sum(r) !== b.total) ? 0 : 1],
         solve: () => { st = P.combos(b).slice(0, n).map(c => c.flatMap(([i, k]) => Array(k).fill(i))); cur = 0; paint(); }
       };
     },
@@ -550,7 +524,7 @@
     chain(b, root, ch) {
       const blanks = b.seq.map((w, i) => w == null ? i : -1).filter(i => i >= 0), st = blanks.map(() => -1); let cur = 0;
       root.innerHTML = `<div class="chain play">${b.seq.map((w, i) => `${i ? '<i>→</i>' : ''}${w == null ? `<button type="button" class="cb" data-b="${blanks.indexOf(i)}" aria-label="あいて いる わく"></button>` : `<span>${rb(w)}</span>`}`).join('')}</div>
-        <div class="ot-choice-list">${b.bank.map((w, i) => `<button type="button" class="ot-choice-btn" data-w="${i}">${rb(w)}</button>`).join('')}</div><p class="muted">あいて いる わくを おしてから、ことばを えらぼう。</p>`;
+        <div class="ot-choice-list">${b.bank.map((w, i) => `<button type="button" class="ot-choice-btn" data-w="${i}">${rb(w)}</button>`).join('')}</div>${helpLine(HELP.chain)}`;
       const paint = () => root.querySelectorAll('[data-b]').forEach((x, n) => { x.textContent = st[n] >= 0 ? plain(b.bank[st[n]]) : ''; x.classList.toggle('is-active', n === cur); x.classList.toggle('is-filled', st[n] >= 0); });
       root.onclick = e => {
         const box = e.target.closest('[data-b]'), word = e.target.closest('[data-w]');
@@ -563,64 +537,64 @@
       return { ready: () => st.every(v => v >= 0), correct: () => st.every((v, n) => b.bank[v] === b.a[n]), solve: () => { b.a.forEach((w, n) => st[n] = b.bank.indexOf(w)); paint(); } };
     }
   };
-  const PROMPT = { maze: 'きまりに あう マスを たどって、ゴールまで すすもう。', rooms: 'だれが どの へやに いるか、えらびましょう。' };
+  const PROMPT = S.PROMPT;
 
   /* ---------- 1まいを とく ---------- */
   // reportOnly：もう とけた プリントの「ほうこくタイム」だけを ひらく（ホームの きょうの カードから）
   function play(issue, index, reportOnly) {
-    stopVoice(); stopTalk();
     const list = P.flat(issue), e = list[index], s = e.s;
     const steps = s.q.filter(b => b.p || PROMPT[b.k]), figs = s.q.filter(b => !b.p && !PROMPT[b.k]);
     let pos = 0, helped = false, tries = 0, widget = null;
     const where = whereOf(e);
     try { localStorage.setItem(LAST, issue.id); } catch {}
     if (reportOnly && got(issue, index, e)) return report();
-    const story = s.s ? s.s.replace(/、\n/g, '、').split('\n').map(l => `<p class="ot-story-body">${rb(l)}</p>`).join('') : '';
+    const lines = S.storyLines(s), last = lines.length - 1;
     show(`<div class="ot-section-head"><span class="ot-eyebrow">${issue.label} ・ ${where}</span><button class="ot-ghost-btn" id="quit">いちらんに もどる</button></div>
       <div class="ot-play-grid sheet-play"><section class="ot-story-page ot-sheet" aria-label="おはなし"><h1 class="sheet-title">${rb(s.t)}</h1>
-      ${s.s && (recordedSheet(issue, index) || window.speechSynthesis) ? '<button class="ot-audio-btn" id="sheet-listen">▶ おはなしを きく</button>' : ''}
-      ${s.letter ? `<p class="ot-story-body">${rb(s.letter.to)}へ</p>` : ''}${story || `<p class="ot-story-body">${rb(s.lead || '')}</p>`}${s.letter ? `<p class="ot-story-body letter-from">${rb(s.letter.from)}より</p>` : ''}
-      ${figs.map(b => `<div class="fig-scroll">${(P.K[b.k] || P.K.text).html(b)}</div>`).join('')}</section>
+      ${OTVoice.buttonHTML('sheet-listen', 'おはなしを きく')}
+      ${lines.map((l, i) => `<p class="ot-story-body${s.letter && i === last ? ' letter-from' : ''}" data-line="${i}">${rb(l)}</p>`).join('')}
+      ${figs.map((b, i) => `<div class="fig-scroll" data-fig="${i}">${(P.K[b.k] || P.K.text).html(b)}</div>`).join('')}</section>
       <section class="solve ot-notebook-card ot-sheet" aria-label="もんだい"></section></div>`, '.sheet-title');
     app.querySelector('#quit').onclick = () => go([['issue', issue.id]]);
     softBreaks(app.querySelector('.ot-story-page'));
-    const listen = app.querySelector('#sheet-listen');
-    if (listen) listen.onclick = () => talk(plain((s.letter ? plain(s.letter.to) + 'へ。' : '') + s.s), listen, recordedSheet(issue, index) ? sheetAudioFile(issue, index) : null);
+    const story = OTVoice.scope(app.querySelector('.ot-story-page'), S.story(s), app.querySelector('#sheet-listen'));
     const solve = app.querySelector('.solve');
 
     function step() {
       const b = steps[pos];
       tries = 0;
       OhanashiUI.settle();   // つぎの もんだいに かわった すぐあとの タップは うけながす（2度おしで とばさない）
-      solve.innerHTML = `<div class="session-status">もんだい ${pos + 1} / ${steps.length}</div><h2 class="ot-step-heading" tabindex="-1">${rb(b.p || (b.label ? b.label + '　' : '') + PROMPT[b.k])}</h2>${issue.big && window.speechSynthesis ? '<button type="button" class="link-btn q-listen" id="q-listen" data-label="▶ もんだいを きく">▶ もんだいを きく</button>' : ''}
-        ${b.hint ? `<p class="muted">${rb(b.hint)}</p>` : ''}<div class="widget fig-scroll"></div><div class="actions"><button class="ot-primary-btn" id="sheet-check"></button></div>`;
+      solve.innerHTML = `<div class="q-head"><span class="session-status">もんだい ${pos + 1} / ${steps.length}</span>${OTVoice.buttonHTML('q-listen', 'もんだいを きく')}</div><h2 class="ot-step-heading" tabindex="-1">${rb(b.p || (b.label ? b.label + '　' : '') + PROMPT[b.k])}</h2>
+        ${b.hint ? `<p class="muted q-hint">${rb(b.hint)}</p>` : ''}<div class="widget fig-scroll"></div><div class="actions"><button class="ot-primary-btn" id="sheet-check"></button></div>`;
       const check = solve.querySelector('#sheet-check');
-      const qListen = solve.querySelector('#q-listen');
-      if (qListen) qListen.onclick = () => talk(plain(b.p || PROMPT[b.k]), qListen, null);
       const changed = () => { check.disabled = !widget.ready(); };
-      widget = (W[b.k] || selfCheck)(b, solve.querySelector('.widget'), changed, s);
+      widget = (S.modeOf(b, s) === 'self' ? selfCheck : W[b.k])(b, solve.querySelector('.widget'), changed, s);
       softBreaks(solve);
       window.OTPlay.widget = widget;
       check.textContent = widget.self ? (pos + 1 === steps.length ? 'できた！ おしまい' : 'できた！ つぎへ') : 'これにする';
       check.onclick = () => widget.self ? next() : grade(b);
       changed();
       if (pos) solve.querySelector('h2').focus({ preventScroll: true });
+      OTVoice.arrive(pos ? null : story, OTVoice.scope(solve, S.question(b, s), solve.querySelector('#q-listen')));
     }
     function grade(b) {
       const ok = widget.correct();
+      OTVoice.stop();
       if (ok) playCorrectChime(); else { helped = true; tries++; }
+      const why = widget.why ? widget.why() : S.RETRY[tries >= 2 ? 1 : 0];
       const dialog = el('dialog', 'ot-modal-card');
       dialog.setAttribute('aria-labelledby', 'sheet-feedback');
       dialog.innerHTML = `<div class="ot-stamp-badge ${ok ? 'ot-stamp-badge--ok' : 'ot-stamp-badge--retry'}" aria-hidden="true">${ok ? '✓' : '↻'}</div>
-        <h2 id="sheet-feedback">${ok ? 'せいかい！' : 'もう いちど かんがえて みよう'}</h2>
-        ${ok ? `<div class="sheet-answer">${answerHTML(b)}</div>` : `<p>${widget.why ? widget.why() : tries >= 2 ? 'むずかしい ときは、こたえを みて たしかめても いいよ。' : 'おはなしを もう いちど よんで、たしかめて みよう。'}</p>`}
+        <h2 id="sheet-feedback">${ok ? S.TITLE.ok : S.TITLE.again}</h2>
+        ${OTVoice.buttonHTML('dialog-listen', 'きく')}
+        ${ok ? `<div class="sheet-answer">${answerHTML(b)}</div>` : `<p class="retry-why">${rb(why)}</p>`}
         <div class="dialog-actions"><button class="ot-primary-btn" value="go" autofocus>${ok ? (pos + 1 === steps.length ? 'おしまい' : 'つぎの もんだいへ') : 'もう いちど やってみる'}</button>
         ${!ok && tries >= 2 ? '<button class="ot-ghost-btn" value="show">こたえを みる</button>' : ''}</div>`;
       app.append(dialog);
       softBreaks(dialog);
       dialog.onclick = ev => { const t = ev.target.closest('button[value]'); if (t) dialog.close(t.value); };
       dialog.onclose = () => {
-        const how = dialog.returnValue; dialog.remove();
+        const how = dialog.returnValue; OTVoice.stop(); dialog.remove();
         if (ok && how === 'go') next();
         else if (how === 'show') { widget.solve(); solve.querySelector('#sheet-check').disabled = false; }
       };
@@ -628,9 +602,10 @@
       dialog.showModal();
       dialog.scrollTop = 0;   // こたえが 長い とき、ボタンに あわせて 下まで おくられて しまうので、上から 見せる
       OhanashiUI.playStampAnimation(dialog.querySelector('.ot-stamp-badge'));
+      OTVoice.arrive(OTVoice.scope(dialog, S.sheetDialog(b, ok, why), dialog.querySelector('#dialog-listen')));
     }
     function next() {
-      stopTalk();
+      OTVoice.stop();
       if (++pos < steps.length) return step();
       rec = load();
       const key = sid(issue, index);
@@ -643,7 +618,7 @@
       const key = sid(issue, index), talk = P.talkOf(s, index + 2);
       const more = list.findIndex((x, i) => i > index && !got(issue, i, x));
       show(`<section class="ot-result-card report-card"><img class="ot-result-illust ot-illust" src="assets/result-cat.webp" width="420" height="546" alt=""><div class="ot-eyebrow">ちょうさ おしまい！</div>
-        <h1>${rb(s.t)}</h1><p>さいごまで よく かんがえたね。つぎは、たんていの ほうこくだよ。</p>
+        <h1>${rb(s.t)}</h1>${OTVoice.buttonHTML('report-listen', 'きく')}<p class="page-lead">${S.LEAD.report}</p>
         <div class="report-box"><span class="report-label">ほうこくタイム</span><p class="report-mission">${rb(talk.report)}</p></div>
         <div class="report-parent"></div>
         <div class="actions">${more >= 0 ? '<button class="ot-primary-btn" id="sheet-next">つぎの おはなしへ</button>' : ''}<button class="ot-ghost-btn" id="sheet-list">おはなしを えらぶ</button></div></section>`);
@@ -685,9 +660,9 @@
       paint();
       if (more >= 0) app.querySelector('#sheet-next').onclick = () => go(sheetRoute(issue, more));
       app.querySelector('#sheet-list').onclick = () => go([['issue', issue.id]]);
+      OTVoice.arrive(OTVoice.scope(app, S.sheetReport(s, index + 2), app.querySelector('#report-listen')));
     }
     step();
   }
-  window.addEventListener('pagehide', stopTalk);
   window.OTPlay = { play, issuePage, W, todaySheet };
 })();

@@ -1,5 +1,5 @@
 let chimeContext;
-function playCorrectChime(){try{chimeContext ||= new (window.AudioContext||window.webkitAudioContext)();const ctx=chimeContext;ctx.resume();const start=ctx.currentTime+.02;[880,1174.66].forEach((frequency,i)=>{const tone=ctx.createOscillator(),volume=ctx.createGain();tone.type='sine';tone.frequency.value=frequency;const time=start+i*.18;volume.gain.setValueAtTime(0,time);volume.gain.linearRampToValueAtTime(.13,time+.012);volume.gain.exponentialRampToValueAtTime(.001,time+.36);tone.connect(volume);volume.connect(ctx.destination);tone.start(time);tone.stop(time+.38)})}catch{}}
+function playCorrectChime(){OTVoice.hold(620);try{chimeContext ||= new (window.AudioContext||window.webkitAudioContext)();const ctx=chimeContext;ctx.resume();const start=ctx.currentTime+.02;[880,1174.66].forEach((frequency,i)=>{const tone=ctx.createOscillator(),volume=ctx.createGain();tone.type='sine';tone.frequency.value=frequency;const time=start+i*.18;volume.gain.setValueAtTime(0,time);volume.gain.linearRampToValueAtTime(.13,time+.012);volume.gain.exponentialRampToValueAtTime(.001,time+.36);tone.connect(volume);volume.connect(ctx.destination);tone.start(time);tone.stop(time+.38)})}catch{}}
 
 const app = document.querySelector('#app');
 const storageKey = 'storyDetectiveV2';
@@ -97,6 +97,7 @@ window.addEventListener('popstate', () => {
 try { history.scrollRestoration = 'manual'; } catch {}
 
 function show(html, focusSelector) {
+  OTVoice.leave();
   app.innerHTML = html;
   addRuby(app);
   OhanashiUI.playViewTransition(app);
@@ -124,17 +125,16 @@ function wazaStrip() {
 }
 
 function home() {
-  stopVoice();
   const next = nextQuestions(saved, lastSet);
   const started = lastSet !== null || Object.keys(saved).length > 0;
   show(`<section class="ot-hero"><div class="cover-copy"><div class="ot-eyebrow">小１の 文章題</div>
     <h1 class="ot-hero-title">おはなしの中に、<br>ヒントがある。</h1><p class="ot-hero-sub">おはなしをよんで、式をつくろう。</p>
-    <button class="ot-primary-btn" id="start">${!next.length ? 'もう一度 あそぶ' : started ? 'つづきから はじめる' : '５問から はじめる'}</button>
+    <div class="cover-actions"><button class="ot-primary-btn" id="start">${!next.length ? 'もう一度 あそぶ' : started ? 'つづきから はじめる' : '５問から はじめる'}</button>${OTVoice.buttonHTML('home-listen', '聞く')}</div>
     ${next.length && started ? `<p class="cover-resume">つぎは レベル ${questions[next[0]].level} の ${next.length}問</p>` : ''}</div>
     <div class="ot-hero-visual"><img class="ot-illust" src="assets/hero-cat.webp" width="720" height="540" decoding="async" alt="チェックのぼうしをかぶり、虫めがねをのぞくねこの探偵"></div></section>
     ${wazaStrip()}
     ${window.sheetTodayCard ? sheetTodayCard() : ''}
-    <div class="ot-section-head"><h2>レベルを えらぶ</h2><span class="muted">全５レベル · 50問</span></div>
+    <div class="ot-section-head level-head"><h2>レベルを えらぶ</h2><span class="muted">全５レベル · 50問</span></div>
     <div class="ot-level-grid">${levels.map((name, i) => card('level', i + 1, 'レベル ' + (i + 1), name, sessions(i + 1).flat())).join('')}</div>
     ${window.sheetHomeSection ? sheetHomeSection() : ''}
     <a class="print-banner" href="print.html"><span class="ot-level-badge">プリント</span>
@@ -143,20 +143,21 @@ function home() {
   app.querySelector('#start').onclick = () => { const ids = next.length ? next : sessions(1)[0]; go([['level', questions[ids[0]].level], ['quiz', ids]]); };
   app.querySelectorAll('[data-level]').forEach(b => b.onclick = () => go([['level', Number(b.dataset.level)]]));
   window.bindSheetHome?.(app);
+  // はじめの 画面は、「よみあげ」が オンでも 自動では 読まない（ひらいた すぐは、ブラウザが 音を とめる）。
+  OTVoice.scope(app, OTSpeech.homePage({ today: '', issues: [], ...window.sheetHomeVoice?.(), levels }), app.querySelector('#home-listen')).auto = false;
 }
 
 function chooseLevel(level) {
-  stopVoice();
   const sets = sessions(level);
   show(`<div class="ot-section-head"><span class="ot-eyebrow">レベル ${level} / ${sets.flat().length}問</span><button class="ot-ghost-btn" id="level-back">もどる</button></div>
-    <h1 class="level-heading">${levels[level - 1]}</h1><p>チャレンジを えらぼう。とけた 問題も、もう一度 あそべるよ。</p>
+    <div class="q-head"><h1 class="level-heading">${levels[level - 1]}</h1>${OTVoice.buttonHTML('list-listen', '聞く')}</div><p class="page-lead">${OTSpeech.LEAD.level}</p>
     <div class="ot-level-grid session-grid">${sets.map((ids, i) => card('session', i, 'おはなし ' + (5*i+1) + '〜' + (5*i+ids.length), 'チャレンジ ' + (i+1), ids, level)).join('')}</div>`);
   app.querySelector('#level-back').onclick = () => go([]);
   app.querySelectorAll('[data-session]').forEach(b => b.onclick = () => go([['level', level], ['quiz', sets[Number(b.dataset.session)]]]));
+  OTVoice.arrive(OTVoice.scope(app, OTSpeech.listPage(OTSpeech.mark(levels[level - 1]), 'level', sets.map((ids, i) => ['チャレンジ ' + (i + 1), `[data-session="${i}"] .ot-level-name`])), app.querySelector('#list-listen')));
 }
 
 function start(ids) {
-  stopVoice();
   const set = sessions(questions[ids[0]].level).find(group => group.includes(ids[0]));
   lastSet = String(set[0]);
   try { localStorage.setItem(lastSetKey, lastSet); } catch {}
@@ -177,34 +178,33 @@ function newQuestion() {
     <div class="session-status">${pos+1}問目 / ${sequence.length}問</div>
     <div class="ot-progress-track ot-play-progress" aria-hidden="true"><div class="ot-progress-fill" style="width:${(pos+1)/sequence.length*100}%"></div></div>
     <div class="ot-play-grid"><section class="ot-story-page" aria-label="おはなし">
-    <button class="ot-audio-btn" id="listen"></button><span role="status" id="voice-status"></span>
-    ${q.t.split('\n').map((line,i,lines) => `<p class="${i === lines.length-1 ? 'ot-story-question' : 'ot-story-body'}">${line}</p>`).join('')}</section>
+    ${OTVoice.buttonHTML('listen', 'おはなしを聞く')}
+    ${q.t.split('\n').map((line,i,lines) => `<p class="${i === lines.length-1 ? 'ot-story-question' : 'ot-story-body'}" data-line="${i}">${line}</p>`).join('')}</section>
     <section class="solve ot-notebook-card" aria-label="問題"></section></div>`, '.session-status');
   app.querySelector('#quit').onclick = () => go([['level', q.level]]);
-  app.querySelector('#listen').onclick = listen;
-  refreshVoiceButton();
-  renderStep();
+  renderStep(OTVoice.scope(app.querySelector('.ot-story-page'), OTSpeech.wordStory(q), app.querySelector('#listen')));
 }
 
 const stepNames = ['何を求める？', '式をつくる', '答えを見つける'];
-function renderStep() {
+// story：あたらしい おはなしの とき、「よみあげ」が オンなら おはなしから 続けて 読む
+function renderStep(story) {
   const solve = app.querySelector('.solve');
   const q = questions[sequence[pos]];
   let task;
   if (step === 0) {
-    task = `<div class="ot-choice-list">${q.ask.map((s,i) => `<button class="ot-choice-btn" data-choice="${i}">${s}</button>`).join('')}</div>`;
+    task = `<div class="ot-choice-list">${q.ask.map((s,i) => `<button class="ot-choice-btn is-numbered" data-choice="${i}"><b class="choice-no">${i+1}</b><span>${s}</span></button>`).join('')}</div>`;
   } else if (step === 1) {
     const pieces = [...new Set([...expectedFormula(q).filter(Number.isInteger), ...(q.extra || [])])].sort((a,b) => a-b);
-    task = `<p class="muted">わくに 入れる 数字や 記号を えらぼう。</p>
+    task = `<p class="muted help-1">${OTSpeech.WORD_HELP[0]}</p>
       <div class="ot-formula-bar formula-input" style="--slots:${formula.length}">${formula.map((_,i) => `<button class="ot-formula-slot" data-slot="${i}"></button>`).join('')}<span>＝ ？</span></div>
       <div class="ot-tile-grid">${[...pieces, '＋', '−'].map(v => `<button class="ot-tile-btn ${typeof v === 'string' ? 'ot-tile-btn--op' : ''}" data-piece="${v}">${v}</button>`).join('')}</div>
-      <p class="muted">同じ 数字も 使えるよ。わくを おすと 入れなおせるよ。</p>`;
+      <p class="muted help-2">${OTSpeech.WORD_HELP[1]}</p>`;
   } else {
     task = `<div class="ot-formula-bar">${formula.join(' ')} ＝ ？</div><div class="ot-numpad">
       ${Array.from({length:q.level >= 3 ? 21 : 11}, (_,i) => `<button class="ot-tile-btn" data-choice="${i}">${i}</button>`).join('')}</div>`;
   }
   solve.innerHTML = `<div class="ot-step-tabs">${stepNames.map((s,i) => `<span class="ot-step-tab ${i === step ? 'is-active' : i < step ? 'is-done' : ''}" ${i === step ? 'aria-current="step"' : ''}>${['①','②','③'][i]} <span class="step-full">${s}</span><span class="step-short">${['なにを？','式','答え'][i]}</span></span>`).join('')}</div>
-    <h2 class="ot-step-heading" tabindex="-1">${['何を 答えれば いいかな？','おはなしから 式をつくろう','答えは いくつ？'][step]}</h2>
+    <div class="q-head"><h2 class="ot-step-heading" tabindex="-1">${OTSpeech.ASK[step]}</h2>${OTVoice.buttonHTML('q-listen', '問題を聞く')}</div>
     ${task}<div class="actions"><button class="ot-primary-btn" id="check">これにする</button>
     ${step === 2 ? '<button class="ot-ghost-btn" id="back-formula">式から 考える</button>' : ''}</div>`;
   addRuby(solve);
@@ -223,6 +223,7 @@ function renderStep() {
     if (b.disabled) solve.querySelector('[data-piece]:not(:disabled)')?.focus({preventScroll:true});
   };
   syncControls();
+  OTVoice.arrive(story, OTVoice.scope(solve, OTSpeech.wordStep(q, step, formula), solve.querySelector('#q-listen')));
 }
 
 function syncControls() {
@@ -255,6 +256,7 @@ function nextLabel() {
 }
 
 function changeStep(next) {
+  OTVoice.stop();
   step = next;
   selected = null;
   renderStep();
@@ -262,7 +264,6 @@ function changeStep(next) {
 }
 
 function advance() {
-  stopVoice();
   results.push({helped});
   pos++;
   if (pos < sequence.length) newQuestion();
@@ -272,8 +273,7 @@ function advance() {
 function checkAnswer() {
   const q = questions[sequence[pos]];
   const correct = step === 0 ? selected === q.target : step === 1 ? validFormula(q, formula) : selected === q.a;
-  stopVoice();
-  refreshVoiceButton();
+  OTVoice.stop();
   if (correct) playCorrectChime();
   else helped = true;
   if (correct && step === 2) {
@@ -281,15 +281,14 @@ function checkAnswer() {
     recordAnswer();
     syncControls();
   }
-  const detail = correct
-    ? [q.why, q.ex + ' 式は ' + formula.join(' ') + ' です。', formula.join(' ') + ' ＝ ' + q.a + '。 ' + q.why][step]
-    : ['最後の 文を よんでみよう。 ' + q.why, q.ex, 'つくった 式を 見て、もう一度 かぞえてみよう。'][step];
+  const lines = OTSpeech.wordFeedback(q, step, formula, correct), {TITLE} = OTSpeech;
   const dialog = document.createElement('dialog');
   dialog.className = 'ot-modal-card';
   dialog.setAttribute('aria-labelledby', 'feedback-title');
   dialog.innerHTML = `<div class="ot-stamp-badge ${correct ? 'ot-stamp-badge--ok' : 'ot-stamp-badge--retry'}" aria-hidden="true">${correct ? '✓' : '↻'}</div>
-    <h2 id="feedback-title">${correct ? (step === 2 ? '見つけたね！' : '手がかりが 見つかった！') : 'もう一度 考えてみよう'}</h2>
-    <p>${detail}</p>${correct && step === 2 && q.talk ? `<p class="talk-prompt"><strong>はなして みよう</strong>${q.talk}</p>` : ''}<div class="dialog-actions"><button class="ot-primary-btn" id="dialog-primary" autofocus>${correct ? (step === 2 ? nextLabel() : 'つぎの 手がかりへ') : 'もう一度 考える'}</button>
+    <h2 id="feedback-title">${correct ? (step === 2 ? TITLE.done : TITLE.step) : TITLE.retry}</h2>
+    ${OTVoice.buttonHTML('dialog-listen', '聞く')}
+    <p>${lines.map((text, i) => `<span data-line="${i}">${text}</span>`).join(' ')}</p>${correct && step === 2 && q.talk ? `<p class="talk-prompt"><strong>はなして みよう</strong><span>${q.talk}</span></p>` : ''}<div class="dialog-actions"><button class="ot-primary-btn" id="dialog-primary" autofocus>${correct ? (step === 2 ? nextLabel() : 'つぎの 手がかりへ') : 'もう一度 考える'}</button>
     ${correct ? '<button class="ot-ghost-btn" id="review">おはなしを 見る</button>' : ''}</div>`;
   app.append(dialog);
   addRuby(dialog);
@@ -303,6 +302,7 @@ function checkAnswer() {
   }
   dialog.onclose = () => {
     const next = dialog.returnValue === 'next';
+    OTVoice.stop();
     dialog.remove();
     if (next && correct) step === 2 ? advance() : changeStep(step + 1);
     else app.querySelector('#check')?.focus({preventScroll:true});
@@ -314,15 +314,17 @@ function checkAnswer() {
   dialog.showModal();
   dialog.scrollTop = 0;   // ひくい 画面で 中身が 長い とき、ボタンに あわせて 下まで おくられないように、見出しから 見せる
   OhanashiUI.playStampAnimation(dialog.querySelector('.ot-stamp-badge'));
+  OTVoice.arrive(OTVoice.scope(dialog, OTSpeech.wordDialog(q, step, formula, correct), dialog.querySelector('#dialog-listen')));
 }
 
 function finish() {
   const level = questions[sequence[0]].level;
   const next = nextQuestions(saved, lastSet);
   show(`<section class="ot-result-card"><img class="ot-result-illust ot-illust" src="assets/result-cat.webp" width="420" height="546" alt=""><div class="ot-eyebrow">調査 おしまい！</div><h1>おはなしのヒント、<br>見つけられたね。</h1>
+    ${OTVoice.buttonHTML('report-listen', '聞く')}
     <div class="score">${results.length}問</div><p>最後まで 考えた おはなしの数</p>
     <div class="ot-result-stats"><div class="ot-stat-box">そのまま 見つけた<br>${results.filter(r=>!r.helped).length}問</div><div class="ot-stat-box">考えなおして 見つけた<br>${results.filter(r=>r.helped).length}問</div></div>
-    <div class="report-box"><span class="report-label">ほうこくタイム</span><p class="report-mission">きょうの おはなしから １つ えらんで、どうして その 式に したかを おうちの 人に はなそう。</p></div>
+    <div class="report-box"><span class="report-label">ほうこくタイム</span><p class="report-mission">${OTSpeech.WORD_REPORT}</p></div>
     <div class="report-parent"></div>
     <div class="actions">${next.length ? '<button class="ot-primary-btn" id="continue">つぎの チャレンジへ</button>' : ''}
     <button class="ot-ghost-btn" id="again">おはなしを えらぶ</button></div></section>`);
@@ -331,10 +333,11 @@ function finish() {
     <p class="ask-text">「${results.some(r => r.helped) ? '考えなおして見つけたのは、どのお話？ どこで気がついたの？' : 'いちばん むずかしかったのは、どのお話？ どうやって考えたの？'}」</p>`;
   if (next.length) app.querySelector('#continue').onclick = () => go([['level', questions[next[0]].level], ['quiz', next]]);
   app.querySelector('#again').onclick = () => go([['level', level]]);
+  OTVoice.arrive(OTVoice.scope(app, OTSpeech.wordReport(), app.querySelector('#report-listen')));
 }
 
 function parents() {
-  stopVoice();
+  OTVoice.leave();
   const waza = window.OTPrint?.WAZA || [];
   const role = ['お話のどこに何が書いてあるかを見つけます。', '絵や表、式にして、すじ道を立てます。', 'どう考えたかを、おうちの方に話します。'];
   app.innerHTML = `<article class="ot-parent-article"><h1 tabindex="-1">おうちの方へ</h1><div class="note">
@@ -358,7 +361,9 @@ function parents() {
     <h2>よんで かんがえる</h2><p>プリントと同じお話を、画面で１問ずつ解けます。○×、順番、線つなぎ、表、時計、推理、数の迷路などは、その場で答え合わせをします。文で答える問題は、答えの例を見て、お子さんと一緒に確かめてください。</p>
     <p>１まい終わると「ほうこくタイム」になります。お題にそってお子さんの話を聞き、「きょうの ひとこと」をたずねたら、サインをおしてください。はなまるがつきます。ホームの「きょうの ちょうさ」からは、つづきの１まいをすぐに始められます。</p>
     <h2>印刷して使うプリント</h2><p>紙に書いて取り組めるプリントを、月ごとに28まい用意しています。文章題のほか、読みとり・表・時計・推理パズルも入っています。どのプリントの下にも、お子さんの「ほうこく」のお題と、おうちの方の「きょうの ひとこと」をのせました。<a href="print.html">プリントの一覧</a>から、A4のPDFと「解答例・声かけガイド」をダウンロードできます。ガイドには、ほめどころや、お子さんの「なんで？」に答えるための豆知識も入っています。</p>
-    <h2>読み聞かせ</h2><p>「おはなしを聞く」で問題文の録音を再生します。録音を読みこめないときは、ブラウザの日本語読み上げに切りかえます（使える音声は端末によって異なります）。</p>
+    <h2>読み上げ</h2><p>文字を読むのがまだむずかしいお子さんも、耳で聞いて取り組めます。お話、問題、答えの選択肢、答え合わせ、ほうこくのお題に「聞く」ボタンがあり、読んでいるところに色がつきます。選択肢には番号がついていて、「1番、…」と読みます。</p>
+    <p>画面の上の<strong>「よみあげ」をオン</strong>にすると、新しい問題が出るたびに自動で読みます。文や選択肢、数字のボタンをさわると、そこだけを読みます。オンかオフかは、この端末に残ります。</p>
+    <p>録音がまだない文と、録音を読みこめないときは、端末の日本語音声で読みます（声は端末によってちがい、読みまちがえることがあります）。</p>
     <h2>この端末の記録</h2><p id="record-count" role="status"></p><p class="muted">答えに正解すると、このブラウザに記録します。「そのまま見つけた」は３段階を通して誤答がなかった問題です。記録はこの端末の中だけに保存され、外には送られません。</p>
     <button class="ot-ghost-btn" id="clear">記録を消す</button></div><div class="actions"><button id="return" class="ot-primary-btn">もどる</button></div></article>`;
   OhanashiUI.playViewTransition(app);

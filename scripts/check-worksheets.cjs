@@ -160,10 +160,4 @@ for (const issue of P.ISSUES) {
     if (s.rev != null) assert.ok(Number.isInteger(s.rev) && s.rev > 1, at + ' rev は 2いじょうの 整数（中身を 入れかえた プリントに つける）');
   }
 }
-// おはなしの録音：一覧にあるものは ファイルがあり、録音したときと 文が同じであること（文を直したら録音しなおす）
-const N = require('./narration.cjs'), manifest = N.readManifest();
-for (const [key, fp] of Object.entries(manifest)) {
-  assert.ok(fs.existsSync(path.join(__dirname, '..', N.fileOf(key))), key + ' の録音ファイルがない');
-  assert.equal(fp, N.fingerprint(N.textOf(key)), key + ' の文が録音したときと変わっている。録音しなおすか、node scripts/narration.cjs manifest で一覧から外す');
-}
-console.log(`${P.ISSUES.length}号・${sheets}まい・${blocks}ブロックの式、答え、パズルの一意性、ふりがなを確認しました。画面の こたえは ${steps}もん（うち、おうちの方むけの 説明つき ${forParent}もん）。ほうこく・きょうの ひとことを 書いたのは ${talks}/${sheets} まい。おはなしの録音は ${Object.keys(manifest).length}/${N.sheetKeys().length} まい。`);
+console.log(`${P.ISSUES.length}号・${sheets}まい・${blocks}ブロックの式、答え、パズルの一意性、ふりがなを確認しました。画面の こたえは ${steps}もん（うち、おうちの方むけの 説明つき ${forParent}もん）。ほうこく・きょうの ひとことを 書いたのは ${talks}/${sheets} まい。`);

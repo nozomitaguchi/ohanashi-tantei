@@ -412,7 +412,7 @@ tr.is-reading{box-shadow:none}
 .voice-toggle[aria-pressed="true"] .wave{opacity:1}
 @media(hover:hover){.voice-toggle:hover{border-color:var(--ot-ink)}}
 /* よみあげの 切りかえを 知らせる ひとこと（画面の 下に 4びょう） */
-.voice-note{position:fixed;z-index:60;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(30rem,calc(100vw - 32px));margin:0;padding:10px 20px;border-radius:var(--ot-radius-md);background:var(--ot-ink);color:#fff;font:700 .98rem/1.9 var(--ot-font-display);text-align:center;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .2s,transform .2s var(--ot-ease)}
+.voice-note{position:fixed;z-index:60;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(40rem,calc(100vw - 32px));margin:0;padding:10px 20px;border-radius:var(--ot-radius-md);background:var(--ot-ink);color:#fff;font:700 .98rem/1.9 var(--ot-font-display);text-align:center;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .2s,transform .2s var(--ot-ease);word-break:keep-all;overflow-wrap:anywhere}
 .voice-note.is-on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){
   .ot-header-inner{gap:8px}

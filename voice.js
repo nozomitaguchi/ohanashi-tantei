@@ -18,7 +18,7 @@
   const GAP = 420, AFTER_NUMBER = 90;             // 文と 文の あいだ、「1ばん」と 選択肢の あいだ（ミリ秒）
   const player = new Audio();                     // 1つを 使いまわす（iPhone・iPad は、指で おした ときに 鳴らした ものだけが、あとから じぶんで 鳴らせる）
   player.preload = 'auto';
-  let scopes = [], run = null, auto = false, primed = false, unlocked = false, holdUntil = 0;
+  let scopes = [], run = null, note = null, auto = false, primed = false, unlocked = false, holdUntil = 0;
   const explained = new Set();                    // 自動で 読む ときに、もう 読んだ 使いかたの 説明
   try { auto = localStorage.getItem(KEY) === '1'; } catch {}
 
@@ -49,7 +49,7 @@
     unmark();
     scopes.forEach(paintButton);
   }
-  function leave() { stop(); scopes = []; }
+  function leave() { stop(); scopes = []; note?.classList.remove('is-on'); }
   // scope を 順に 読む。automatic：「よみあげ」で 自動で 読む とき（同じ 使いかたの 説明は 1回だけ）
   function read(list, automatic) {
     stop();
@@ -186,7 +186,7 @@
   });
 
   // ひとこと（よみあげの 切りかえ・読めなかった とき）を、画面の 下に 少しの あいだ 出す
-  let note = null, noteTimer = 0;
+  let noteTimer = 0;
   function tell(text) {
     if (!note) { note = document.createElement('p'); note.className = 'voice-note'; note.setAttribute('role', 'status'); }
     (document.querySelector('dialog[open]') || document.body).append(note);

@@ -1,6 +1,6 @@
 /* おはなし探偵 — よみあげの 台本
  * 画面に 出て いる ことばを、声に 出して 読む 文に なおす。もじを 読むのが むずかしい 子も、耳で きいて とけるように する。
- * ブラウザ（voice.js・play.js・app.js）と Node（scripts/narration.cjs・check-voice.cjs）の 両方で 使うので、画面の DOM には さわらない。
+ * ブラウザ（voice.js・play.js・app.js）と Node（scripts/voice/lines.cjs・check-voice.cjs）の 両方で 使うので、画面の DOM には さわらない。
  *
  * 文の 形は 3つ ある。
  *   しるしつき … プリントの データと 同じ 書きかた（[漢字|よみ]、{アイコン}、__）。画面の 文は まず この 形に そろえる。
@@ -52,7 +52,7 @@
       }
       case 'じ': return n % 10 === 4 && n < 10 ? 'よじ' : n === 7 ? 'しちじ' : n === 9 ? 'くじ' : plainForm;
       case 'がつ': return { 4: 'しがつ', 7: 'しちがつ', 9: 'くがつ' }[n] || plainForm;
-      case 'にん': return { 1: 'ひとり', 2: 'ふたり', 4: 'よにん', 7: 'ななにん', 9: 'きゅうにん', 14: 'じゅうよにん' }[n] || plainForm;
+      case 'にん': return n === 1 ? 'ひとり' : n === 2 ? 'ふたり' : n % 10 === 4 ? kanaNumber(n).replace(/よん$/, 'よ') + c : plainForm;
       case 'つぶ': return n === 1 ? 'ひとつぶ' : n === 2 ? 'ふたつぶ' : n % 10 === 0 && sokuon(n) ? sokuon(n) + 'つぶ' : plainForm;
       case 'つぶん': return counted(n, 'つ') + 'ぶん';   // 花 3つぶん
       case 'マス': case 'ます': return ({ 1: 'ひと', 2: 'ふた' }[n] || kanaNumber(n)) + c;
@@ -60,7 +60,9 @@
       case 'にち': return counted(n, 'か') || plainForm;   // 4日（よっか）・7日（なのか）。1日は いちにち（「3月1日」だけ ついたち）
       case 'つ': return { 1: 'ひとつ', 2: 'ふたつ', 3: 'みっつ', 4: 'よっつ', 5: 'いつつ', 6: 'むっつ', 7: 'ななつ', 8: 'やっつ', 9: 'ここのつ', 10: 'とお' }[n] || plainForm;
       case 'きれ': return n === 1 ? 'ひときれ' : n === 2 ? 'ふたきれ' : n === 4 ? 'よきれ' : plainForm;
-      case 'ねん': case 'ねんせい': case 'ねんかん': case 'まい': case 'わ': case 'ページ': case 'えん': case 'くみ': case 'れつ':
+      case 'ねん': case 'ねんせい': case 'ねんかん': case 'えん':   // 4ねん・4えん・14えん は「よ」
+        return n % 10 === 4 ? kanaNumber(n).replace(/よん$/, 'よ') + c : plainForm;
+      case 'まい': case 'わ': case 'ページ': case 'くみ': case 'れつ':
       case 'だん': case 'だんめ': case 'ばん': case 'ばんめ': case 'りょう': case 'もん':
         return plainForm;
       default: return null;
@@ -301,13 +303,14 @@
   // more：「きく」を おした ときだけ 読む ところ（「よみあげ」で 画面を ひらいた ときに、一覧まで ぜんぶ 読むと 長すぎる）
   const more = list => list.map(s => ({ ...s, more: true }));
   // 一覧の 画面：見出しと、えらびかたの 説明（自動で 読むのは 1回だけ）と、ならんで いる 題名。items は [題名, 場所] の ならび
-  const listPage = (title, kind, items) => [seg(title, 'h1'), seg(mark(LEAD[kind]).replace('✓が', 'しるしが'), '.page-lead', { help: true }), ...more((items || []).map(([t, sel]) => seg(t, sel)))];
+  const title = t => String(t).replace(/\n/g, '。');   // 2行に 分けて ある 題名は、行の 終わりで ひと休み
+  const listPage = (name, kind, items) => [seg(title(name), 'h1'), seg(mark(LEAD[kind]).replace('✓が', 'しるしが'), '.page-lead', { help: true }), ...more((items || []).map(([t, sel]) => seg(t, sel)))];
   const HOME = { today: 'きょうの ちょうさ', levels: 'レベルを えらぶ', sheets: 'よんで かんがえる' };
   const homePage = ({ today, levels, issues }) => [seg(mark('おはなしの中に、ヒントがある。'), '.ot-hero-title'), seg(mark('おはなしをよんで、式をつくろう。'), '.ot-hero-sub'),
     ...more([seg('たんていの 3つの わざ', '.waza-strip h2'), ...P.WAZA.map((w, i) => seg(`${w[0]}、${w[1]}`, `.waza-strip li:nth-child(${i + 1})`)),
       ...(today ? [seg(HOME.today, '.today-card .ot-eyebrow'), seg(today, '.today-title')] : []),
       seg(HOME.levels, '.level-head h2'), ...levels.map((t, i) => seg(mark(t), `[data-level="${i + 1}"] .ot-level-name`)),
-      seg(HOME.sheets, '.sheet-head h2'), ...issues.map(([id, t]) => seg(t, `[data-issue="${id}"] .ot-level-name`))])];
+      seg(HOME.sheets, '.sheet-head h2'), ...issues.map(([id, t]) => seg(title(t), `[data-issue="${id}"] .ot-level-name`))])];
   // プリントの 答え合わせと「ほうこくタイム」
   const RETRY = ['おはなしを もう いちど よんで、たしかめて みよう。', 'むずかしい ときは、こたえを みて たしかめても いいよ。'];
   const comboWhy = b => [`あわせて ${b.total}${b.u || '[円|えん]'}に なって いない かごが あるよ。`, 'おなじ かいかたの かごが あるよ。ちがう かいかたを さがして みよう。'];

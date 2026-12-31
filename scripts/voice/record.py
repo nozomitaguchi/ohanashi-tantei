@@ -86,16 +86,19 @@ def loud(a, sr, step=.01):
 
 def pieces(a, sr, gap=.5):
     """無音で区切ったかたまり [(はじまり, おわり)]（秒）。文と文のあいだは、いちばん短くても0.56秒だった（1,399文で実測）"""
-    db = loud(a, sr); quiet = np.append(db < max(-42, np.percentile(db, 95) - 38), False); out, at, since = [], 0.0, None
-    for i, q in enumerate(quiet):
-        if q and since is None: since = i
-        if not q and since is not None:
-            if (i - since) * .01 >= gap:
-                if since * .01 - at > .12: out.append((round(at, 2), round(since * .01, 2)))
-                at = i * .01
-            since = None
-    end = len(a) / sr if since is None else since * .01
-    return out + ([(round(at, 2), round(end, 2))] if end - at > .12 else [])
+    db = loud(a, sr); top = np.percentile(db, 95); quiet = db < max(-42, top - 38); out, at = [], 0.0
+    edge = [0, *map(int, np.flatnonzero(np.diff(quiet)) + 1), len(quiet)]; runs = [[s, e, bool(quiet[s])] for s, e in zip(edge, edge[1:]) if e > s]; joined = []
+    for (b, s, _), run, (e, f, _) in zip(runs, runs[1:], runs[2:]):    # 長い無音のまん中の、ごく短い小さな音（息や口の音）は、無音のうち。声のすぐそばの短い音は「き」「く」かもしれないので残す
+        if not run[2] and e - s <= 8 and min(s - b, f - e) >= 20 and db[s:e].max() < top - 12: run[2] = True
+    for s, e, still in runs:
+        if joined and joined[-1][2] == still: joined[-1][1] = e
+        else: joined.append([s, e, still])
+    for s, e, still in joined:
+        if still and (e - s) * .01 >= gap or e == len(quiet):
+            end = s if still else e
+            if end * .01 - at > .05: out.append((round(at, 2), round(end * .01, 2)))   # ひとつだけ離れて言う「お」「ご」は0.09秒のことがある
+            at = e * .01
+    return out
 
 
 def part(a, sr, s, e, before=.05, after=.12):

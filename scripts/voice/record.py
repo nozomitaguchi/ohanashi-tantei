@@ -7,7 +7,7 @@
   python3 scripts/voice/record.py publish   … 合格した文だけを audio/v/ に入れ、一覧（index.js）を書き直す
   python3 scripts/voice/record.py all 10    … 上をぜんぶ続けて
 
-合格しなかった文は録音のないままなので、つぎの make でまた注文される。何度作り直しても合わない文は、lines.cjs の SAY に、
+合格しなかった文は録音のないままなので、つぎの make でまた注文される。何度作り直しても合わない文は、say.txt に、
 声のモデルへの渡し方（漢字にする、数字にする、句点で区切る）を書く。文を直すと録音の名前が変わるので、直した文もつぎの make で注文される。
 
 いるもの: node、ffmpeg、numpy、Gemini の鍵（環境変数 GEMINI_API_KEY。鍵を通信の途中で足す環境では、なくてよい）。

@@ -14,10 +14,8 @@ for (const f of ['worksheets/render.js', 'worksheets/extra.js', ...issueFiles.ma
 const { questions, levels, sessions, expectedFormula, validFormula } = new Function(read('questions.js') + read('learning.js') + '\nreturn { questions, levels, sessions, expectedFormula, validFormula };')();
 const S = require(path.join(root, 'speech.js')), P = global.OTPrint;
 
-// ひらがな1語だけの文は、どの言葉か分からず、高い低いをまちがえやすい。声のモデルには漢字で渡す。
-const SAY = { ほし: '星', あめ: '飴', かさ: '傘', はな: '花', つき: '月', にじ: '虹', もも: '桃', うめ: '梅', かえる: '蛙', ねる: '寝る', おきる: '起きる', うく: '浮く', しずむ: '沈む', いえ: '家', ひと: '人', いろ: '色',
-  しろ: '白', くろ: '黒', あか: '赤', あお: '青', みどり: '緑', きいろ: '黄色', おもい: '重い', かるい: '軽い', あつい: '暑い', さむい: '寒い', あき: '秋', なつ: '夏', はる: '春', ふゆ: '冬', くじ: '9時', よじ: '4時', じゅうじ: '10時',
-  いつか: '5日', とおか: '10日', なのか: '7日', よっか: '4日', なまえ: '名前', こたえ: '答え', りゆう: '理由', ななばん: '7番', はちばん: '8番', きゅうばん: '9番', じゅうばん: '10番' };
+// 声のモデルへの渡し方。say.txt に「台本の文 => 渡す文」を1行ずつ書く（漢字や数字にする、句点で区切る）
+const SAY = Object.fromEntries(read('scripts/voice/say.txt').split('\n').filter(l => l.includes(' => ')).map(l => l.trim().split(' => ')));
 const say = text => SAY[text] || (text.startsWith('れい、') ? '例' + text.slice(2) : '');   // 文のはじめの「れい、」は、かなだと「で、」のように弱くなることがある
 
 function lines() {

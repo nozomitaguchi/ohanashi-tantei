@@ -26,7 +26,7 @@ const FONTS = [['Klee One', 'klee-one', [400, 600]], ['Zen Maru Gothic', 'zen-ma
   }
   fs.mkdirSync(out, { recursive: true });
   await page.goto('file://' + path.join(root, 'print.html'));
-  const issues = (await page.evaluate(() => OTPrint.ISSUES.map(i => ({ id: i.id, label: i.label, grade: i.grade || '小1' })))).filter(i => !wanted.length || wanted.includes(i.id));
+  const issues = (await page.evaluate(() => OTPrint.ISSUES.map(i => ({ id: i.id, was: i.was, label: i.label, grade: i.grade || '小1' })))).filter(i => !wanted.length || wanted.includes(i.id));
   let problems = 0;
   for (const issue of issues) for (const doc of ['work', 'guide']) {
     await page.goto('file://' + path.join(root, 'print.html') + `?issue=${issue.id}&doc=${doc}`);
@@ -52,6 +52,7 @@ const FONTS = [['Klee One', 'klee-one', [400, 600]], ['Zen Maru Gothic', 'zen-ma
       displayHeaderFooter: doc === 'guide', headerTemplate: '<span></span>',
       footerTemplate: `<div lang="ja" style="width:100%;text-align:center;font-size:7.5pt;color:#8A909C;font-family:'Noto Sans CJK JP','Hiragino Sans','Yu Gothic',sans-serif">おはなし探偵プリント ${issue.grade}・${issue.label}　解答例・声かけガイド　<span class="pageNumber"></span> / <span class="totalPages"></span></div>`
     });
+    if (issue.was) fs.copyFileSync(file, file.replace(issue.id, issue.was));   // id が かわった 号は、前の 名前でも 同じ PDF を おく（前の アドレスを ひらいた 人の ため）
     console.log(`${path.relative(root, file)}  ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
   }
   await browser.close();

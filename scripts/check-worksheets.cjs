@@ -63,6 +63,7 @@ for (const issue of P.ISSUES) {
     assert.equal(issue.extra.length, 8, issue.id);
   }
   assert.ok(fs.existsSync(`pdf/ohanashi-tantei-print-${issue.id}.pdf`) && fs.existsSync(`pdf/ohanashi-tantei-print-${issue.id}-guide.pdf`), issue.id + ' の PDF がありません（node scripts/build-pdf.cjs）');
+  if (issue.was) for (const g of ['', '-guide']) { const pdf = id => `pdf/ohanashi-tantei-print-${id}${g}.pdf`; assert.ok(fs.existsSync(pdf(issue.was)) && fs.readFileSync(pdf(issue.was)).equals(fs.readFileSync(pdf(issue.id))), `${pdf(issue.was)} が、${pdf(issue.id)} と 同じ 中身で ありません（node scripts/build-pdf.cjs ${issue.id}）`); }
   for (const entry of P.flat(issue)) {
     const s = entry.s, at = `${issue.id}「${P.plain(s.t)}」`;
     sheets++;

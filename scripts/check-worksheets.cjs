@@ -39,7 +39,20 @@ function childText(node, out) {
   }
   return out;
 }
-let sheets = 0, blocks = 0, talks = 0, steps = 0, forParent = 0;
+// 画面は 問題を 1つずつ 出す。前の 問題の 図や 答えを さす ことばが あるのに see（前の 問題を 上に のこす しるし。README「画面のつくり」）が ないと、画面では とけない。
+const POINTS_BACK = /[（(][1-9][)）]|[①-⑥]の とけい|[①-⑥]〜|(なに|何)が でて きましたか|できた (かたち|かお)|(ひだり|みぎ)の えに|[みミ見]つけた (ことば|きまり)|つくった おはなし|この なか(から|の)|○を つけた もの|12この |つないだ |あまった |ぬった え|^なん\S* ?おおいですか|えの ことを|はこに いれた|ついた ますには|だんめも|つなげた|[①-⑥]と [①-⑥]を くらべて/;
+function checkSee(s, at) {
+  const qs = s.q.filter(b => b.p);
+  s.q.forEach(b => {
+    if (b.see == null) { if (b.p && qs.indexOf(b) > 0) assert.ok(!POINTS_BACK.test(P.plain(b.p)), `${at} 「${P.plain(b.p)}」は 前の 問題を さすので、see で 番号を 書く`); return; }
+    const list = [].concat(b.see), no = qs.indexOf(b) + 1;
+    assert.ok(no > 1 && s.q.every(x => x.p || !S.PROMPT[x.k]), at + ' see は、番号の ある 問題に つける');   // 紙の (1) と 画面の「もんだい 1」が 同じに なる こと
+    list.forEach((n, i) => { assert.ok(Number.isInteger(n) && n > (list[i - 1] || 0) && n < no, `${at} see: ${b.see} は、前の 問題の 番号（1〜${no - 1}）を 小さい 順に`); assert.ok(!['scene', 'picto'].includes(qs[n - 1].k), `${at} (${n})の 絵は 左の カードに のこるので、see は いらない`); });
+    S.seen(b, s).forEach(x => assert.ok(x.text || (x.lines ? x.lines.length : S.modeOf(x.b, s) === '' || x.b.k === 'draw'), `${at} (${x.n})は、画面で 見せる ものが ない`));
+    sees++;
+  });
+}
+let sheets = 0, blocks = 0, talks = 0, steps = 0, forParent = 0, sees = 0;
 assert.ok(P.ISSUES.length >= 1);
 for (const issue of P.ISSUES) {
   assert.match(issue.id, /^[a-z0-9-]+$/);
@@ -55,6 +68,7 @@ for (const issue of P.ISSUES) {
     sheets++;
     assert.ok(s.t && s.aim && !/[\[\]|{}]/.test(s.aim) && Array.isArray(s.q) && s.q.length, at);
     assert.ok(Array.isArray(s.tip) && s.tip.length >= (issue.sections ? 1 : 2) && s.tip.every(Boolean), at + ' 声かけ例');
+    checkSee(s, at);
     // 子どもが読むところには、ふりがなのない漢字を残さない。記法の閉じ忘れも見つける。
     // report（お子さんの「ほうこく」のお題）は 子どもが読むので、ふりがなの きまりは 本文と同じ。
     for (const text of childText({ t: s.t, lead: s.lead, s: s.s, letter: s.letter, q: s.q, report: s.report }, [])) {
@@ -219,4 +233,4 @@ for (const issue of P.ISSUES) {
     if (s.rev != null) assert.ok(Number.isInteger(s.rev) && s.rev > 1, at + ' rev は 2いじょうの 整数（中身を 入れかえた プリントに つける）');
   }
 }
-console.log(`${P.ISSUES.length}号・${sheets}まい・${blocks}ブロックの式、答え、パズルの一意性、ふりがなを確認しました。画面の こたえは ${steps}もん（うち、おうちの方むけの 説明つき ${forParent}もん）。ほうこく・きょうの ひとことを 書いたのは ${talks}/${sheets} まい。`);
+console.log(`${P.ISSUES.length}号・${sheets}まい・${blocks}ブロックの式、答え、パズルの一意性、ふりがなを確認しました。画面の こたえは ${steps}もん（うち、おうちの方むけの 説明つき ${forParent}もん）。ほうこく・きょうの ひとことを 書いたのは ${talks}/${sheets} まい。前の 問題を 上に のこす 問題は ${sees}もん。`);

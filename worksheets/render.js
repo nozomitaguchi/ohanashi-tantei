@@ -773,7 +773,7 @@
     walk: (b, kid) => { const e = walkEnd(b); kid.push(cellName(b.g[e[0]][e[1]]) + 'に つくよ。'); },
     paint: (b, kid) => (b.rows || [b]).forEach(r => kid.push((r.l ? rb(r.l) + '：' : '') + (r.a ? `ひだりから ${r.a.map(i => i + 1).join('・')}ばんめを ぬる` : `${r.count}こ ぬる（どこを ぬっても いいよ）`))),
     trace: (b, kid) => kid.push(b.lines ? 'せんから おおきく はみださずに、さいごまで なぞれたら いいよ。' : 'なぞった あと、あいた ますに じぶんでも かけたら いいよ。かたちが すこし ちがっても だいじょうぶ。'),
-    dots: (b, kid) => kid.push(`1から ${b.pts.length}まで じゅんに つなぐと、${bareKanji(b.name) ? 'えが' : `「${rb(b.name)}」が`} できるよ。`),
+    dots: (b, kid) => kid.push(`${b.step ? `${b.step}から ${b.pts.length * b.step}まで ${b.step}とびで` : `1から ${b.pts.length}まで じゅんに`} つなぐと、${bareKanji(b.name) ? 'えが' : `「${rb(b.name)}」が`} できるよ。`),
     road: (b, kid) => kid.push('かべに ぶつからずに、ゴールまで いけたら いいよ。'),
     amida: (b, kid) => { const m = amidaMap(b); kid.push(b.top.map((x, i) => nb(`${rb(x)} → ${rb(b.bottom[m[i]])}`)).join('／')); },
     chain: (b, kid) => { let n = 0; kid.push(b.seq.map(w => nb(w == null ? '【' + rb(b.a[n++]) + '】' : rb(String(w).replace(/\{[^}]+\}/g, '')))).join(' → ')); },

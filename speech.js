@@ -84,40 +84,54 @@
   // 画面用に 組んだ HTML（こたえの 行など）を、しるしつきの 文に もどす。
   const unescape = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   const fromHTML = html => unescape(String(html)
-    .replace(/<svg[^>]*aria-label="([^"]*)"[^>]*>[\s\S]*?<\/svg>/g, ' $1 ')
+    .replace(/<svg[^>]*aria-label="([^"]*)"[^>]*>[\s\S]*?<\/svg>/g, '\u0001$1\u0001')
     .replace(/<ruby>([^<]*)<rt>([^<]*)<\/rt><\/ruby>/g, '[$1|$2]')
-    .replace(/（<i><\/i>）/g, '__').replace(/<br\s*\/?>/g, '。').replace(/<[^>]+>/g, '').replace(/\u200b/g, ''));
+    .replace(/（<i><\/i>）/g, '__').replace(/<br\s*\/?>/g, '。').replace(/<[^>]+>/g, '').replace(/\u200b/g, '')
+    .replace(/\u0001([^\u0001]*)\u0001\s*/g, (all, name, at, str) => str.startsWith(name, at + all.length) ? '' : ` ${name} `));   // 絵の すぐ あとに おなじ 名前が 書いて ある ときは、1回だけ 読む
 
   /* ---------- しるしつきの 文 → 声に 出す 文 ---------- */
   const LETTER = { A: 'エー', B: 'ビー', C: 'シー', D: 'ディー', E: 'イー' };
   const CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
+  // すすむ むきの やじるし。1つだけの「→」は「つぎは」の しるしなので、2つ いじょう ならんだ ときだけ「みぎ、みぎ」と 読む。
+  const ARROW = { '→': 'みぎ', '←': 'ひだり', '↑': 'うえ', '↓': 'した' };
   // かっこの あな。「（　）こ」は「なんこ」、「＝（　）です」は「いくつですか」のように、きく 言いかたに かえる。
   const ASK_COUNTER = { 'こ': 'なんこ', 'にん': 'なんにん', 'ひき': 'なんびき', 'ほん': 'なんぼん', 'まい': 'なんまい', 'じ': 'なんじ', 'ふん': 'なんぷん', 'てん': 'なんてん', 'さつ': 'なんさつ', 'えん': 'なんえん', 'つぶ': 'なんつぶ' };
+  // じの あな（は・を・へ、かぞえかた、ことばの なかの 1もじ）は、そこで ひといき おく。「ほん__ よみます」→「ほん、なになに、よみます」、「き__いに」→「き、なに、いに」
+  const KANA = '[ぁ-んァ-ヶー]', letterHole = new RegExp(`${KANA}__|\\d__(?=\\s)|^[^\\d]*__(?!(?:ずつ|こ|にん|ひき|ほん|まい|じ|ふん|てん|さつ|えん|つぶ|つ)(?:[と、。\\s]|です|$))${KANA}[^\\d]*$`);
+  const letterHoles = s => s.replace(new RegExp(`(${KANA})__(?=${KANA})`, 'g'), '$1、なに、').replace(new RegExp(`(${KANA}|\\d)__\\s*`, 'g'), '$1、なになに、').replace(/__/g, 'なに、');
   function blanks(s) {
     if (!s.includes('__')) return s;
+    if (letterHole.test(s)) return letterHoles(s);
     const sum = /[＋−＝]/.test(s);
     return s.replace(/\s*＝\s*__\s*(?:です)?。?\s*$/, 'は、いくつですか。')
+      .replace(/__つ\s*$/, 'いくつですか。').replace(/__つ(?=[と、。\s])/g, 'いくつ')
       .replace(/__ずつ/g, 'いくつずつ')
       .replace(/__(こ|にん|ひき|ほん|まい|じ|ふん|てん|さつ|えん|つぶ)(?=と|、|。|です|\s|$)/g, (m, c) => ASK_COUNTER[c])
       .replace(/は、?\s*__\s*です。/g, 'は、なんですか。').replace(/、\s*__\s*です。/g, '、いくつですか。')
-      .replace(/(と|は)\s*__\s*$/, '$1、いくつですか。')
+      .replace(/(と|は|で)\s*__\s*$/, '$1、いくつですか。').replace(/([でて])、\s*__\s*$/, '$1、いくつですか。')
       .replace(/__/g, sum || /\d/.test(s) ? 'いくつ' : 'なになに')
       .replace(/(です|ます)。$/, '$1か。').replace(/(なん(?:こ|にん|びき|ぼん|まい|じ|ぷん|てん|さつ|えん))$/, '$1ですか。');
   }
   // 記号を ことばに する。れい：「8 ＋ 5 ＝ 13」→「8 たす 5は、13」、「○か △か」→「まるか さんかくか」
   function spoken(m) {
     let s = String(m == null ? '' : m).replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0))
+      .replace(/\{(\w+)\}\s*/g, (all, k, at, str) => P && P.ICONS[k] && str.startsWith(P.ICONS[k][0], at + all.length) ? '' : all)   // 「{つくし} つくし」は 1回だけ 読む
+      .replace(/\{sai(\d)\}(?=\s*[ぁ-ん])/g, '$1')   // 文の なかの さいころは、めの かずを 読む（絵だけの ときは「さいころ」。かぞえる 問題の こたえを 言わない）
       .replace(/\{(\w+)(?::([ksl]))?\}/g, (all, k, v) => P && P.ICONS[k] ? (v === 'l' ? 'おおきい ' : v === 's' ? 'ちいさい ' : '') + P.ICONS[k][0] + (v === 'k' ? 'の かげ' : '') : '');
+    s = s.replace(/「、」/g, ' てん').replace(/「。」/g, ' まる').replace(/「[ 　]*」/g, ' かぎかっこ');   // 文字の しるしの 名前
     s = blanks(s.replace(/[○●□■△▲]{4,}/g, ''));   // ずらっと ならべて かいた 絵は 読まない
-    return s.replace(/【(\d+)】/g, '$1').replace(/【([^】]*)】/g, '$1。').replace(/[『]/g, '「').replace(/[』]/g, '」')
+    return s.replace(/([①-⑩])(?=[ぁ-んァ-ヶ一-龯[])(?!(?:の|は|が|を|に|と|も|で|から|まで|へ|だけ|より|なら)(?:[\s、。「」]|$))/g, '$1、')   // 「①いえを でました。」は「いちばん、いえを…」。「①の」「②から」は つづけて 読む
+      .replace(/【(\d+)】/g, '$1').replace(/【([^】]*)】/g, '$1。').replace(/[『]/g, '「').replace(/[』]/g, '」')
       .replace(/\((\d+)\)/g, '$1ばん').replace(/(\S)([①-⑩])(?=\s*$)/, (all, a, c) => /[ぁ-んァ-ヶー]/.test(a) ? `${a}、その ${CIRC.indexOf(c) + 1}` : all)
       .replace(/[①-⑩]/g, c => CIRC.indexOf(c) + 1 + 'ばん')
       .replace(/×\s+と/g, '×と').replace(/([ぁ-ん])〜([ぁ-ん])(?=[をのに])/g, '「$1」から「$2」').replace(/「〜/g, '「なになに').replace(/([^\s「])〜(?=[^\s」])/g, '$1から ').replace(/\s*〜/g, ' なになに')
+      .replace(/\s*[＋+]\s*(?=[とかやのをはがもに](?:[\s、。」]|$))/g, ' たす').replace(/\s*−\s*(?=[とかやのをはがもに](?:[\s、。」]|$))/g, ' ひく')   // 「＋か −を」「＋と −の」
       .replace(/\s*＝\s*/g, 'は、').replace(/\s*[＋+]\s*/g, ' たす ').replace(/\s*[−-]\s*(?=[\d[ぁ-んァ-ヶ])/g, ' ひく ').replace(/−/g, 'ひく')
       .replace(/＋/g, 'たす')
       .replace(/◎/g, 'にじゅうまる').replace(/[○〇]/g, 'まる').replace(/●/g, 'くろまる').replace(/×/g, 'ばつ').replace(/[△▲]/g, 'さんかく').replace(/[□■]/g, 'しかく').replace(/[☆★]/g, 'ほし')
       .replace(/[A-E](?![a-z])/g, c => LETTER[c])
-      .replace(/\s*(?:→|—|／|・|：|　)\s*/g, '、').replace(/\s*[（）]\s*/g, '、').replace(/…+/g, '、')
+      .replace(/[→←↑↓](?:\s*[→←↑↓])+|[←↑↓]/g, run => [...run.replace(/\s/g, '')].map(a => ARROW[a]).join('、'))
+      .replace(/\s*(?:→|—|／|・|：|　)\s*/g, '、').replace(/\s*）(?=[とに](?:[\s、]|$))/g, '').replace(/\s*[（）]\s*/g, '、').replace(/…+/g, '、')
       .replace(/\s*\n\s*/g, '').replace(/ +/g, ' ')
       .replace(/([「])[、。]+/g, '$1').replace(/\s*[、。]*。[、。]*/g, '。').replace(/\s*、[、\s]*/g, '、').replace(/([！？])[、。]+/g, '$1').replace(/^[、。\s]+/, '').replace(/[、\s]+$/, '');
   }
@@ -220,8 +234,8 @@
   }
   // もんだいの カード（みぎ）の 中身。.widget の 中の 場所を さす。choices は「1ばん、…」と 読む 選択肢。
   // 絵だけの ものは、見れば わかるので つづけて 読む ときは とばし（quiet）、おした ときだけ 名前を 言う。かげの 絵は 番号だけ。
-  // 番号を つけるのは、ことばの ある 選択肢だけ。絵や 数だけの 選択肢に「1」と ならべると、かぞえた 数や 答えの 数に 見えて まぎらわしい。
-  const numbered = list => list.some(x => /[ぁ-んァ-ヶ一-龯]/.test(String(x).replace(/\{[^}]*\}/g, '')));
+  // 番号を つけるのは、ことばや やじるしの ある 選択肢だけ。絵や 数だけの 選択肢に「1」と ならべると、かぞえた 数や 答えの 数に 見えて まぎらわしい。
+  const numbered = list => list.some(x => /[ぁ-んァ-ヶ一-龯↑↓]/.test(String(x).replace(/\{[^}]*\}/g, '')));
   const choices = (list, sel) => { const no = numbered(list); return list.map((x, i) => word(x, sel(i), no ? { no: i + 1 } : {})); };
   const once = x => { const l = String(x).match(/\{[^}]+\}/g) || []; return onlyIcons(x) && new Set(l).size === 1 ? l[0] : x; };   // いちごが 3つ ならぶ 絵は「いちご」と 1回だけ 言う（かずは じぶんで かぞえる）
   const word = (x, sel, more) => seg(shadow(x) ? '' : once(x), sel, { ...more, ...(onlyIcons(x) ? { quiet: true } : {}) });
@@ -272,10 +286,25 @@
     if (b.syms) return HELP.syms;
     return helpOf(b);
   }
+  /* まえの もんだい：画面は 問題を 1つずつ 出すので、前の 問題の 図や 答えを 使う 問題（データの see: 1 や see: [1, 2]。紙の (1)・(2) の 番号）では、とけた あとの 前の 問題を 上に のこす。
+   * 紙は 1まいに ぜんぶ 見えて いるので、プリントでは 何も しない。見せかたは 3とおり：
+   *   text … 問題の 文（「あと なんこ」のように、文が ないと 何の ことか わからない もの）／ lines … 答えの 行（ことばで わかる もの）／ どちらでも ない ときは、といた あとの 図 */
+  const SEEN_LINES = { calc: [0, 1], ans: [0, 1], pick: [0, 1], search: [0, 1], amida: [0, 1], match: [0], order: [1, 2], sort: [0], table: [0] };
+  const SEEN_SAY = new Set(['ox', 'bars', 'spell']);   // 図の 中の ことばも、おすと 読む
+  function seen(b, sheet) {
+    return arr(b.see).map(n => {
+      const q = sheet.q.filter(x => x.p)[n - 1], range = q.k === 'table' && modeOf(q, sheet) !== 'self' ? null : SEEN_LINES[q.k];
+      return { n, b: q, text: q.k === 'calc' || q.k === 'pick' || q.k === 'write' || (q.k === 'ans' && (q.rows || [q]).length < 2), lines: range ? P.screenAnswer(q).kid.slice(...range) : null };
+    });
+  }
+  const seenSegs = (b, sheet) => seen(b, sheet).flatMap(({ n, b: q, text, lines }) => {
+    const at = `.seen-one[data-see="${n}"] `;
+    return [text ? seg(q.p, at + '.seen-p') : null, ...(lines || []).map((l, i) => seg(answerLine(q, l), `${at}.seen-a > p:nth-child(${i + 1})`)), ...(SEEN_SAY.has(q.k) ? BODY[q.k](q).map(s => ({ ...s, sel: at + s.sel })) : [])].filter(Boolean).map(s => ({ ...s, quiet: true }));
+  });
   function question(b, sheet) {
     const mode = modeOf(b, sheet), help = helpText(b, mode);
     const inside = !BODY[b.k] || (mode === 'self' && !SELF_BODY.has(b.k)) ? [] : BODY[b.k](b).filter(Boolean).map(s => ({ ...s, sel: s.sel.split(', ').map(x => '.widget ' + x).join(', ') }));
-    return said([...(b.p ? [seg(b.p.replace(/\{\w+:k\}/g, ''), 'h2')] : [seg(b.label || '', 'h2'), seg(PROMPT[b.k], 'h2')]), b.hint ? seg(b.hint, '.q-hint') : null, ...inside, help ? seg(help, '.widget .help', { help: true }) : null]);
+    return said([...(b.p ? [seg(b.p.replace(/\{\w+:k\}/g, ''), 'h2')] : [seg(b.label || '', 'h2'), seg(PROMPT[b.k], 'h2')]), b.hint ? seg(b.hint, '.q-hint') : null, ...seenSegs(b, sheet), ...inside, help ? seg(help, '.widget .help', { help: true }) : null]);
   }
   // こたえ：ことばの ある 行だけを 読む。数だけの 行（めいろの 道じゅん など）は、見れば わかるので 読まない。
   const ANSWER_LINE = {
@@ -285,10 +314,10 @@
     hidden: m => /＝/.test(m) ? m.replace(/、/g, '。') : m, fill: m => m.replace(/([①-⑩]) /g, '$1、').replace(/　/g, '。')
   };
   const NO_ANSWER_VOICE = new Set(['maze', 'pattern', 'bingo', 'chart', 'clocks', 'paint', 'scene']);
+  const answerLine = (b, l) => (ANSWER_LINE[b.k] || (x => x))(fromHTML(l)).replace(/しき　/g, 'しき、').replace(/　こたえ　/g, '。こたえ、');
   function answer(b, at) {
     if (NO_ANSWER_VOICE.has(b.k)) return [];
-    const a = P.screenAnswer(b), kid = a.kid.concat(a.free ? ['こたえは ひとつじゃ ないよ。じぶんの かんがえで いいよ。'] : []);
-    const lines = kid.map((l, i) => seg((i < a.kid.length && ANSWER_LINE[b.k] || (x => x))(fromHTML(l)).replace(/しき　/g, 'しき、').replace(/　こたえ　/g, '。こたえ、'), `${at} > p:nth-child(${i + 1})`));
+    const a = P.screenAnswer(b), lines = a.kid.map(l => answerLine(b, l)).concat(a.free ? ['こたえは ひとつじゃ ないよ。じぶんの かんがえで いいよ。'] : []).map((l, i) => seg(l, `${at} > p:nth-child(${i + 1})`));
     return said(b.k === 'combo' ? lines.slice(0, 1) : b.k === 'ox' || b.k === 'order' ? lines.slice(1) : lines);
   }
 
@@ -339,7 +368,7 @@
   const sheetDialog = (b, ok, why) => [seg(ok ? TITLE.ok : TITLE.again, 'h2'), ...(ok ? answer(b, '.sheet-answer') : [seg(why, '.retry-why')])];
   const sheetReport = (sheet, n) => [seg(sheet.t, 'h1'), seg(LEAD.report, '.page-lead'), seg('ほうこくタイム', '.report-label'), seg(P.talkOf(sheet, n).report, '.report-mission')];
 
-  const API = { kanaNumber, counted, numbersToKana, mark, fromHTML, spoken, kana, device, key, letterName, seg, said, numbered, HELP, helpOf, PROMPT, SELF, selfNote, storyLines, story, question, answer, modeOf, SELF_BODY, freeSymbols, ASK, WORD_HELP, TITLE, wordStory, wordStep, wordFeedback, wordDialog, WORD_REPORT, wordReport, READ_ALOUD, LEAD, HOME, listPage, homePage, RETRY, comboWhy, sheetDialog, sheetReport };
+  const API = { kanaNumber, counted, numbersToKana, mark, fromHTML, spoken, kana, device, key, letterName, seg, said, numbered, HELP, helpOf, PROMPT, SELF, selfNote, storyLines, story, question, answer, modeOf, SELF_BODY, freeSymbols, seen, ASK, WORD_HELP, TITLE, wordStory, wordStep, wordFeedback, wordDialog, WORD_REPORT, wordReport, READ_ALOUD, LEAD, HOME, listPage, homePage, RETRY, comboWhy, sheetDialog, sheetReport };
   root.OTSpeech = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

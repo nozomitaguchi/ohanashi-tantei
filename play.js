@@ -749,22 +749,43 @@
     figs.forEach((b, i) => { if (b.k === 'scene') markScene(app.querySelector(`[data-fig="${i}"] .scene`), sceneKinds(b)); });
     const story = OTVoice.scope(app.querySelector('.ot-story-page'), S.story(s), app.querySelector('#sheet-listen'));
     const solve = app.querySelector('.solve');
+    // まえの もんだい（データの see）：といた ときの 画面を とって おいて、つぎの もんだいの 上に 見せる。うつした ものなので、さわっても かわらない
+    const solved = new Map();
+    const seenHTML = list => list.length ? `<div class="seen"><b class="seen-label">まえの もんだい${list.length > 1 ? '' : ` (${list[0].n})`}</b>${list.map(x => `<div class="seen-one" data-see="${x.n}">${list.length > 1 ? `<b>(${x.n})</b>` : ''}<div>${x.text ? `<p class="seen-p">${rb(x.b.p)}</p>` : ''}${x.lines ? `<div class="seen-a">${x.lines.map(l => `<p>${countRuby(l)}</p>`).join('')}</div>` : x.b.k === 'write' ? '' : '<div class="seen-fig fig-scroll"></div>'}</div></div>`).join('')}</div>` : '';
+    function drawSeen({ n, b }) {
+      const host = solve.querySelector(`[data-see="${n}"] .seen-fig`); if (!host) return;
+      let from = solved.get(b);
+      if (!from) { from = el('div'); W[b.k](b, from, () => {}, s).solve(); }
+      const fig = from.cloneNode(true), ink = [...from.querySelectorAll('canvas')];
+      // かいた えは、たてと よこの わりあいを かえずに 小さく する
+      fig.querySelectorAll('canvas').forEach((c, i) => { c.getContext('2d').drawImage(ink[i], 0, 0); c.parentElement.style.cssText = `aspect-ratio:${c.width}/${c.height};height:auto;min-height:0`; });
+      fig.querySelectorAll('.help, .self-note, .num-pad, .letter-bank, .ot-choice-list, .reveal, .self-answer').forEach(x => (x.closest('p') || x).remove());
+      fig.querySelectorAll('.is-active').forEach(x => x.classList.remove('is-active'));
+      fig.querySelectorAll('button').forEach(x => { x.disabled = true; });
+      fig.querySelectorAll('[tabindex]').forEach(x => { x.removeAttribute('tabindex'); x.removeAttribute('role'); });
+      host.append(...fig.childNodes);
+      const list = host.querySelector('.pat-play'); if (list) rowsToFit(list, list.children.length);
+    }
 
     function step() {
-      const b = steps[pos];
+      const b = steps[pos], seen = S.seen(b, s);
       tries = 0;
       OhanashiUI.settle();   // つぎの もんだいに かわった すぐあとの タップは うけながす（2度おしで とばさない）
       solve.innerHTML = `<div class="q-head"><span class="session-status">もんだい ${pos + 1} / ${steps.length}</span>${OTVoice.buttonHTML('q-listen', 'もんだいを きく')}</div><h2 class="ot-step-heading" tabindex="-1">${rb(b.p || (b.label ? b.label + '　' : '') + PROMPT[b.k])}</h2>
-        ${b.hint ? `<p class="muted q-hint">${rb(b.hint)}</p>` : ''}<div class="widget fig-scroll"></div><div class="actions"><button class="ot-primary-btn" id="sheet-check"></button></div>`;
+        ${b.hint ? `<p class="muted q-hint">${rb(b.hint)}</p>` : ''}${seenHTML(seen)}<div class="widget fig-scroll"></div><div class="actions"><button class="ot-primary-btn" id="sheet-check"></button></div>`;
       const check = solve.querySelector('#sheet-check');
       const changed = () => { check.disabled = !widget.ready(); };
       widget = (S.modeOf(b, s) === 'self' ? selfCheck : W[b.k])(b, solve.querySelector('.widget'), changed, s);
+      seen.forEach(drawSeen);
       softBreaks(solve);
       window.OTPlay.widget = widget;
       check.textContent = widget.self ? (pos + 1 === steps.length ? 'できた！ おしまい' : 'できた！ つぎへ') : 'これにする';
       check.onclick = () => widget.self ? next() : grade(b);
       changed();
-      if (pos) solve.querySelector('h2').focus({ preventScroll: true });
+      if (pos) {
+        solve.querySelector('h2').focus({ preventScroll: true });
+        if (solve.getBoundingClientRect().top < 60) solve.scrollIntoView();   // まえの もんだいの 下の ほうを 見て いた ときは、つぎの もんだいの はじめを 見せる
+      }
       OTVoice.arrive(pos ? null : story, OTVoice.scope(solve, S.question(b, s), solve.querySelector('#q-listen')));
     }
     function grade(b) {
@@ -797,6 +818,7 @@
     function next() {
       OTVoice.stop();
       if (widget.done) widget.done();
+      solved.set(steps[pos], solve.querySelector('.widget'));
       if (++pos < steps.length) return step();
       rec = load();
       const key = sid(issue, index);

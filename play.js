@@ -10,13 +10,30 @@
   const S = window.OTSpeech, HELP = S.HELP;   // よみあげの 台本。使いかたの 説明は、表示にも 同じ 文を 使う
   const helpLine = (text, more = '') => `<p class="muted"><span class="help">${rb(text)}</span>${more}</p>`;
   const choiceNo = i => `<b class="choice-no">${i + 1}</b>`;
-  const issues = () => P.ISSUES.filter(i => !i.autoRuby);   // 文章題50は アプリ本体と 同じ 問題なので のぞく
-  let rec = load();
-  function load() {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; }
-  }
+  const shelves = () => P.shelves(P.ISSUES.filter(i => !i.autoRuby));   // やさしい じゅん。文章題50は アプリ本体と 同じ 問題なので のぞく
+  const issues = () => shelves().flatMap(s => s.issues);
   const LAST = 'storyDetectiveLastIssueV1';   // さいごに ひらいた 号（「きょうの ちょうさ」で つづきを 出す）
+  let rec = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch {} };
+  function load() {
+    let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return {};
+    return moveOld(d);
+  }
+  // id が かわった 号（was）の「とけた」を、いまの id に うつす。さいごに ひらいた 号が それなら わすれて、いまの 月の 号から はじめる。
+  function moveOld(d) {
+    let moved = false;
+    for (const i of P.ISSUES) if (i.was) for (const k of Object.keys(d)) if (k.startsWith(i.was + '/')) {
+      const to = i.id + k.slice(i.was.length);
+      if (!d[to]) d[to] = d[k];
+      delete d[k]; moved = true;
+    }
+    try {
+      if (moved) localStorage.setItem(KEY, JSON.stringify(d));
+      if (P.ISSUES.some(i => i.was && i.was === localStorage.getItem(LAST))) localStorage.removeItem(LAST);
+    } catch {}
+    return d;
+  }
   const sid = (issue, i) => issue.id + '/' + i;
   // 中身を 入れかえた プリントには、データに rev を つける。前の 中身で ついた「とけた」や はなまるは 引きつがない。
   const revOf = e => e.s.rev || 0;
@@ -37,12 +54,12 @@
   const KANA = 'あいうえおかきくけこ';
 
   /* ---------- ホームと 一覧 ---------- */
-  // きょうの ちょうさ：さいごに ひらいた 号の つづき。まだ なければ、いまの 月の 号（なければ いちばん はじめの 号）。
+  // きょうの ちょうさ：さいごに ひらいた 号の つづき。まだ なければ、いまの 年と 月の 号。とき終わって いたら、そのつぎの 号。ぜんぶ 過ぎた 年なら、おなじ 月の 1年生の 号（それも なければ いちばん はじめの 号）。
   function todaySheet() {
-    const list = issues(), month = new Date().getMonth() + 1;
+    const list = issues(), d = new Date(), now = d.getFullYear() * 12 + d.getMonth() + 1;
     let last = null; try { last = localStorage.getItem(LAST); } catch {}
-    const monthly = list.filter(i => i.weeks && !i.big);
-    const issue = list.find(i => i.id === last && openIndex(i) >= 0) || monthly.find(i => i.month === month && openIndex(i) >= 0) || monthly.find(i => openIndex(i) >= 0);
+    const monthly = list.filter(i => i.weeks && openIndex(i) >= 0);
+    const issue = list.find(i => i.id === last && openIndex(i) >= 0) || monthly.find(i => P.ymOf(i) >= now) || monthly.find(i => !i.big && i.month === d.getMonth() + 1) || monthly[0];
     if (!issue) return null;
     const index = openIndex(issue);
     return { issue, index, e: P.flat(issue)[index] };
@@ -72,12 +89,15 @@
   }
   window.sheetTodayCard = () => issues().length ? todayCard() : '';
   // はじめの 画面の「聞く」で 読む もの：きょうの カードの 題名と、号の 題名
-  window.sheetHomeVoice = () => { const d = doneToday() || todaySheet(); return { today: d ? d.e.s.t : '', issues: issues().map(i => [i.id, i.title]) }; };
+  window.sheetHomeVoice = () => { const d = doneToday() || todaySheet(); return { today: d ? d.e.s.t : '', shelves: shelves().map(shelfVoice) }; };
+  const shelfVoice = s => ({ id: s.id, name: s.plain || s.name, issues: s.issues.map(i => [i.id, i.title]) });
   const kindOf = issue => issue.big ? 'pre' : issue.weeks ? 'month' : 'drill';   // バッジの いろ
   window.sheetHomeSection = () => !issues().length ? '' : `<div class="ot-section-head sheet-head"><h2>よんで かんがえる</h2><span class="muted">めいろ・てんつなぎ・○×・とけい・すいり</span></div>
-    <div class="ot-level-grid">${issues().map(is => { const n = P.flat(is).length, d = doneCount(is); return `<button class="ot-level-card" data-issue="${is.id}" data-kind="${kindOf(is)}"><span class="ot-level-badge">${is.label}</span>
+    <p class="sheet-order">${S.HOME.order}</p>
+    ${shelves().map(s => `<section class="sheet-shelf" data-shelf="${s.id}"><h3><span>${rb(s.plain || s.name)}</span></h3><div class="ot-level-grid">${s.issues.map(issueCard).join('')}</div></section>`).join('')}`;
+  const issueCard = is => { const n = P.flat(is).length, d = doneCount(is); return `<button class="ot-level-card" data-issue="${is.id}" data-kind="${kindOf(is)}"><span class="ot-level-badge">${is.label.replace('入学準備 ', '')}</span>
       <strong class="ot-level-name">${rb(is.title)}</strong><span class="ot-progress-label">とけた おはなし　${d} / ${n}</span>
-      <span class="ot-progress-track" aria-hidden="true"><span class="ot-progress-fill" data-progress="${100 * d / n}"></span></span></button>`; }).join('')}</div>`;
+      <span class="ot-progress-track" aria-hidden="true"><span class="ot-progress-fill" data-progress="${100 * d / n}"></span></span></button>`; };
   window.bindSheetHome = root => {
     root.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => go([['issue', b.dataset.issue]]));
     const today = root.querySelector('#today-start'), t = today && todaySheet();
@@ -101,8 +121,8 @@
   // 画面を うつる ときは app.js の go(道すじ) を よぶ（ブラウザの「もどる」で 前の 画面に もどれる ように）。
   const sheetRoute = (issue, index, report) => [['issue', issue.id], ['sheet', issue.id, index, ...(report ? [1] : [])]];
   function issuePage(id) {
-    const issue = P.ISSUES.find(i => i.id === id);
-    try { localStorage.setItem(LAST, id); } catch {}
+    const issue = P.findIssue(id);
+    try { localStorage.setItem(LAST, issue.id); } catch {}
     show(`<div class="ot-section-head"><span class="ot-eyebrow">${issue.label} / ${P.flat(issue).length}まい</span><button class="ot-ghost-btn" id="sheet-back">もどる</button></div>
       <div class="q-head"><h1 class="level-heading">${rb(issue.title)}</h1>${OTVoice.buttonHTML('list-listen', 'きく')}</div><p class="page-lead">${S.LEAD.issue}</p>
       ${groupsOf(issue).map(g => `<h2 class="sheet-group">${rb(g.title)}</h2><div class="sheet-list">${g.items.map(({ e, i }) =>

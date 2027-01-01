@@ -75,10 +75,6 @@ html{touch-action:manipulation}
   .ot-level-card[data-level],.ot-level-card[data-issue]{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;padding:14px 16px;align-items:center}
   .ot-level-card[data-level] .ot-level-badge,.ot-level-card[data-issue] .ot-level-badge{align-self:center}
   .ot-level-card[data-level] .ot-progress-label,.ot-level-card[data-level] .ot-progress-track,.ot-level-card[data-issue] .ot-progress-label,.ot-level-card[data-issue] .ot-progress-track{grid-column:2;margin:0}
-  /* 入学準備の号は バッジが 長いので、バッジを 上の 行に おく */
-  .ot-level-card[data-kind="pre"]{grid-template-columns:minmax(0,1fr)}
-  .ot-level-card[data-kind="pre"] .ot-level-badge{justify-self:start}
-  .ot-level-card[data-kind="pre"] .ot-progress-label,.ot-level-card[data-kind="pre"] .ot-progress-track{grid-column:1}
 }
 @media(max-width:780px) and (max-height:700px){
   .ot-hero-visual img{width:160px}
@@ -124,6 +120,11 @@ html{touch-action:manipulation}
 
 /* ---------- よんで かんがえる（play.js）: プリントの おはなしを 画面で とく ---------- */
 .sheet-head{margin-top:34px}
+/* 号の 棚（やさしい じゅん） */
+.sheet-head{margin-bottom:6px}.sheet-order{margin:0 0 18px;color:var(--ot-ink-muted)}
+.sheet-shelf{margin-bottom:26px}.sheet-shelf h3{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:1.06rem;line-height:1.6}
+.sheet-shelf h3::after{content:'';flex:1;min-width:12px;border-top:1.5px solid var(--ot-border)}
+@media(min-width:601px){.sheet-shelf .ot-level-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
 .sheet-group{font-size:1.05rem;margin:22px 0 8px}
 .sheet-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .sheet-item{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border:1px solid var(--ot-border-strong);border-radius:var(--ot-radius-sm);background:var(--ot-surface);color:var(--ot-ink);font-size:1rem;font-weight:700;text-align:left;cursor:pointer;line-height:1.6}

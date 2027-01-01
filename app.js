@@ -46,7 +46,7 @@ const SCREENS = {
   quiz: ids => start(ids),
   parents: () => parents(),
   issue: id => OTPlay.issuePage(id),
-  sheet: (id, index, report) => OTPlay.play(OTPrint.ISSUES.find(issue => issue.id === id), index, Boolean(report)),
+  sheet: (id, index, report) => OTPlay.play(OTPrint.findIssue(id), index, Boolean(report)),
 };
 let route = [];       // いま 見せて いる 画面の 道すじ
 let selfMoves = 0;    // じぶんで history.go した 回数。その popstate では 画面を かきなおさない
@@ -144,7 +144,7 @@ function home() {
   app.querySelectorAll('[data-level]').forEach(b => b.onclick = () => go([['level', Number(b.dataset.level)]]));
   window.bindSheetHome?.(app);
   // はじめの 画面は、「よみあげ」が オンでも 自動では 読まない（ひらいた すぐは、ブラウザが 音を とめる）。
-  OTVoice.scope(app, OTSpeech.homePage({ today: '', issues: [], ...window.sheetHomeVoice?.(), levels }), app.querySelector('#home-listen')).auto = false;
+  OTVoice.scope(app, OTSpeech.homePage({ today: '', shelves: [], ...window.sheetHomeVoice?.(), levels }), app.querySelector('#home-listen')).auto = false;
 }
 
 function chooseLevel(level) {

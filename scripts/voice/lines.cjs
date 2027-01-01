@@ -30,7 +30,7 @@ function lines() {
 
   // 画面の案内と、一覧
   add('案内', [at(S.READ_ALOUD)]);
-  add('ホーム', S.homePage({ today: issues[0].weeks[0].sheets?.[0]?.t || P.flat(issues[0])[0].s.t, levels, issues: issues.map(i => [i.id, i.title]) }));
+  add('ホーム', S.homePage({ today: issues[0].weeks[0].sheets?.[0]?.t || P.flat(issues[0])[0].s.t, levels, shelves: P.shelves(issues).map(s => ({ id: s.id, name: s.plain || s.name, issues: s.issues.map(i => [i.id, i.title]) })) }));
   levels.forEach((name, i) => add('一覧 レベル' + (i + 1), S.listPage(S.mark(name), 'level', sessions(i + 1).map((ids, k) => ['チャレンジ ' + (k + 1), '']))));
 
   // 文章題：3つのステップと、答え合わせ（正しいとき・まちがえたとき）。式は、正しいと みとめる 書きかたを ぜんぶ

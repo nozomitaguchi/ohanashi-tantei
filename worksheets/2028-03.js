@@ -1,6 +1,6 @@
 // おはなし探偵プリント 小1・3月号。記法は worksheets/render.js の先頭を参照。
 OT_ISSUES.push({
-  id: '2027-03', month: 3, label: '3月号', title: 'はるを [見|み]つけよう\nもうすぐ 2[年生|ねんせい]',
+  id: '2028-03', was: '2027-03', month: 3, label: '3月号', title: 'はるを [見|み]つけよう\nもうすぐ 2[年生|ねんせい]',
   weeks: [
     {
       title: 'ひなまつり', sheets: [

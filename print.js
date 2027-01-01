@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const app = document.querySelector('#print-app');
-  const issues = OTPrint.ISSUES;
+  const shelves = OTPrint.shelves(), issues = shelves.flatMap(s => s.issues);   // やさしい じゅん（アプリの ホームと 同じ 棚）
   const params = new URLSearchParams(location.search);
   const pdf = (issue, doc) => `pdf/ohanashi-tantei-print-${issue.id}${doc === 'guide' ? '-guide' : ''}.pdf`;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -45,16 +45,17 @@
   }
 
   function index() {
-    const asked = issues.find(i => '#' + i.id === location.hash);
-    let current = asked || issues[0];
+    const asked = OTPrint.findIssue(location.hash.slice(1)), d = new Date(), now = d.getFullYear() * 12 + d.getMonth() + 1;
+    let current = asked || issues.find(i => i.weeks && OTPrint.ymOf(i) >= now) || issues[0];   // はじめは、いまの 月の 号
     app.className = 'ot-container';
     app.innerHTML = `<section class="pr-hero"><h1>プリントで、じっくり 考える。</h1>
       <p>お話を読んで、式をつくったり、わけを書いたり、ヒントから推理したり。年長さんの入学準備編と小学１年生向けのプリントを、月ごとの号（各28まい）、アプリと同じ文章題50まい、迷路や推理のパズルドリルで用意しました。A4で印刷できるPDFと、答え合わせに使える「解答例・声かけガイド」をダウンロードできます。</p></section>
-      <div class="pr-tabs" role="tablist" aria-label="プリントの 月">${issues.map(i => `<button role="tab" id="tab-${i.id}" data-id="${i.id}"><b>${i.label}</b><span>${esc(OTPrint.plain(i.title).replace(/\n/g, '、'))}</span></button>`).join('')}</div>
+      <div class="pr-shelves"><p class="pr-order">上から順に、だんだんむずかしくなります。</p>
+      ${shelves.map(s => `<div class="pr-shelf"><h2 id="shelf-${s.id}">${esc(OTPrint.plain(s.name))}</h2><div class="pr-tabs" role="tablist" aria-labelledby="shelf-${s.id}">${s.issues.map(i => `<button role="tab" id="tab-${i.id}" data-id="${i.id}"><b>${i.label.replace('入学準備 ', '')}</b><span>${esc(OTPrint.plain(i.title).replace(/\n/g, '、'))}</span></button>`).join('')}</div></div>`).join('')}</div>
       <section class="pr-file" role="tabpanel" tabindex="-1"></section>
       <section class="pr-about"><h2>おうちの方へ</h2>
       <p>おはなし探偵プリントは、親子で「読んで・考えて・話す」10分をつくるためのプリントです。どのプリントの下にも、お子さんがおうちの方に話す「ほうこく」のお題と、おうちの方からたずねる「きょうの ひとこと」をのせました。解き終わったら、ほうこくを聞いて、ひとことたずねて、サインをしてあげてください。「解答例・声かけガイド」には、解答例と考え方のヒントのほか、ほめどころ、お子さんの「なんで？」に答えるための豆知識、くらしの中でためせることを、1まいごとにまとめています。</p>
-      <p>月ごとの号は、週ごとのテーマにそった「きほん」16まいと「チャレンジ」4まい、すきなときに取り組める「おまけ」8まいです。4〜6月号はひらがなだけで、10までの数から始めます。１日１まいが目安ですが、全部やる必要はありません。「文章題50」はアプリと同じ問題、「パズル」は迷路・推理・ビンゴなどの類題集です。</p>
+      <p>月ごとの号は、週ごとのテーマにそった「きほん」16まいと「チャレンジ」4まい、すきなときに取り組める「おまけ」8まいです。号はやさしい順にならんでいます。入学準備編は年長さん向け、4〜7月号はひらがなだけで10までの数、8〜12月号は20までの数と、くり上がり・くり下がり、1〜3月号は1年生のまとめです。月にこだわらず、お子さんが「できる」と思える号から始めてください。１日１まいが目安ですが、全部やる必要はありません。「文章題50」はアプリと同じ問題、「パズル」は迷路・推理・ビンゴなどの類題集です。</p>
       <p>同じお話は、<a href="./">おはなし探偵</a>の「よんで かんがえる」で、画面でも１問ずつ解けます。プリントは、ご家庭や学校で自由に印刷してお使いください。</p></section>`;
     const panel = app.querySelector('.pr-file');
     function open(issue, focus) {
@@ -85,8 +86,8 @@
       history.replaceState(null, '', '#' + issue.id);
       if (focus) panel.focus({ preventScroll: true });
     }
-    app.querySelector('.pr-tabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) pick(issues.find(i => i.id === t.dataset.id), true); });
-    app.querySelector('.pr-tabs').addEventListener('keydown', e => {
+    app.querySelector('.pr-shelves').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) pick(issues.find(i => i.id === t.dataset.id), true); });
+    app.querySelector('.pr-shelves').addEventListener('keydown', e => {
       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!step) return;
       const next = issues[(issues.indexOf(current) + step + issues.length) % issues.length];
@@ -96,6 +97,6 @@
     if (asked) pick(asked); else open(current);
   }
 
-  const issue = issues.find(i => i.id === params.get('issue'));
+  const issue = OTPrint.findIssue(params.get('issue'));
   if (issue) viewer(issue, params.get('doc') === 'guide' ? 'guide' : 'work'); else index();
 })();

@@ -318,12 +318,13 @@
   // 一覧の 画面：見出しと、えらびかたの 説明（自動で 読むのは 1回だけ）と、ならんで いる 題名。items は [題名, 場所] の ならび
   const title = t => String(t).replace(/\n/g, '。');   // 2行に 分けて ある 題名は、行の 終わりで ひと休み
   const listPage = (name, kind, items) => [seg(title(name), 'h1'), seg(mark(LEAD[kind]).replace('✓が', 'しるしが'), '.page-lead', { help: true }), ...more((items || []).map(([t, sel]) => seg(t, sel)))];
-  const HOME = { today: 'きょうの ちょうさ', levels: 'レベルを えらぶ', sheets: 'よんで かんがえる' };
-  const homePage = ({ today, levels, issues }) => [seg(mark('おはなしの中に、ヒントがある。'), '.ot-hero-title'), seg(mark('おはなしをよんで、式をつくろう。'), '.ot-hero-sub'),
+  const HOME = { today: 'きょうの ちょうさ', levels: 'レベルを えらぶ', sheets: 'よんで かんがえる', order: 'うえから じゅんばんに、だんだん むずかしく なるよ。' };
+  const homePage = ({ today, levels, shelves }) => [seg(mark('おはなしの中に、ヒントがある。'), '.ot-hero-title'), seg(mark('おはなしをよんで、式をつくろう。'), '.ot-hero-sub'),
     ...more([seg('たんていの 3つの わざ', '.waza-strip h2'), ...P.WAZA.map((w, i) => seg(`${w[0]}、${w[1]}`, `.waza-strip li:nth-child(${i + 1})`)),
       ...(today ? [seg(HOME.today, '.today-card .ot-eyebrow'), seg(today, '.today-title')] : []),
       seg(HOME.levels, '.level-head h2'), ...levels.map((t, i) => seg(mark(t), `[data-level="${i + 1}"] .ot-level-name`)),
-      seg(HOME.sheets, '.sheet-head h2'), ...issues.map(([id, t]) => seg(title(t), `[data-issue="${id}"] .ot-level-name`))])];
+      seg(HOME.sheets, '.sheet-head h2'), ...(shelves.length ? [seg(HOME.order, '.sheet-order')] : []),
+      ...shelves.flatMap(s => [seg(s.name, `[data-shelf="${s.id}"] h3`), ...s.issues.map(([id, t]) => seg(title(t), `[data-issue="${id}"] .ot-level-name`))])])];
   // プリントの 答え合わせと「ほうこくタイム」
   const RETRY = ['おはなしを もう いちど よんで、たしかめて みよう。', 'むずかしい ときは、こたえを みて たしかめても いいよ。'];
   const comboWhy = b => [`あわせて ${b.total}${b.u || '[円|えん]'}に なって いない かごが あるよ。`, 'おなじ かいかたの かごが あるよ。ちがう かいかたを さがして みよう。'];

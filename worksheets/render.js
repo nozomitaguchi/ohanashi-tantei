@@ -944,9 +944,25 @@
     f = free() - KEEP;
     if (f > 6) set('--top', f * .4);   // それでも あまる ときは、上下に ふりわける
   }
+  /* ---------- 号の ならび（やさしい じゅん） ---------- */
+  // 一覧（アプリの ホームと プリントの ページ）は、この 棚に 分けて ならべる。上の 棚ほど やさしく、棚の 中も 月の じゅんに 少しずつ むずかしく なる。
+  // 号の 年と 月は id で きまる（pre-2027-01 = 2027年1月の 入学準備編、2028-01 = 2028年1月 = 1年生の 3学期）。
+  // was は 前の id。前の id で ついた 記録や、前の アドレス（print.html#2027-01）は、いまの id に 読みかえる。
+  const ymOf = i => { const m = /^(?:pre-)?(\d{4})-(\d{2})$/.exec(i.id); return m ? m[1] * 12 + Number(m[2]) : Infinity; };
+  const inTerm = (from, to) => i => Boolean(i.weeks && !i.big && i.month >= from && i.month <= to);
+  const SHELVES = [
+    { id: 'pre', name: '[入学準備|にゅうがくじゅんび]（[年長|ねんちょう]さん）', has: i => Boolean(i.big) },
+    { id: 'term1', name: '1[年生|ねんせい]・1[学期|がっき]', has: inTerm(4, 7) },
+    { id: 'term2', name: '1[年生|ねんせい]・なつやすみと 2[学期|がっき]', has: inTerm(8, 12) },
+    { id: 'term3', name: '1[年生|ねんせい]・3[学期|がっき]', has: inTerm(1, 3) },
+    { id: 'more', name: 'パズルと [文章題|ぶんしょうだい]', plain: 'パズル', has: i => !i.weeks }
+  ];
+  const shelves = list => SHELVES.map(s => ({ ...s, issues: (list || ISSUES).filter(s.has).sort((a, b) => ymOf(a) - ymOf(b) || 0) })).filter(s => s.issues.length);
+  const findIssue = id => ISSUES.find(i => i.id === id) || ISSUES.find(i => i.was && i.was === id);
+
   const fitAll = scope => (scope || document).querySelectorAll('.sheet:not(.cover)').forEach(fitSheet);
 
-  const api = { fitSheet, fitAll, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, quote, ICONS,
+  const api = { fitSheet, fitAll, shelves, ymOf, findIssue, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, quote, ICONS,
     icon, iconAt, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, spellText, bondParts, bondHoles, searchHits, searchCells, unitLines, copyLines, talkOf, WAZA, screenAnswer, bareKanji, CIRC };
   root.OTPrint = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

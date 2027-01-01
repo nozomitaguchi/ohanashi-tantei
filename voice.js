@@ -173,7 +173,7 @@
     const t = e.target;
     if (t.closest('.ot-audio-btn, .voice-toggle, a, summary')) return;
     const tile = t.closest('.ot-tile-btn, .fld.sym');   // 数・記号・○×の わく：おした あとの 中身を 読む
-    if (tile) { const m = tile.textContent.trim(); if (m && m !== 'けす') say(m); return; }
+    if (tile) { const m = tile.dataset.say || tile.textContent.trim(); if (m && m !== 'けす') say(m); return; }
     let hit = null;                               // 台本に ある 文や 選択肢。かさなって いる ときは いちばん 内がわ
     for (const s of scopes) {
       if (!s.root.contains(t)) continue;

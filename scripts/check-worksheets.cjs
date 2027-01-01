@@ -24,12 +24,12 @@ function checkUnit(n, r, story, where) {
   // 答えの 線の となりの「日」「人」には ふりがなを つけない（render.js の unit）。そのぶん、問題の 文に 読みが ある こと。
   if (word === '日' || word === '人') assert.ok(story.includes(`なん[${word}|${yomi}]`) || story.includes('何' + word), `${where} 問題の 文に「なん${word}」の 読みが ない`);
 }
-const ADULT = new Set(['a', 'n', 'alt', 'e', 'checks', 'k', 'note', 'vals', 'short', 'cls', 'g', 'step', 'hints', 'b', 'deco', 'pts', 'lines', 'moves', 'start', 'rungs', 'name', 'from', 'to', 'icon', 'type']);
+const ADULT = new Set(['a', 'n', 'alt', 'e', 'checks', 'k', 'note', 'vals', 'short', 'cls', 'g', 'step', 'hints', 'b', 'deco', 'pts', 'lines', 'moves', 'start', 'rungs', 'name', 'from', 'to', 'icon', 'type', 'svg']);
 function childText(node, out) {
   if (typeof node === 'string') out.push(node);
   else if (Array.isArray(node)) node.forEach(v => childText(v, out));
   else if (node && typeof node === 'object') for (const [k, v] of Object.entries(node)) {
-    if (ADULT.has(k)) continue;
+    if (ADULT.has(k) || (node.k === 'zu' && k === 'label') || (node.k === 'track' && (k === 'who' || k === 'pics'))) continue;   // 図の 名前と、絵の 名前
     // ○×・ならべかえ・あなうめの items は [子どもが読む文, 答え, おうちの方むけの説明]。
     if (k === 'items' && ['ox', 'order', 'fill'].includes(node.k)) v.forEach(i => out.push(i[0]));
     else childText(v, out);
@@ -140,6 +140,28 @@ for (const issue of P.ISSUES) {
         }
       }
       if (b.k === 'tens') assert.ok(b.items.every(i => i.ones < 10), where);
+      // ---- 2027年1月に ふやした 型 ----
+      if (b.k === 'spell') for (const it of b.items) {
+        assert.ok((it.icon ? P.ICONS[it.icon] : it.hint) && it.b.length && it.b.every(i => i >= 0 && i < [...it.w].length), where + ' ' + it.w);
+        assert.ok(it.b.length < [...it.w].length || it.icon, where + ' 絵も 字も ない ことば: ' + it.w);
+        assert.ok(b.bank && it.b.every(i => b.bank.includes([...it.w][i])) && new Set(b.bank).size === b.bank.length, where + ' えらぶ 字に ない: ' + it.w);
+      }
+      if (b.k === 'bond') for (const it of b.items) {
+        const p = P.bondParts(it);
+        assert.ok([p.n, p.a, p.b].every(v => Number.isInteger(v) && v >= 0 && v <= 20) && p.a + p.b === p.n, where + ' 分けかた');
+        assert.ok(P.bondHoles(it).length, where + ' あなが ない');
+        if (it.e) { const o = p.at ? p.x : p.y; assert.ok(p.op === '+' ? o + (p.at ? p.a : p.b) === 10 : p.at ? p.x - p.a === 10 : p.a === 10, `${where} ${it.e} は 10を つくる 分けかたに なって いない`); }
+      }
+      if (b.k === 'search') {
+        assert.ok(b.g.every(r => [...r].length === [...b.g[0]].length), where + ' ますの 大きさ');
+        for (const w of b.words) assert.equal(P.searchHits(b, w[0]).length, 1, `${where} 「${w[0]}」が ${P.searchHits(b, w[0]).length}か所`);
+      }
+      if (b.k === 'copy') { const inside = ([x, y]) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < b.n && y < (b.m || b.n); assert.ok(b.n >= 3 && b.n <= 6 && b.paths.length && b.paths.every(p => p.length >= 2 && p.every(inside)) && P.copyLines(b).size >= 3, where); }
+      if (b.k === 'cubes') for (const it of b.items) assert.ok(it.g.every((row, r) => row.length === it.g[0].length && row.every((h, c) => Number.isInteger(h) && h >= 0 && h <= 4 && (!c || row[c - 1] >= h) && (!r || it.g[r - 1][c] >= h))), where + ' かくれる つみきが ある');
+      if (b.k === 'track') assert.ok(b.to > b.from && (b.at == null || (b.at >= b.from && b.at <= b.to)) && Object.entries(b.pics || {}).every(([n, k]) => n >= b.from && n <= b.to && P.ICONS[k]) && P.ICONS[b.who || 'koma'], where);
+      if (b.k === 'frames') assert.ok(b.items.every(i => i.n >= 0 && i.n <= 10), where);
+      if (b.k === 'zu') assert.ok(b.w > 0 && b.h > 0 && b.svg && b.label && !/[<>"]/.test(b.label), where);
+      if (b.k === 'clocks' && b.hours) assert.ok(b.items.every(t => t[1] === 0), where + ' なんじ だけの とけいは、ながい はりが 12');
       // 画面（play.js）で 見せる こたえ：子どもが 読む 行には、ふりがなのない漢字も 記法の のこりも 出さない。
       // 手で 書いた 解答例・説明（a・n・note・○×の 3つめ）は、ふりがなを 書けば 子どもむけに、書かなければ「おうちの方へ」に 分かれる（render.js の screenAnswer）。
       // （文章題50の 本は 画面では とかないので、しらべない。）

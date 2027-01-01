@@ -309,7 +309,66 @@ svg.dots { display: block; height: calc(72mm + var(--dtx, 0mm)); margin: 0 auto;
 .sheet.big .amida { width: calc(var(--n) * 36mm); } .sheet.big .amida svg { height: 62mm; } .sheet.big .amida .arow .ic { width: 14mm; height: 14mm; }
 .sheet.big .ansrow .lab .ic, .sheet.big .paint b .ic { width: 11.5mm; height: 11.5mm; }
 .sheet.big .ansrow { gap: 2mm 12mm; }
+/* ---------- 2027年1月に ふやした 型 ---------- */
+/* ことばづくり：見本の 字は うすい わく、入れる わくは こい わく */
+.spell { display: flex; flex-wrap: wrap; gap: 3.4mm 11mm; margin-bottom: 2.4mm; }
+.sp { display: inline-flex; align-items: center; gap: 2.4mm; }
+.sp .ic { width: 11mm; height: 11mm; flex: none; }
+.sp > b { font: 700 .82em/1.4 var(--maru); }
+.sw { display: inline-flex; gap: 1mm; }
+.sc { width: 11.5mm; height: 11.5mm; flex: none; display: inline-flex; align-items: center; justify-content: center; font: 600 8mm/1 var(--hand); border: 1px solid #DDE1E6; border-radius: 1mm; background: #fff; }
+.sc.hole { border: 1.7px solid var(--k); }
+/* さくらんぼ */
+.bonds { display: flex; flex-wrap: wrap; gap: 4mm 15mm; margin: 1mm 0; }
+.bond { display: inline-flex; flex-direction: column; align-items: center; }
+.bond svg { width: 24mm; height: 6.4mm; display: block; }
+.bond .bc { width: 12mm; height: 12mm; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 1.4px solid var(--ink, #1E2430); border-radius: 50%; background: #fff; font: 700 14.5pt/1 var(--maru); }
+.bond .bc.bx { border-color: var(--k); border-width: 1.8px; }
+.bond .bc.sq { border-radius: 1.6mm; width: 17mm; }
+.bond .bp { display: flex; gap: 3.4mm; }
+.bond.be { flex-direction: row; align-items: flex-start; gap: 2.6mm; }
+.bond.be b { height: 12mm; display: inline-flex; align-items: center; font: 700 17pt/1 var(--maru); }
+.bond .bk { display: inline-flex; flex-direction: column; align-items: center; margin: 0 -6mm; }
+.bond .bk svg { margin-top: -2mm; }
+.bond .bk .bc { width: 11mm; height: 11mm; font-size: 13pt; }
+/* ことばさがし */
+.find { display: flex; align-items: center; gap: 8mm; }
+table.letters { border-collapse: collapse; }
+.letters td { width: 12.5mm; height: 12.5mm; padding: 0; text-align: center; vertical-align: middle; border: 1.1px solid var(--rule); background: #fff; font: 600 8mm/1 var(--hand); }
+.letters td.on { background: #FFE9A8; }
+.find .fw { display: flex; flex-direction: column; gap: 1.5mm; }
+.find .fw .ic { width: 12mm; height: 12mm; }
+/* かずの みち */
+.track { display: grid; grid-template-columns: repeat(var(--per, 10), minmax(0, 1fr)); max-width: calc(var(--per, 10) * 17.5mm); row-gap: 2mm; }
+.track span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 17mm; padding-bottom: 1mm; border: 1.3px solid var(--ink, #1E2430); margin-right: -1.3px; background: #fff; font: 700 13.5pt/1 var(--maru); }
+.track i { flex: 1; display: flex; align-items: center; justify-content: center; }
+.track .ic { width: 9mm; height: 9mm; }
+.track span.at { background: #FFF1C2; }
+/* 10の はこ */
+.frames { display: flex; flex-wrap: wrap; gap: 3mm 12mm; }
+.frames b { display: block; font: 700 .84em/1.6 var(--maru); }
+.tf { display: grid; grid-template-columns: repeat(5, 9mm); border: 1.4px solid var(--ink, #1E2430); width: max-content; background: #fff; }
+.tf i { width: 9mm; height: 9mm; border: .6px solid var(--rule); display: flex; }
+.tf i.f::before { content: ''; margin: auto; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: #D95D39; border: 1px solid var(--ink, #1E2430); box-sizing: border-box; }
+.tf i.c1::before { background: #4A6FA5; } .tf i.c2::before { background: #7DBFA8; } .tf i.c3::before { background: #F2C94C; }
+/* おなじ かたちを かく・つみき */
+.copy { display: flex; align-items: center; gap: 5mm; }
+.copy figure, .cubes figure { margin: 0; text-align: center; }
+.copy figcaption, .cubes figcaption { font: 700 .72em/1.6 var(--maru); color: var(--soft); }
+.copy svg { display: block; width: 58mm; border: 1.2px solid var(--rule); border-radius: 2mm; background: #fff; }
+.copy polyline, .copy line { fill: none; stroke: #2F4F7D; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.copy circle { fill: #1E2430; } .copy i { font-style: normal; font-weight: 900; color: var(--soft); }
+.cubes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 3mm 12mm; }
+.cubes svg { display: block; width: calc(var(--w) * .92mm); margin: 0 auto; }
+.zu svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.zu text { font-family: var(--maru); font-weight: 700; fill: #1E2430; }
+.sheet.big .sc { width: 14.5mm; height: 14.5mm; font-size: 10mm; } .sheet.big .sp .ic { width: 15mm; height: 15mm; } .sheet.big .spell { gap: 4.5mm 12mm; }
+.sheet.big .copy svg { width: 70mm; }
+.sheet.big .letters td { width: 15.5mm; height: 15.5mm; font-size: 10mm; } .sheet.big .find .fw .ic { width: 14mm; height: 14mm; }
+.sheet.big .track span { height: 19mm; } .sheet.big .track .ic { width: 11mm; height: 11mm; }
+.sheet.big .bond .bc { width: 14mm; height: 14mm; font-size: 18pt; } .sheet.big .tf { grid-template-columns: repeat(5, 11mm); } .sheet.big .tf i { width: 11mm; height: 11mm; } .sheet.big .tf i.f::before { width: 8mm; height: 8mm; }
 /* 解答ガイドでは 小さく */
+.guide .letters td { width: 6mm; height: 6mm; font-size: 4mm; }
 .guide .igrid td { width: 8.5mm; height: 8.5mm; } .guide .igrid .ic { width: 6mm; height: 6mm; }
 .guide .igrid td.st::before { font-size: 4.5pt; }
 .guide svg.dots { height: 38mm; margin: 1mm 0; } .guide .road svg { height: 34mm; margin: 1mm 0; }

@@ -43,7 +43,113 @@
     booru: ['ボール', `<circle cx="16" cy="16" r="11.5" fill="#F2C94C" ${S}/><path d="M5.5 12c7 3.5 14 3.5 21 0M6.5 22c6-3.5 13-3.5 19 0" fill="none" stroke="#D95D39" stroke-width="2.2"/>`],
     enpitsu: ['えんぴつ', `<path d="M6 26l2-7L21 6l5 5-13 13z" fill="#F2C94C" ${S}/><path d="M6 26l2-7 5 5z" fill="#F0D9B0" ${S}/><path d="M18.5 8.5l5 5" ${S}/>`],
     hon: ['ほん', `<path d="M4 7c4-2 8-2 12 1 4-3 8-3 12-1v18c-4-2-8-2-12 1-4-3-8-3-12-1z" fill="#7DBFA8" ${S}/><path d="M16 8v18" ${S}/>`],
-    ame: ['あめ', `<path d="M9.5 16l-6.5-4.5v9zM22.5 16l6.5-4.5v9z" fill="#F6B9C6" ${S}/><circle cx="16" cy="16" r="6.8" fill="#F6B9C6" ${S}/><path d="M12.5 13.5c2 1 5 1 7 0M12.5 18.5c2-1 5-1 7 0" fill="none" stroke="#fff" stroke-width="1.6"/>`]
+    ame: ['あめ', `<path d="M9.5 16l-6.5-4.5v9zM22.5 16l6.5-4.5v9z" fill="#F6B9C6" ${S}/><circle cx="16" cy="16" r="6.8" fill="#F6B9C6" ${S}/><path d="M12.5 13.5c2 1 5 1 7 0M12.5 18.5c2-1 5-1 7 0" fill="none" stroke="#fff" stroke-width="1.6"/>`],
+    // ---- 2027年1月に ふやした 絵 ----
+    // 1月（お正月あそび・ゆき・たべもの）
+    daruma: ['だるま', `<path d="M16 3.5C8 3.5 4.5 10 4.5 17c0 7 4.5 11 11.5 11s11.5-4 11.5-11c0-7-3.5-13.5-11.5-13.5z" fill="#E0483A" ${S}/><path d="M16 9.5c-5 0-7.5 2.5-7.5 5.5 0 3.5 3 5.5 7.5 5.5s7.5-2 7.5-5.5c0-3-2.5-5.5-7.5-5.5z" fill="#FBF1DA" ${S}/><circle cx="12.7" cy="14.3" r="1.5" fill="#1E2430"/><circle cx="19.3" cy="14.3" r="1.5" fill="#1E2430"/><path d="M14.3 18c1 .8 2.4.8 3.4 0" fill="none" ${S}/><path d="M12 24.5c2.5 1 5.5 1 8 0" fill="none" stroke="#F2C94C" stroke-width="2" stroke-linecap="round"/>`],
+    hagoita: ['はごいた', `<path d="M9 3h14l-2.5 17h-9z" fill="#F0D9B0" ${S}/><path d="M14 20h4v9h-4z" fill="#B5814A" ${S}/><circle cx="16" cy="11" r="3.6" fill="#D95D39" ${S}/>`],
+    hane: ['はね', `<path d="M16 20C9 17 7 10 8.5 4 13 6 16 11 16 20z" fill="#D95D39" ${S}/><path d="M16 20c7-3 9-10 7.5-16C19 6 16 11 16 20z" fill="#F2C94C" ${S}/><path d="M16 20C13 13 14 7 16 3c2 4 3 10 0 17z" fill="#6DB56D" ${S}/><circle cx="16" cy="23.5" r="4.2" fill="#1E2430"/>`],
+    nabe: ['なべ', `<path d="M4 15h24v5c0 5-4 8-12 8S4 25 4 20z" fill="#7A5C8F" ${S}/><path d="M5 15c1-5 5-7.5 11-7.5S26 10 27 15z" fill="#A98BBD" ${S}/><path d="M16 7.5V4.5M13.5 4.5h5" ${S}/><path d="M4 17H1.5M28 17h2.5" ${S}/>`],
+    onigiri: ['おにぎり', `<path d="M16 4c3 0 12 14 12 18s-3 5.5-12 5.5S4 26 4 22 13 4 16 4z" fill="#fff" ${S}/><path d="M10.5 20h11v7.3c-3.5.4-7.5.4-11 0z" fill="#2B3A33" ${S}/>`],
+    ninjin: ['にんじん', `<path d="M10.5 9.5c3-2.5 8-2.5 11 0 1.5 6-2 15-5.5 19.5C12.5 24.5 9 15.5 10.5 9.5z" fill="#F2803A" ${S}/><path d="M16 8.5c-4-1-6-3.5-5.5-6 3 0 5 1.5 5.5 6zM16 8.5c4-1 6-3.5 5.5-6-3 0-5 1.5-5.5 6zM16 8.5V2" fill="#6DB56D" ${S}/><path d="M12 15h3M17.5 19.5h2.3" ${S}/>`],
+    daikon: ['だいこん', `<path d="M10 11c2.5-2 9.5-2 12 0 1.5 6 0 15-6 18.5C10 26 8.5 17 10 11z" fill="#fff" ${S}/><path d="M16 10c-5 0-8-3-8-7 4 0 7 2 8 7zM16 10c5 0 8-3 8-7-4 0-7 2-8 7z" fill="#6DB56D" ${S}/><path d="M12 17h2.5M18 21.5h2" ${S}/>`],
+    sori: ['そり', `<path d="M3 24.5h20c4 0 6.5-3 5.5-7" fill="none" ${S}/><path d="M8 24.5v-5M19 24.5v-5" ${S}/><path d="M5 14h17c2 0 3-1.5 3-4 2 1 2.5 9-3 9.5H5z" fill="#D95D39" ${S}/>`],
+    pengin: ['ペンギン', `<path d="M16 3c-6 0-9 5-9 12s2.5 13.5 9 13.5S25 22 25 15 22 3 16 3z" fill="#3F5573" ${S}/><path d="M16 9.5c-1.5-2-5.5-1.5-5.5 2 0 2 1 2.5.5 5-.8 5 1 9.5 5 9.5s5.8-4.5 5-9.5c-.5-2.5.5-3 .5-5 0-3.5-4-4-5.5-2z" fill="#fff" ${S}/><circle cx="13.3" cy="11.3" r="1.2" fill="#1E2430"/><circle cx="18.7" cy="11.3" r="1.2" fill="#1E2430"/><path d="M14.3 14h3.4L16 16.3z" fill="#F2A23A" ${S}/><path d="M10 28.5h4.5M17.5 28.5H22" stroke="#F2A23A" stroke-width="2.6" stroke-linecap="round"/>`],
+    koppu: ['コップ', `<path d="M7 6h15l-1.8 21H8.8z" fill="#DCEEF5" ${S}/><path d="M21.7 10.5c5-1 7 1.5 6.5 5s-4 6-7.3 5.5" fill="none" ${S}/><path d="M7.6 13h13.8l-1.2 14H8.8z" fill="#8FC3DD" ${S}/>`],
+    // 2月（節分・お店・からだ）
+    oni: ['おに', `<path d="M8.5 11L6.5 3l6 4.5zM23.5 11l2-8-6 4.5z" fill="#F2C94C" ${S}/><path d="M16 7c-7 0-11 4.5-11 11 0 6.5 4.5 10.5 11 10.5S27 24.5 27 18c0-6.5-4-11-11-11z" fill="#D95D39" ${S}/><path d="M8 11.5c2-3.5 5-4.5 8-4.5s6 1 8 4.5c-2 .8-3.5-.2-4.5-1.5-1 1.5-2.3 2-3.5.5-1.2 1.5-2.5 1-3.5-.5-1 1.3-2.5 2.3-4.5 1.5z" fill="#1E2430"/><circle cx="11.5" cy="17" r="1.5" fill="#1E2430"/><circle cx="20.5" cy="17" r="1.5" fill="#1E2430"/><path d="M10.5 21.5h11c-.5 3-2.5 4.5-5.5 4.5s-5-1.5-5.5-4.5z" fill="#fff" ${S}/><path d="M13 21.5v2.5M19 21.5v2.5" ${S}/>`],
+    makizushi: ['えほうまき', `<path d="M8 8h16c3 0 4.5 3.5 4.5 8S27 24 24 24H8z" fill="#2B3A33" ${S}/><ellipse cx="8" cy="16" rx="5" ry="8" fill="#fff" ${S}/><circle cx="7" cy="13.5" r="1.7" fill="#F2C94C"/><circle cx="9.3" cy="16.5" r="1.7" fill="#6DB56D"/><circle cx="7" cy="19" r="1.7" fill="#D95D39"/>`],
+    ume: ['うめ', `<g fill="#F49DB0" ${S}><circle cx="16" cy="8.5" r="5"/><circle cx="23.3" cy="13.8" r="5"/><circle cx="20.5" cy="22.3" r="5"/><circle cx="11.5" cy="22.3" r="5"/><circle cx="8.7" cy="13.8" r="5"/></g><circle cx="16" cy="16" r="4.6" fill="#F49DB0"/><path d="M16 16v-4.5M16 16l4.3-1.4M16 16l2.7 3.7M16 16l-2.7 3.7M16 16l-4.3-1.4" stroke="#D99B26" stroke-width="1.3" stroke-linecap="round"/><circle cx="16" cy="16" r="1.6" fill="#F2C94C"/>`],
+    pan: ['パン', `<path d="M8 13c-4-1-4-8 2-8.5h12c6 .5 6 7.5 2 8.5v13.5H8z" fill="#D99B5A" ${S}/><path d="M10.5 14.5c-3-1-3-6.5 1-7h9c4 .5 4 6 1 7v9.5h-11z" fill="#FBF1DA" ${S}/>`],
+    gyunyu: ['ぎゅうにゅう', `<path d="M9 12h14v16.5H9z" fill="#fff" ${S}/><path d="M9 12l3-6h8l3 6z" fill="#8FC3DD" ${S}/><path d="M12 3h8v3h-8z" fill="#4A6FA5" ${S}/><path d="M9 17h14v6H9z" fill="#4A6FA5" ${S}/>`],
+    tamago: ['たまご', `<path d="M16 4c5 0 9.5 8 9.5 14.5S21.5 28 16 28s-9.5-3-9.5-9.5S11 4 16 4z" fill="#FBF1DA" ${S}/><path d="M11 14c.6-2 1.5-3.7 2.7-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`],
+    hina: ['ひなにんぎょう', `<path d="M16 13L3.5 28.5h25z" fill="#D95D39" ${S}/><path d="M16 13l-6 15.5h12z" fill="#F6B9C6" ${S}/><circle cx="16" cy="9.5" r="5.5" fill="#FBF1DA" ${S}/><path d="M10.5 10c-.5-5 2-7.5 5.5-7.5s6 2.5 5.5 7.5c-2-.5-3-2-3.5-3.5-1.5 1.5-5 3-7.5 3.5z" fill="#1E2430"/><path d="M13.7 10.7h.1M18.3 10.7h.1" stroke="#1E2430" stroke-width="1.8" stroke-linecap="round"/>`],
+    megane: ['めがね', `<circle cx="9" cy="17" r="6" fill="#DCEEF5" ${S}/><circle cx="23" cy="17" r="6" fill="#DCEEF5" ${S}/><path d="M15 16c.7-1 1.3-1 2 0M3 16L1.8 11M29 16l1.2-5" fill="none" ${S}/>`],
+    fusen: ['ふうせん', `<path d="M16 3c6 0 9.5 4 9.5 9.5S20 22 16 22.5C12 22 6.5 18 6.5 12.5S10 3 16 3z" fill="#4A9A84" ${S}/><path d="M14.5 22.5h3L16 25z" fill="#4A9A84" ${S}/><path d="M16 25c-2 2 2 3 0 5.5" fill="none" ${S}/><path d="M11 9c.6-1.6 1.7-2.6 3.3-3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>`],
+    // 3月（入学直前）
+    randoseru: ['ランドセル', `<path d="M8 11c0-5 3-7.5 8-7.5s8 2.5 8 7.5v16.5H8z" fill="#D95D39" ${S}/><path d="M6.5 11.5c0-4.5 4-7 9.5-7s9.5 2.5 9.5 7V19h-19z" fill="#E57B5A" ${S}/><path d="M14 17h4v4.5h-4z" fill="#F2C94C" ${S}/><path d="M12.5 3.8V2.5h7v1.3" fill="none" ${S}/><path d="M8 20H5.5v5.5H8M24 20h2.5v5.5H24" fill="#D95D39" ${S}/>`],
+    hasami: ['はさみ', `<path d="M17.5 18L9 3.5c-1.5 2-1 5 .5 8zM14.5 18L23 3.5c1.5 2 1 5-.5 8z" fill="#DCEEF5" ${S}/><path d="M17.7 18.5L9.5 11.5M14.3 18.5l8.2-7" fill="none" ${S}/><ellipse cx="10.5" cy="23.5" rx="4.3" ry="5" fill="#F2A23A" ${S}/><ellipse cx="21.5" cy="23.5" rx="4.3" ry="5" fill="#F2A23A" ${S}/><ellipse cx="10.5" cy="23.7" rx="1.8" ry="2.4" fill="#fff" ${S}/><ellipse cx="21.5" cy="23.7" rx="1.8" ry="2.4" fill="#fff" ${S}/>`],
+    nori: ['のり', `<path d="M10 11h12v16.5H10z" fill="#F2C94C" ${S}/><path d="M10 15.5h12v6.5H10z" fill="#fff" ${S}/><path d="M12 7.5h8V11h-8z" fill="#FBF1DA" ${S}/><path d="M13 3.5h6v4h-6z" fill="#4A9A84" ${S}/>`],
+    kutsu: ['くつ', `<path d="M4 11h9c1 4 4 6 9 6.5 4 .4 6 2.5 6 5.5v1H4z" fill="#4A6FA5" ${S}/><path d="M4 23h24v3.5H4z" fill="#fff" ${S}/><path d="M13 13.5l-3 2M15.5 15.8l-3 2M19 17l-2.5 2.3" ${S}/>`],
+    shingou: ['しんごう', `<rect x="2.5" y="9" width="27" height="11.5" rx="5.5" fill="#5B6675" ${S}/><circle cx="9" cy="14.7" r="3.3" fill="#4FB58C" ${S}/><circle cx="16" cy="14.7" r="3.3" fill="#F2C94C" ${S}/><circle cx="23" cy="14.7" r="3.3" fill="#E0483A" ${S}/><path d="M16 20.5V30M16 9V5" ${S}/>`],
+    basu: ['バス', `<path d="M3 8.5c0-1.5 1-2.5 2.5-2.5h20c2 0 3.5 1.5 3.5 4v14H3z" fill="#6DB56D" ${S}/><path d="M6 10h5v5.5H6zM13 10h5v5.5h-5zM20 10h6v5.5h-6z" fill="#DCEEF5" ${S}/><path d="M3 19h26" stroke="#fff" stroke-width="1.8"/><circle cx="9.5" cy="24" r="3.2" fill="#fff" ${S}/><circle cx="22.5" cy="24" r="3.2" fill="#fff" ${S}/>`],
+    gakkou: ['がっこう', `<path d="M2.5 14h27v14h-27z" fill="#FBF1DA" ${S}/><path d="M11 10.5L16 5.5l5 5V28H11z" fill="#F0D9B0" ${S}/><circle cx="16" cy="13" r="2.5" fill="#fff" ${S}/><path d="M16 11.8V13h1" fill="none" ${S}/><path d="M5 17.5h3.5V21H5zM23.5 17.5H27V21h-3.5zM5 23h3.5v2.5H5zM23.5 23H27v2.5h-3.5z" fill="#8FC3DD" ${S}/><path d="M13.5 21h5v7h-5z" fill="#B5814A" ${S}/><path d="M16 5.5V2l3.5 1.2L16 4.5" fill="#D95D39" ${S}/>`],
+    tokei: ['とけい', `<circle cx="16" cy="17" r="11" fill="#fff" ${S}/><path d="M16 17V10.5M16 17l4.5 2.5" ${S} fill="none"/><path d="M16 7.8v1.4M16 24.8v1.4M25.2 17h-1.4M8.2 17H6.8" ${S}/><path d="M6.5 8L10 5M25.5 8L22 5M9 26.5l-2 2.5M23 26.5l2 2.5" ${S}/>`],
+    hankachi: ['ハンカチ', `<path d="M4.5 5.5h23v21h-23z" fill="#F6B9C6" ${S}/><path d="M4.5 16h23M16 5.5v21" stroke="#fff" stroke-width="2.2"/><path d="M4.5 5.5h23v21h-23z" fill="none" ${S}/><path d="M27.5 18.5v8h-8z" fill="#fff" ${S}/>`],
+    tsukue: ['つくえ', `<path d="M3 11h26v4.5H3z" fill="#D9A86B" ${S}/><path d="M6 15.5h20V20H6z" fill="#B5814A" ${S}/><path d="M6.5 20v8.5M25.5 20v8.5" stroke="#5B6675" stroke-width="2.4" stroke-linecap="round"/>`],
+    isu: ['いす', `<path d="M9 3.5h12v9H9z" fill="#D9A86B" ${S}/><path d="M9 12.5v5M21 12.5v5" ${S}/><path d="M7 17.5h17v3.5H7z" fill="#B5814A" ${S}/><path d="M8.5 21v8M22.5 21v8" stroke="#5B6675" stroke-width="2.4" stroke-linecap="round"/>`],
+    fudebako: ['ふでばこ', `<rect x="3" y="12" width="26" height="14" rx="3" fill="#4A6FA5" ${S}/><path d="M3 17h26" ${S}/><path d="M13.5 15.5h5v4h-5z" fill="#F2C94C" ${S}/><path d="M7 12V6.5L8.5 4 10 6.5V12z" fill="#F2C94C" ${S}/><path d="M12 12V7.5L13.5 5 15 7.5V12z" fill="#D95D39" ${S}/>`],
+    hana: ['はなたば', `<path d="M9 14l7 15 7-15z" fill="#F2C94C" ${S}/><circle cx="10.5" cy="10.5" r="4" fill="#D95D39" ${S}/><circle cx="21.5" cy="10.5" r="4" fill="#F6B9C6" ${S}/><circle cx="16" cy="7.5" r="4" fill="#A98BBD" ${S}/><circle cx="10.5" cy="10.5" r="1.2" fill="#fff"/><circle cx="21.5" cy="10.5" r="1.2" fill="#fff"/><circle cx="16" cy="7.5" r="1.2" fill="#fff"/><path d="M12.5 21.5h7" stroke="#D95D39" stroke-width="2.2" stroke-linecap="round"/>`],
+    // 7月・8月
+    suika: ['すいか', `<path d="M3 10h26c0 9-5.5 17-13 17S3 19 3 10z" fill="#3B8A72" ${S}/><path d="M5.5 10h21c-.3 7-4.5 13.5-10.5 13.5S5.8 17 5.5 10z" fill="#E5584A" ${S}/><path d="M11 14h.1M16 13.5h.1M21 14h.1M13.5 18h.1M18.5 18h.1" stroke="#1E2430" stroke-width="2" stroke-linecap="round"/>`],
+    himawari: ['ひまわり', `<g fill="#F2C94C" ${S}><ellipse cx="16" cy="4.8" rx="2.6" ry="3.6"/><ellipse cx="16" cy="4.8" rx="2.6" ry="3.6" transform="rotate(45 16 12.5)"/><ellipse cx="16" cy="4.8" rx="2.6" ry="3.6" transform="rotate(90 16 12.5)"/><ellipse cx="16" cy="4.8" rx="2.6" ry="3.6" transform="rotate(135 16 12.5)"/><ellipse cx="16" cy="4.8" rx="2.6" ry="3.6" transform="rotate(180 16 12.5)"/><ellipse cx="16" cy="4.8" rx="2.6" ry="3.6" transform="rotate(225 16 12.5)"/><ellipse cx="16" cy="4.8" rx="2.6" ry="3.6" transform="rotate(270 16 12.5)"/><ellipse cx="16" cy="4.8" rx="2.6" ry="3.6" transform="rotate(315 16 12.5)"/></g><circle cx="16" cy="12.5" r="5" fill="#8A5A2B" ${S}/><path d="M16 23.5V31" stroke="#3B8A72" stroke-width="2.4" stroke-linecap="round"/><path d="M16 28c-4 .5-6-1-6.5-3.5 3.5-.5 6 .5 6.5 3.5zM16 28c4 .5 6-1 6.5-3.5-3.5-.5-6 .5-6.5 3.5z" fill="#6DB56D" ${S}/>`],
+    asagao: ['あさがお', `<circle cx="16" cy="13" r="10.5" fill="#7A6FC0" ${S}/><path d="M16 13L16 3M16 13l9.5-3.5M16 13l6 8.3M16 13l-6 8.3M16 13L6.5 9.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="13" r="2.8" fill="#F2C94C" ${S}/><path d="M12 24c-1 3 1.5 5.5 4 6.5 2.5-1 5-3.5 4-6.5-1.5-.6-3-.3-4 .8-1-1.1-2.5-1.4-4-.8z" fill="#3B8A72" ${S}/>`],
+    kabuto: ['かぶとむし', `<path d="M16 9V4.5M16 4.5l-3.5-2M16 4.5l3.5-2" fill="none" stroke="#1E2430" stroke-width="2.2" stroke-linecap="round"/><path d="M8 16l-4.5-2.5M8 20H3M8.5 24l-4 3.5M24 16l4.5-2.5M24 20h5M23.5 24l4 3.5" ${S}/><path d="M10.5 12c0-2.5 2-4 5.5-4s5.5 1.5 5.5 4z" fill="#8A5A2B" ${S}/><path d="M8 19c0-4 2.5-7 8-7s8 3 8 7c0 6-3 10-8 10s-8-4-8-10z" fill="#8A5A2B" ${S}/><path d="M16 12v17" ${S}/>`],
+    tomato: ['トマト', `<path d="M16 9c6-2.5 12 1.5 12 8.5 0 6.5-5 11-12 11S4 24 4 17.5C4 10.5 10 6.5 16 9z" fill="#E0483A" ${S}/><path d="M16 9.5c-2 2-5 2-6.5 1 1-2 3-2.5 4.5-2-.5-1.5 0-3 2-4.5 2 1.5 2.5 3 2 4.5 1.5-.5 3.5 0 4.5 2-1.5 1-4.5 1-6.5-1z" fill="#3B8A72" ${S}/>`],
+    kyuri: ['きゅうり', `<path d="M6 25c-3-3-2-6 1-8L18.5 6.5c3-2.5 7-1.5 8 1s0 5-2.5 7.5L14 25c-3 2.5-5.5 2.5-8 0z" fill="#5FA55B" ${S}/><path d="M11 20h.1M15 16h.1M19 12h.1M14 21h.1M19 16.5h.1M23 11.5h.1" stroke="#DDF0D0" stroke-width="1.8" stroke-linecap="round"/><path d="M26 7l3-3" ${S}/>`],
+    nasu: ['なす', `<path d="M12 11c3-3 7-2.5 9 .5 4 5 7 9 4.5 13.5S16 30 12 26 8.5 16 12 11z" fill="#6B4E8E" ${S}/><path d="M9.5 13c2-.5 3-2 3.5-4 1 1.5 2.5 2 4.5 1.5-1-2.5-3-4-5.5-4L9 3.5 7.5 5 10 8c-1.5 1.5-1.5 3.5-.5 5z" fill="#4A9A84" ${S}/><path d="M22 17c1.5 2 2 4 1.5 6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`],
+    aisu: ['アイス', `<path d="M10 17h12l-6 13z" fill="#D9A86B" ${S}/><path d="M12 21l6-4M14 25.5l5.5-4.5M20 21l-6-4" ${S}/><path d="M7.5 15c0-6.5 3.5-11 8.5-11s8.5 4.5 8.5 11c0 2.5-2.5 3-4 1.5-1.5 2-3 2-4.5 0-1.5 2-3 2-4.5 0C10 18 7.5 17.5 7.5 15z" fill="#F6B9C6" ${S}/>`],
+    sasa: ['ささ', `<path d="M15 30C16 20 16 12 13 2" fill="none" stroke="#3B8A72" stroke-width="2.2" stroke-linecap="round"/><path d="M15.5 14c4-4 8-5 12-4-2 4-7 6-12 4zM14.5 9C11 7 8 7 4 8.5c2 3.5 6.5 4 10.5.5zM15.7 21C12 18 8 18 4 20c2.5 3.5 7.5 4 11.7 1z" fill="#6DB56D" ${S}/><path d="M21 15.5h5v9h-5z" fill="#F2C94C" ${S}/><path d="M23.5 15.5v-3M23.5 18v4" ${S}/>`],
+    kai: ['かい', `<path d="M16 27C6 24 3 17 4.5 11 8 5 24 5 27.5 11 29 17 26 24 16 27z" fill="#F6CFA8" ${S}/><path d="M16 27L9 8M16 27V6.7M16 27l7-19M16 27L4.8 14M16 27l11.2-13" ${S} fill="none"/><path d="M11.5 26h9l-1.5 3h-6z" fill="#E5A56E" ${S}/>`],
+    kani: ['かに', `<path d="M8 17C5 15 3.5 12 4.5 8M24 17c3-2 4.5-5 3.5-9" fill="none" ${S}/><path d="M4.5 9C2 8 1.5 4.5 3.5 2.5L5 5.5l2-2.5c1.5 2.5.5 5.5-2.5 6zM27.5 9c2.5-1 3-4.5 1-6.5L27 5.5 25 3c-1.5 2.5-.5 5.5 2.5 6z" fill="#E0483A" ${S}/><path d="M9 24l-4 3.5M8 21.5l-5 1.5M23 24l4 3.5M24 21.5l5 1.5" ${S}/><ellipse cx="16" cy="19" rx="9.5" ry="7" fill="#E0483A" ${S}/><path d="M13 12.5V9.5M19 12.5V9.5" ${S}/><circle cx="13" cy="8.8" r="1.5" fill="#1E2430"/><circle cx="19" cy="8.8" r="1.5" fill="#1E2430"/><path d="M12.5 20.5c2 1.7 5 1.7 7 0" fill="none" ${S}/>`],
+    fune: ['ふね', `<path d="M3 20h26l-4 8H8z" fill="#4A6FA5" ${S}/><path d="M9 14h12v6H9z" fill="#fff" ${S}/><path d="M14 7h4.5v7H14z" fill="#D95D39" ${S}/><path d="M12 17h.1M16 17h.1M20 17h-.1" stroke="#1E2430" stroke-width="2" stroke-linecap="round"/>`],
+    taiyo: ['たいよう', `<path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M26 6l-3 3M9 23l-3 3" stroke="#E07B2A" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="16" r="7.5" fill="#F2A23A" ${S}/><path d="M13.5 15h.1M18.5 15h.1" stroke="#1E2430" stroke-width="1.8" stroke-linecap="round"/><path d="M13.7 18c1.4 1.3 3.2 1.3 4.6 0" fill="none" ${S}/>`],
+    hanabi: ['はなび', `<path d="M16 16V4M16 16V28M16 16H4M16 16H28" stroke="#D95D39" stroke-width="2.2" stroke-linecap="round"/><path d="M16 16L7.5 7.5M16 16l8.5 8.5M16 16l8.5-8.5M16 16l-8.5 8.5" stroke="#4A6FA5" stroke-width="2.2" stroke-linecap="round"/><path d="M16 16l-4.6-11M16 16l4.6 11M16 16l11-4.6M16 16L5 20.6M16 16l4.6-11M16 16l-4.6 11M16 16L5 11.4M16 16l11 4.6" stroke="#F2A23A" stroke-width="1.3" stroke-linecap="round"/><circle cx="16" cy="16" r="2.8" fill="#F2C94C" ${S}/>`],
+    uchiwa: ['うちわ', `<path d="M16 3c7 0 11 4 11 9.5S22.5 22 16 22 5 18 5 12.5 9 3 16 3z" fill="#DCEEF5" ${S}/><path d="M10 9c2-1.5 3.5 1 5.5 0M15 14c2-1.5 3.5 1 5.5 0" fill="none" stroke="#4A6FA5" stroke-width="1.8" stroke-linecap="round"/><path d="M14.7 22h2.6v8h-2.6z" fill="#D9A86B" ${S}/>`],
+    kingyo: ['きんぎょ', `<path d="M21 16c3-5 6-6 8.5-5-1 2-1 3-1 5s0 3 1 5c-2.5 1-5.5 0-8.5-5z" fill="#F2803A" ${S}/><path d="M3 16c3-6 8-8 13-7 4 1 6 4 6 7s-2 6-6 7c-5 1-10-1-13-7z" fill="#E0483A" ${S}/><path d="M12 9c1-3 4-4.5 7-4-.5 2.5-1.5 4-3 5M13 23c1 2.5 3 3.5 5.5 3-.3-2-1-3-2.5-4" fill="#F2803A" ${S}/><circle cx="8.5" cy="14.7" r="1.3" fill="#1E2430"/><path d="M13 12.5c1.5 2 1.5 5 0 7" fill="none" ${S}/>`],
+    // 9月〜12月
+    tsuki: ['つき', `<circle cx="16" cy="16" r="12" fill="#F7E08A" ${S}/><path d="M11 12.5h.1M19 20.5h.1M21 11h.1" stroke="#D9B84A" stroke-width="3.4" stroke-linecap="round"/>`],
+    dango: ['だんご', `<path d="M16 27V31" stroke="#B5814A" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="6.5" r="4.7" fill="#F6B9C6" ${S}/><circle cx="16" cy="15" r="4.7" fill="#fff" ${S}/><circle cx="16" cy="23.5" r="4.7" fill="#A9CF8A" ${S}/>`],
+    tonbo: ['とんぼ', `<path d="M16 12C10 6 4 6 2.5 8.5 4 12.5 11 13.5 16 12zM16 12c6-6 12-6 13.5-3.5C28 12.5 21 13.5 16 12zM16 13.5c-5 1-10.5 3.5-11 6.5 4 1.5 9-2 11-6.5zM16 13.5c5 1 10.5 3.5 11 6.5-4 1.5-9-2-11-6.5z" fill="#DCEEF5" ${S}/><path d="M16 11v18.5" stroke="#D95D39" stroke-width="3" stroke-linecap="round"/><circle cx="13.8" cy="7.5" r="2.6" fill="#D95D39" ${S}/><circle cx="18.2" cy="7.5" r="2.6" fill="#D95D39" ${S}/>`],
+    susuki: ['すすき', `<path d="M15 30C16 20 15 14 10 7M17 30c0-9 2-15 6-20" fill="none" stroke="#8FA05A" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 12C4 11 3 7 4 3c5 1 8 4 6.5 9zM22 14c6 0 8-4 7.5-8-5 0-8.5 3-7.5 8z" fill="#E8D9B0" ${S}/><path d="M15.7 24c-3-4-6-5-9-5" fill="none" stroke="#8FA05A" stroke-width="1.8" stroke-linecap="round"/>`],
+    donguri: ['どんぐり', `<path d="M8 13h16c1 8-3 14.5-8 16.5C11 27.5 7 21 8 13z" fill="#C98A45" ${S}/><path d="M6.5 13c0-5 4-7.5 9.5-7.5s9.5 2.5 9.5 7.5c-4 1.5-15 1.5-19 0z" fill="#8A5A2B" ${S}/><path d="M16 5.5V2.5" ${S}/><path d="M12 18c0 2.5.8 5 2 7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>`],
+    kuri: ['くり', `<path d="M16 4c3 4 12 7.5 12 15 0 5-5 8.5-12 8.5S4 24 4 19C4 11.5 13 8 16 4z" fill="#8A4B2B" ${S}/><path d="M4.5 21.5c5 2.5 18 2.5 23 0-1 4-5.5 6-11.5 6s-10.5-2-11.5-6z" fill="#D9B98A" ${S}/><path d="M10 15c1-2 2.5-3.3 4-4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>`],
+    kinoko: ['きのこ', `<path d="M12 16h8c-.5 4 2 7 1.5 11-3 2-8 2-11 0-.5-4 2-7 1.5-11z" fill="#FBF1DA" ${S}/><path d="M3.5 16C4 8 9 3.5 16 3.5S28 8 28.5 16c-5 2.5-20 2.5-25 0z" fill="#D95D39" ${S}/><circle cx="11" cy="10" r="2" fill="#fff"/><circle cx="18.5" cy="7.8" r="1.8" fill="#fff"/><circle cx="22.5" cy="13" r="2" fill="#fff"/><circle cx="15.5" cy="14" r="1.5" fill="#fff"/>`],
+    budou: ['ぶどう', `<path d="M16 8V3.5M16 5c3-2 6-2 8 0" fill="none" ${S}/><g fill="#7A5C8F" ${S}><circle cx="8.5" cy="11" r="3.7"/><circle cx="16" cy="11" r="3.7"/><circle cx="23.5" cy="11" r="3.7"/><circle cx="12.2" cy="17" r="3.7"/><circle cx="19.8" cy="17" r="3.7"/><circle cx="16" cy="23" r="3.7"/></g>`],
+    kaki: ['かき', `<path d="M16 9c7-1.5 12 2 12 9s-5 10.5-12 10.5S4 25 4 18 9 7.5 16 9z" fill="#F2803A" ${S}/><path d="M16 9.5c-3 2.5-6 2-7.5.5 1-2.5 3.5-3.5 6-2.5-.5-1.5 0-3 1.5-4 1.5 1 2 2.5 1.5 4 2.5-1 5 0 6 2.5-1.5 1.5-4.5 2-7.5-.5z" fill="#3B8A72" ${S}/>`],
+    kabocha: ['かぼちゃ', `<path d="M16 9c-6-3-13 1-13 9.5S9 29 16 27.5C23 29 29 27 29 18.5S22 6 16 9z" fill="#F2A23A" ${S}/><path d="M16 9c-4 4-4 14 0 18.5C20 23 20 13 16 9zM9.5 8.5c-3 5-3 13.5 0 19M22.5 8.5c3 5 3 13.5 0 19" fill="none" ${S}/><path d="M15 9c0-2.5-1-3.5-2.5-4.5l2.5-1c1.5 1.5 2 3 2 5.5z" fill="#3B8A72" ${S}/>`],
+    hata: ['はた', `<path d="M7 3v27" stroke="#B5814A" stroke-width="2.4" stroke-linecap="round"/><path d="M8 5h20l-4.5 6L28 17H8z" fill="#D95D39" ${S}/>`],
+    momiji: ['もみじ', `<path d="M16 3l2.5 7 5-3.5-1.5 6 7 .5-5.5 4.5 3.5 4.5-6.5-.5L16 25l-4.5-3.5-6.5.5 3.5-4.5L3 13l7-.5-1.5-6 5 3.5z" fill="#D9482F" ${S}/><path d="M16 12v18M16 20l-5-4.5M16 20l5-4.5" fill="none" ${S}/>`],
+    ichou: ['いちょう', `<path d="M16 21C8 21 3 17 3 10.5 6 6 11 4.5 15 5l1 6 1-6c4-.5 9 1 12 5.5C29 17 24 21 16 21z" fill="#F2C94C" ${S}/><path d="M16 21v8.5M16 21L9 10M16 21l7-11" fill="none" ${S}/>`],
+    imo: ['さつまいも', `<path d="M3 12c4-5 11-6 18-3 5 2 7 6 8.5 12-5 2.5-13 4-19 1.5C5.5 20.5 2.5 17 3 12z" fill="#9A4B6E" ${S}/><path d="M9 13.5h.1M14 17h.1M19 14h.1M23 19h.1M12 11.5h1.5M17 20h1.5" stroke="#F0D9B0" stroke-width="1.5" stroke-linecap="round"/>`],
+    densha: ['でんしゃ', `<path d="M6 7c0-2 1.5-3 4-3h12c2.5 0 4 1 4 3v17H6z" fill="#4A9A84" ${S}/><path d="M8.5 8h15v7h-15z" fill="#DCEEF5" ${S}/><path d="M16 8v7" ${S}/><circle cx="10.5" cy="19.5" r="1.7" fill="#F2C94C" ${S}/><circle cx="21.5" cy="19.5" r="1.7" fill="#F2C94C" ${S}/><path d="M9 24l-3 5M23 24l3 5M7.5 27h17" ${S}/>`],
+    torakku: ['トラック', `<path d="M2 8h17v14H2z" fill="#F2C94C" ${S}/><path d="M19 12h6l4.5 5v5H19z" fill="#D95D39" ${S}/><path d="M21.5 14h3l2.5 3h-5.5z" fill="#DCEEF5" ${S}/><circle cx="8" cy="23.5" r="3.4" fill="#fff" ${S}/><circle cx="23.5" cy="23.5" r="3.4" fill="#fff" ${S}/>`],
+    shoubou: ['しょうぼうしゃ', `<path d="M2 13h17v10H2z" fill="#E0483A" ${S}/><path d="M19 9h6l4.5 6v8H19z" fill="#E0483A" ${S}/><path d="M21.5 11.5h3l2.5 3.5h-5.5z" fill="#DCEEF5" ${S}/><path d="M2 10h15M2 7h15M4.5 7v3M8.5 7v3M12.5 7v3M16.5 7v3" ${S}/><path d="M20 9V6.5h3V9" fill="#4A6FA5" ${S}/><path d="M2 18h17" stroke="#fff" stroke-width="2"/><circle cx="8" cy="24" r="3.2" fill="#fff" ${S}/><circle cx="23.5" cy="24" r="3.2" fill="#fff" ${S}/>`],
+    yuzu: ['ゆず', `<path d="M16 8c7-1 12 3.5 12 10s-5 10.5-12 10.5S4 24.5 4 18 9 7 16 8z" fill="#F2D24C" ${S}/><path d="M16 8V5" ${S}/><path d="M16 6c3-3 7-3.5 9.5-2-2 3-6 4-9.5 2z" fill="#3B8A72" ${S}/><path d="M10 17h.1M14 22h.1M19 15h.1M22 21h.1M12 24h.1" stroke="#C99A1E" stroke-width="1.7" stroke-linecap="round"/>`],
+    hagaki: ['はがき', `<path d="M7 3.5h18v25H7z" fill="#fff" ${S}/><path d="M9.5 6h4v5h-4z" fill="#D95D39" ${S}/><path d="M16.5 8.5h6" stroke="#D95D39" stroke-width="1.4"/><path d="M13 14.5v9M17 14.5v9M21 14.5v6" ${S}/>`],
+    houki: ['ほうき', `<path d="M25 3L15.5 16" stroke="#B5814A" stroke-width="2.8" stroke-linecap="round"/><path d="M12.5 13.5l6 4.5-5 11c-4-.5-8-3-9.5-6.5z" fill="#F2C94C" ${S}/><path d="M11.5 16.5l6 4M10 26l4-8M7.5 24l4.5-7.5" fill="none" ${S}/>`],
+    // どうぶつ
+    saru: ['さる', `<circle cx="5.5" cy="17" r="3.5" fill="#E8B98A" ${S}/><circle cx="26.5" cy="17" r="3.5" fill="#E8B98A" ${S}/><circle cx="16" cy="16" r="10.5" fill="#9A6A3C" ${S}/><path d="M16 12c-1.5-2.5-7-2-7 2.5 0 2 1 3 1.5 4.5 1 3.5 3 5 5.5 5s4.5-1.5 5.5-5c.5-1.5 1.5-2.5 1.5-4.5 0-4.5-5.5-5-7-2.5z" fill="#F0D0A8" ${S}/><circle cx="12.7" cy="15" r="1.3" fill="#1E2430"/><circle cx="19.3" cy="15" r="1.3" fill="#1E2430"/><path d="M13 20c1.8 1.6 4.2 1.6 6 0" fill="none" ${S}/>`],
+    zou: ['ぞう', `<path d="M9 9C3 7 1.5 12 2.5 17s5 6.5 7.5 3.5zM23 9c6-2 7.5 3 6.5 8s-5 6.5-7.5 3.5z" fill="#9FB6C8" ${S}/><path d="M16 4.5c-5.5 0-8.5 4-8.5 9.5 0 4 1.5 7.5 5 8.5l.5 6.5c.2 1.5 6 1.5 6 0l.5-6.5c3.5-1 5-4.5 5-8.5 0-5.5-3-9.5-8.5-9.5z" fill="#B9CBD9" ${S}/><circle cx="12" cy="13" r="1.3" fill="#1E2430"/><circle cx="20" cy="13" r="1.3" fill="#1E2430"/><path d="M13.5 22c1.5.7 3.5.7 5 0M13.5 25.5c1.5.7 3.5.7 5 0" fill="none" ${S}/>`],
+    kitsune: ['きつね', `<path d="M6 15L5 3.5l8 6zM26 15l1-11.5-8 6z" fill="#E08A3A" ${S}/><path d="M16 8.5c-7 0-11.5 4-11.5 9.5C8 24 12 28 16 28.5c4-.5 8-4.5 11.5-10.5C27.5 12.5 23 8.5 16 8.5z" fill="#E08A3A" ${S}/><path d="M4.5 18c4-1.5 8 0 11.5 10.5C19.5 18 23.5 16.5 27.5 18 24 24 20 28 16 28.5 12 28 8 24 4.5 18z" fill="#fff" ${S}/><circle cx="11.5" cy="16" r="1.3" fill="#1E2430"/><circle cx="20.5" cy="16" r="1.3" fill="#1E2430"/><circle cx="16" cy="26.5" r="1.7" fill="#1E2430"/>`],
+    tanuki: ['たぬき', `<circle cx="7.5" cy="7.5" r="3.7" fill="#8A6A4A" ${S}/><circle cx="24.5" cy="7.5" r="3.7" fill="#8A6A4A" ${S}/><path d="M16 5.5C8.5 5.5 5 10.5 5 17s4.5 11 11 11 11-4.5 11-11S23.5 5.5 16 5.5z" fill="#B58F68" ${S}/><path d="M14.5 15c-2-3-8-2.5-8.5 1.5-.3 3 3.5 4.5 6 3.5zM17.5 15c2-3 8-2.5 8.5 1.5.3 3-3.5 4.5-6 3.5z" fill="#5E4630" ${S}/><circle cx="11" cy="16" r="1.4" fill="#fff"/><circle cx="21" cy="16" r="1.4" fill="#fff"/><ellipse cx="16" cy="21.5" rx="4" ry="3.3" fill="#F0D9B0" ${S}/><ellipse cx="16" cy="20.3" rx="1.6" ry="1.1" fill="#1E2430"/>`],
+    panda: ['パンダ', `<circle cx="7.5" cy="7.5" r="4" fill="#2B2F3A" ${S}/><circle cx="24.5" cy="7.5" r="4" fill="#2B2F3A" ${S}/><circle cx="16" cy="17.5" r="11" fill="#fff" ${S}/><ellipse cx="11.3" cy="16" rx="2.9" ry="3.7" fill="#2B2F3A" transform="rotate(25 11.3 16)"/><ellipse cx="20.7" cy="16" rx="2.9" ry="3.7" fill="#2B2F3A" transform="rotate(-25 20.7 16)"/><circle cx="11.7" cy="15.7" r="1.1" fill="#fff"/><circle cx="20.3" cy="15.7" r="1.1" fill="#fff"/><ellipse cx="16" cy="20.5" rx="1.7" ry="1.2" fill="#1E2430"/><path d="M16 21.7v1.2c-.8 1-1.8 1-2.5.6M16 22.9c.8 1 1.8 1 2.5.6" fill="none" ${S}/>`],
+    hiyoko: ['ひよこ', `<path d="M16 5c-6 0-9.5 4-9.5 9 0 2-3 3-3 7 0 5 5 8 12.5 8s12.5-3 12.5-8c0-4-3-5-3-7 0-5-3.5-9-9.5-9z" fill="#F7D94C" ${S}/><circle cx="12.5" cy="13" r="1.3" fill="#1E2430"/><circle cx="19.5" cy="13" r="1.3" fill="#1E2430"/><path d="M13.8 15.5h4.4L16 18.3z" fill="#F2803A" ${S}/><path d="M7 21c1.5 2 3.5 2.5 5 1.5M25 21c-1.5 2-3.5 2.5-5 1.5" fill="none" ${S}/>`],
+    risu: ['りす', `<path d="M20 27c8 1 11-5 9.5-12C28 8 22 7 20 11c3 0 4 3 2 6-1.5 3-3 6-2 10z" fill="#C98A45" ${S}/><path d="M6 9.5L6.5 4 11 7zM16.5 7.5L19 3l1.5 5.5z" fill="#B5733A" ${S}/><path d="M13 6.5c-5 0-9 3-9 7.5 0 3 2 5 4 6-1.5 4-1 7 1.5 8.5H19c3-3 3-7 1-10 1-1.5 2-3 2-5 0-4.5-4-7-9-7z" fill="#C98A45" ${S}/><circle cx="9.5" cy="13" r="1.3" fill="#1E2430"/><circle cx="16.5" cy="13" r="1.3" fill="#1E2430"/><path d="M12 16h2l-1 1.2z" fill="#1E2430" ${S}/><path d="M10 28c-1-4 0-7 3-8 3 1 4 4 3 8z" fill="#FBF1DA" ${S}/>`],
+    // かたち
+    maru: ['まる', `<circle cx="16" cy="16" r="11.5" fill="#8FC3DD" ${S}/>`],
+    sankaku: ['さんかく', `<path d="M16 4.5L29 27H3z" fill="#F6C28B" ${S}/>`],
+    shikaku: ['ましかく', `<path d="M5 5h22v22H5z" fill="#A9CF8A" ${S}/>`],
+    nagashikaku: ['ながしかく', `<path d="M2.5 9h27v14h-27z" fill="#F6B9C6" ${S}/>`],
+    hako: ['はこの かたち', `<path d="M4 12h17v15H4z" fill="#F0D9B0" ${S}/><path d="M4 12l6-6h17l-6 6z" fill="#FBF1DA" ${S}/><path d="M21 12l6-6v15l-6 6z" fill="#D9B98A" ${S}/>`],
+    tsutsu: ['つつの かたち', `<path d="M7 8v17c0 2.5 4 4 9 4s9-1.5 9-4V8z" fill="#8FC3DD" ${S}/><ellipse cx="16" cy="8" rx="9" ry="4" fill="#DCEEF5" ${S}/>`],
+    tama: ['ボールの かたち', `<circle cx="16" cy="16" r="12" fill="#F2A23A" ${S}/><path d="M9 11c1.2-2.5 3-4 5.5-4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`],
+    // しょくじ・みじたく・のりもの
+    gohan: ['ごはん', `<path d="M4 15h24c0 6-3.5 11-8 12.5v1.5h-8v-1.5C7.5 26 4 21 4 15z" fill="#4A6FA5" ${S}/><path d="M5 15c-.5-3 2-4 3-4.5C9 7 12 6 14 6.5c2-2 6-1.5 7 .5 3 0 4.5 2 4 4 1.5.8 2 2.5 2 4z" fill="#fff" ${S}/><path d="M8 20c5 1.5 11 1.5 16 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`],
+    owan: ['おみそしる', `<path d="M4 14h24c0 7-3.5 11.5-8 13v2h-8v-2C7.5 25.5 4 21 4 14z" fill="#8A3B2B" ${S}/><ellipse cx="16" cy="14" rx="12" ry="3.6" fill="#D9A55B" ${S}/><path d="M12 13.5h.1M18 14.8h.1M21 13h.1" stroke="#3B8A72" stroke-width="2.2" stroke-linecap="round"/><path d="M12 8c-1.5-1.5 1.5-2.5 0-4.5M19 8c-1.5-1.5 1.5-2.5 0-4.5" fill="none" ${S}/>`],
+    hashi: ['おはし', `<path d="M6 27L22.5 4M11 29L26.5 7.5" stroke="#1E2430" stroke-width="4" stroke-linecap="round"/><path d="M6 27L22.5 4M11 29L26.5 7.5" stroke="#D95D39" stroke-width="2" stroke-linecap="round"/>`],
+    supun: ['スプーン', `<path d="M15 15L6 27.5" stroke="#1E2430" stroke-width="4.6" stroke-linecap="round"/><path d="M15 15L6 27.5" stroke="#DCEEF5" stroke-width="2" stroke-linecap="round"/><ellipse cx="20" cy="9.5" rx="5.2" ry="7" transform="rotate(38 20 9.5)" fill="#DCEEF5" ${S}/>`],
+    sekken: ['せっけん', `<rect x="4" y="15" width="24" height="12" rx="5" fill="#F6B9C6" ${S}/><path d="M9 19.5h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="9" r="3" fill="#DCEEF5" ${S}/><circle cx="18" cy="6.5" r="2.2" fill="#DCEEF5" ${S}/><circle cx="22.5" cy="10.5" r="2.6" fill="#DCEEF5" ${S}/>`],
+    haburashi: ['はブラシ', `<path d="M4 25L22 9" stroke="#1E2430" stroke-width="5" stroke-linecap="round"/><path d="M4 25L22 9" stroke="#6DB56D" stroke-width="2.6" stroke-linecap="round"/><path d="M18 5.5l6.5 7 3.5-3-6.5-7z" fill="#fff" ${S}/><path d="M20 7.7l3-2.7M22.3 10l3-2.7" ${S}/>`],
+    suito: ['すいとう', `<path d="M10 11h12v14.5c0 2-1 3-3 3h-6c-2 0-3-1-3-3z" fill="#4A6FA5" ${S}/><path d="M11 6h10v5H11z" fill="#DCEEF5" ${S}/><path d="M13.5 3h5v3h-5z" fill="#5B6675" ${S}/><path d="M10 13C5 12 5 22 10 22" fill="none" ${S}/><path d="M10 16.5h12v5H10z" fill="#F2C94C" ${S}/>`],
+    hikoki: ['ひこうき', `<path d="M3 17c0-2 2-3 5-3h15c4 0 6.5 1.5 6.5 3.5S27 21 23 21H8c-3 0-5-1.5-5-4z" fill="#fff" ${S}/><path d="M5 14L3.5 7H7l4 7zM12 21l4-3h6l-7 9h-3.5z" fill="#4A6FA5" ${S}/><path d="M13 17h.1M17 17h.1M21 17h.1" stroke="#4A6FA5" stroke-width="2.2" stroke-linecap="round"/>`],
+    jitensha: ['じてんしゃ', `<circle cx="8" cy="21.5" r="5.5" fill="#fff" ${S}/><circle cx="24" cy="21.5" r="5.5" fill="#fff" ${S}/><path d="M8 21.5l4.5-9h8l3.5 9M12.5 12.5l4 9H8M16.5 21.5l4-9" fill="none" stroke="#D95D39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 9.5h4M20.5 12.5L19.5 8.5h4" fill="none" stroke="#1E2430" stroke-width="2.2" stroke-linecap="round"/>`],
+    hitsuji: ['ひつじ', `<path d="M16 5c-2.5-2-6-1-6.5 1.5C6 6 4 9 5.5 11.5 3 13 3 17 5.5 18.5 5 22 8 24 10.5 23.5 12 26.5 20 26.5 21.5 23.5 24 24 27 22 26.5 18.5 29 17 29 13 26.5 11.5 28 9 26 6 22.5 6.5 22 4 18.5 3 16 5z" fill="#fff" ${S}/><path d="M10.5 14.5c-2.5-1-5-.5-6 1.5 2 1.5 4.5 1.5 6 0zM21.5 14.5c2.5-1 5-.5 6 1.5-2 1.5-4.5 1.5-6 0z" fill="#F0D9B0" ${S}/><path d="M10.5 13c0-3 2.5-4.5 5.5-4.5s5.5 1.5 5.5 4.5c0 6-2 10-5.5 10s-5.5-4-5.5-10z" fill="#F0D9B0" ${S}/><circle cx="13.7" cy="14.5" r="1.2" fill="#1E2430"/><circle cx="18.3" cy="14.5" r="1.2" fill="#1E2430"/><path d="M15 19h2l-1 1.2z" fill="#1E2430" ${S}/>`],
+    kame: ['かめ', `<path d="M8 23.5l-1.5 4h4l1-3M20 24.5l1 3h4l-1.5-4" fill="#A9CF8A" ${S}/><path d="M23 18c2-4 6-4.5 7-1.5s-2 6-6 5.5z" fill="#A9CF8A" ${S}/><path d="M3.5 22c0-8 4.5-13 11-13s11 5 11 13c0 2.5-22 2.5-22 0z" fill="#3B8A72" ${S}/><path d="M10 13l4.5-4 4.5 4v5l-4.5 3.5L10 18zM10 18l-5 1.5M19 18l5.5 1.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.5 22c0-8 4.5-13 11-13s11 5 11 13c0 2.5-22 2.5-22 0z" fill="none" ${S}/><circle cx="27" cy="17" r="1" fill="#1E2430"/>`],
+    ushi: ['うし', `<path d="M9 8C6 8 5 5.5 5.5 3.5 8 4 10 5 11 7.5zM23 8c3 0 4-2.5 3.5-4.5C24 4 22 5 21 7.5z" fill="#F0D9B0" ${S}/><path d="M7 12C4 10.5 2 12 2 14c2 2 4.5 1.5 6 0zM25 12c3-1.5 5 0 5 2-2 2-4.5 1.5-6 0z" fill="#fff" ${S}/><path d="M16 6.5C10 6.5 7.5 10 7.5 14s2 7 2 9 2.5 5.5 6.5 5.5 6.5-3.5 6.5-5.5 2-5 2-9-2.5-7.5-8.5-7.5z" fill="#fff" ${S}/><path d="M16 6.5c-5 0-8 2.5-8.5 7 2.5 2.5 6 1 7-2 .5-1.5.5-3.5 1.5-5z" fill="#2B2F3A"/><ellipse cx="16" cy="23.5" rx="6.3" ry="4.5" fill="#F6B9C6" ${S}/><circle cx="12" cy="15" r="1.3" fill="#1E2430" stroke="#fff" stroke-width=".6"/><circle cx="20" cy="15" r="1.3" fill="#1E2430"/><path d="M13.7 23.5h.1M18.3 23.5h.1" stroke="#1E2430" stroke-width="1.9" stroke-linecap="round"/>`],
+    // さいころの め（なまえは どれも「さいころ」。数は、見て かぞえる）
+    ...Object.fromEntries([[[16, 16]], [[10, 10], [22, 22]], [[10, 10], [16, 16], [22, 22]], [[10, 10], [22, 10], [10, 22], [22, 22]], [[10, 10], [22, 10], [16, 16], [10, 22], [22, 22]], [[10, 9.5], [22, 9.5], [10, 16], [22, 16], [10, 22.5], [22, 22.5]]].map((at, i) => ['sai' + (i + 1), ['さいころ',
+      `<rect x="3.5" y="3.5" width="25" height="25" rx="5" fill="#fff" ${S}/>${at.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${i ? 2.5 : 4}" fill="${i ? '#1E2430' : '#D95D39'}"/>`).join('')}`]]))
   };
   // {なまえ} のほかに、{なまえ:k}（かげ）、{なまえ:s}（小さい）、{なまえ:l}（大きい）と書ける。
   const VARIANT = { k: 'sil', s: 'small', l: 'large' };
@@ -268,6 +374,61 @@
   const paintRow = (r, on) => `<div class="paint">${r.l ? `<b>${rb(r.l)}</b>` : ''}${r.a ? '<span class="pe">ひだり</span>' : ''}${Array.from({ length: r.cells }, (_, i) => `<i class="${on && on.includes(i) ? 'on' : ''}"></i>`).join('')}${r.a ? '<span class="pe">みぎ</span>' : ''}</div>`;
   const chainText = w => plain(String(w).replace(/\{[^}]+\}/g, ''));
 
+  /* ---------- 2027年1月に ふやした 型の 部品 ---------- */
+  // ことばづくり：わくに 入る 字は【】で かこむ（り【ん】ご）
+  const spellText = it => [...it.w].map((c, i) => it.b.includes(i) ? `【${c}】` : c).join('').replace(/】【/g, '');
+  // さくらんぼ：{n, a, b} … n を a と b に 分ける（書いて いない ものが あな）。{e: '9+4', s: [1, 3]} … 4を 1と 3に 分けて けいさんする（show = 見せて おく ほう）
+  function bondParts(it) {
+    if (!it.e) { const n = it.n != null ? it.n : it.a + it.b, a = it.a != null ? it.a : n - it.b; return { n, a, b: n - a }; }
+    const [x, op, y] = tokens(it.e), at = it.at != null ? it.at : op === '-' ? 0 : 1;
+    return { x: Number(x), op, y: Number(y), at, n: at ? Number(y) : Number(x), a: it.s[0], b: it.s[1], r: evalExpr(it.e) };
+  }
+  // あなに 入る 数（画面の わくの じゅん：上の 数、左、右、こたえ）
+  const bondHoles = it => { const p = bondParts(it); return it.e ? [...[p.a, p.b].filter((_, i) => !(it.show || []).includes(i)), p.r] : [it.n == null ? p.n : null, it.a == null ? p.a : null, it.b == null ? p.b : null].filter(v => v != null); };
+  function bondHTML(it) {
+    const p = bondParts(it), ball = (v, hole, cls) => `<span class="bc${cls || ''}${hole ? ' bx' : ''}">${hole ? '' : v}</span>`, shown = i => it.e ? (it.show || []).includes(i) : it[i ? 'b' : 'a'] != null;
+    const twig = '<svg viewBox="0 0 40 12" aria-hidden="true"><path d="M18 1L9 11M22 1L31 11" fill="none" stroke="#1E2430" stroke-width="1.2" stroke-linecap="round"/></svg>', pair = `<span class="bp">${ball(p.a, !shown(0))}${ball(p.b, !shown(1))}</span>`;
+    if (!it.e) return `<div class="bond">${ball(p.n, it.n == null)}${twig}${pair}</div>`;
+    const num = (v, split) => split ? `<span class="bk"><b>${v}</b>${twig}${pair}</span>` : `<b>${v}</b>`;
+    return `<div class="bond be">${num(p.x, p.at === 0)}<b>${p.op === '-' ? '−' : '＋'}</b>${num(p.y, p.at === 1)}<b>＝</b>${ball('', true, ' sq')}</div>`;
+  }
+  // けいさんの しかた（たしざんは 10を つくる、ひきざんは 10から ひく）
+  function bondWhy(it) {
+    const p = bondParts(it), o = p.at ? p.x : p.y, split = `${p.n}を ${p.a}と ${p.b}に わける。`;
+    if (p.op === '+') return p.at ? `${split}${o}に ${p.a}を たして ${o + p.a}、${o + p.a}と ${p.b}で ${p.r}。` : `${split}${o}に ${p.b}を たして ${o + p.b}、${o + p.b}と ${p.a}で ${p.r}。`;
+    return p.at ? `${split}${p.x}から ${p.a}を ひいて ${p.x - p.a}、${p.b}を ひいて ${p.r}。` : `${split}${p.a}から ${o}を ひいて ${p.a - o}、${p.a - o}と ${p.b}で ${p.r}。`;
+  }
+  // ことばさがし：よこ（左 → 右）と たて（上 → 下）に、ことばが かくれて いる ばしょを ぜんぶ
+  function searchHits(b, word) {
+    const g = b.g.map(r => [...r]), w = [...word], out = [];
+    for (let r = 0; r < g.length; r++) for (let c = 0; c < g[r].length; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+      const at = w.map((_, i) => [r + dr * i, c + dc * i]);
+      if (at.every(([y, x], i) => g[y] && g[y][x] === w[i])) out.push(at);
+    }
+    return out;
+  }
+  const searchCells = b => [...new Set(b.words.flatMap(w => searchHits(b, w[0])[0] || []).map(String))].map(t => t.split(',').map(Number));
+  // てんを むすんで おなじ かたちを かく。n = 1れつの てんの 数、paths = [[[よこ, たて], …], …]（0はじまり）。ながい 線は、てんと てんの あいだごとに 分けて くらべる
+  const gcd = (x, y) => y ? gcd(y, x % y) : x;
+  function unitLines(p, q) {
+    const g = gcd(Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1])), at = i => [p[0] + (q[0] - p[0]) / g * i, p[1] + (q[1] - p[1]) / g * i].join(',');
+    return Array.from({ length: g }, (_, i) => [at(i), at(i + 1)].sort().join(' '));
+  }
+  const copyLines = b => new Set(b.paths.flatMap(path => path.slice(1).flatMap((q, i) => unitLines(path[i], q))));
+  const copySVG = (b, drawn) => { const w = (b.n - 1) * 20 + 16, h = ((b.m || b.n) - 1) * 20 + 16; return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${drawn ? 'おてほんの かたち' : 'かく ところ'}">${drawn ? b.paths.map(p => `<polyline points="${p.map(([x, y]) => `${x * 20 + 8},${y * 20 + 8}`).join(' ')}"/>`).join('') : ''}${Array.from({ length: b.n * (b.m || b.n) }, (_, i) => `<circle cx="${i % b.n * 20 + 8}" cy="${Math.floor(i / b.n) * 20 + 8}" r="1.9"/>`).join('')}</svg>`; };
+  // つみき。g = おくから てまえへ、ひだりから みぎへ ならべた 高さ。てまえほど ひくく して、かくれる つみきを 作らない
+  function cubesSVG(g) {
+    const A = 9, B = 5, H = 10, R = g.length, C = g[0].length, top = Math.max(...g.flat()); let out = '';
+    const X = (r, c) => (c - r) * A + R * A + 1, Y = (r, c) => (c + r) * B + top * H + 1, pt = (x, y) => x + ' ' + y;
+    g.forEach((row, r) => row.forEach((h, c) => { for (let z = 0; z < h; z++) {
+      const x = X(r, c), y = Y(r, c) - z * H - H;
+      out += `<path d="M${pt(x, y)}l${A} ${B}l${-A} ${B}l${-A} ${-B}z" fill="#FBF1DA"/><path d="M${pt(x - A, y + B)}l${A} ${B}v${H}l${-A} ${-B}z" fill="#F0CF9A"/><path d="M${pt(x + A, y + B)}l${-A} ${B}v${H}l${A} ${-B}z" fill="#D9A86B"/>`;
+    } }));
+    const w = (R + C) * A + 2, h = (R + C) * B + top * H + 2;
+    return `<svg viewBox="0 0 ${w} ${h}" style="--w:${w}" role="img" aria-label="つみき"><g stroke="#1E2430" stroke-width="1" stroke-linejoin="round">${out}</g></svg>`;
+  }
+  const letterGrid = (b, on) => `<table class="letters"><tbody>${b.g.map((row, r) => '<tr>' + [...row].map((c, x) => `<td class="${on && on.has(r + ',' + x) ? 'on' : ''}">${esc(c)}</td>`).join('') + '</tr>').join('')}</tbody></table>`;
+
   // ビンゴで そろう れつ。w = [上, 左, 左上から 右下, 右上から 左下] の 書きかた（ガイドは 漢字、画面は かな）
   function bingoLines(b, w) {
     const hit = b.g.map(r => r.map(e => evalExpr(e) === b.target)), n = b.g.length, lines = [];
@@ -361,7 +522,7 @@
       answer: b => ['空いているマス：' + b.blanks.slice().sort((x, y) => x - y).join('、')]
     },
     clocks: {
-      html: b => `<div class="clocks">${b.items.map((t, i) => `<figure>${clockSVG(t[0], t[1])}<figcaption>${CIRC[i]}<i></i></figcaption></figure>`).join('')}</div>`,
+      html: b => `<div class="clocks">${b.items.map((t, i) => `<figure>${clockSVG(t[0], t[1])}<figcaption>${CIRC[i]}<i></i>${b.hours ? 'じ' : ''}</figcaption></figure>`).join('')}</div>`,
       answer: b => [b.items.map((t, i) => `${CIRC[i]} ${t[0]}時${t[1] ? (t[1] === 30 ? '30分（' + t[0] + '時半）' : t[1] + '分') : ''}`).join('　')]
     },
     bingo: {
@@ -453,7 +614,41 @@
     chain: {
       html: b => `<div class="chain">${b.seq.map((w, i) => `${i ? '<i>→</i>' : ''}<span class="${w == null ? 'cb' : ''}">${w == null ? '' : rb(w)}</span>`).join('')}</div><div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>`,
       answer: b => { let n = 0; return [b.seq.map(w => w == null ? '【' + plain(b.a[n++]) + '】' : chainText(w)).join(' → ')]; }
-    }
+    },
+    // ---- 2027年1月に ふやした 型 ----
+    // ことばづくり。items = [{w: ことば, b: [あなの ばしょ（0はじまり）], icon か hint}]、bank = えらぶ 字
+    spell: {
+      html: b => `<div class="spell">${b.items.map(it => `<div class="sp">${it.icon ? icon(it.icon) : ''}${it.hint ? `<b>${rb(it.hint)}</b>` : ''}<span class="sw">${[...it.w].map((c, i) => `<span class="sc${it.b.includes(i) ? ' hole' : ''}">${it.b.includes(i) ? '' : esc(c)}</span>`).join('')}</span></div>`).join('')}</div>${b.bank ? `<div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>` : ''}`,
+      answer: b => [b.items.map(spellText).join('／')]
+    },
+    // さくらんぼ（いくつと いくつ、10を つくる けいさん）。items は bondParts を 見る
+    bond: {
+      html: b => `<div class="bonds">${b.items.map(bondHTML).join('')}</div>`,
+      answer: b => b.items.some(it => it.e) ? b.items.map((it, i) => `${CIRC[i]} ${fmtExpr(it.e)} ＝ ${bondParts(it).r}（${bondWhy(it)}）`) : [b.items.map(it => { const p = bondParts(it); return `${p.n}は ${p.a}と ${p.b}`; }).join('／')]
+    },
+    // ことばさがし。g = 文字の ます（1だんが 1つの 文字れつ）、words = [[かくれて いる ことば, 見せる もの（絵や かな。なければ ことば）]]
+    search: {
+      html: b => `<div class="find">${letterGrid(b)}<div class="fw">${b.words.map(w => `<span>${rb(w[1] || w[0])}</span>`).join('')}</div></div>`,
+      answer: b => [b.words.map(w => w[0]).join('・')],
+      extra: b => `<div class="find">${letterGrid(b, new Set(searchCells(b).map(String)))}</div>`
+    },
+    // おなじ かたちを かく（てんつなぎの うつしがき）
+    copy: {
+      html: b => `<div class="copy"><figure><figcaption>おてほん</figcaption>${copySVG(b, true)}</figure><i>→</i><figure class="to"><figcaption>かく ところ</figcaption>${copySVG(b, false)}</figure></div>`,
+      answer: b => ['おてほんと 同じ点を 通って いれば OK（線は 少し まがっても だいじょうぶ）']
+    },
+    // つみき：items = [{l: なまえ, g: 高さの ひょう}]。数は ans で きく
+    cubes: { html: b => `<div class="cubes">${b.items.map(it => `<figure>${cubesSVG(it.g)}${it.l ? `<figcaption>${rb(it.l)}</figcaption>` : ''}</figure>`).join('')}</div>` },
+    // かずの みち（すごろく・かずの せん）。from〜to の ますを ならべる。at = こまの いる ます、who = こまの 絵、pics = {ます: 絵}、per = 1だんの ますの 数
+    track: {
+      html: b => `<div class="track" style="--per:${b.per || 10}">${Array.from({ length: b.to - b.from + 1 }, (_, i) => b.from + i).map(n => `<span class="${n === b.at ? 'at' : ''}"><i>${n === b.at ? icon(b.who || 'koma') : (b.pics || {})[n] ? icon(b.pics[n]) : ''}</i>${(b.hide || []).includes(n) ? '' : n}</span>`).join('')}</div>`
+    },
+    // 10の はこ。items = [{l: なまえ, n: 入って いる 数, c: 色（0〜3）}]
+    frames: {
+      html: b => `<div class="frames">${b.items.map(it => `<div>${it.l ? `<b>${rb(it.l)}</b>` : ''}<span class="tf">${Array.from({ length: 10 }, (_, i) => `<i class="${i < it.n ? 'f c' + (it.c || 0) : ''}"></i>`).join('')}</span></div>`).join('')}</div>`
+    },
+    // そのほかの 図。svg = 中身（viewBox は 0 0 w h）、mm = 紙での はば、label = 何の 図か
+    zu: { html: b => `<div class="zu"><svg viewBox="0 0 ${b.w} ${b.h}" style="width:${b.mm || 120}mm" role="img" aria-label="${esc(b.label)}">${b.svg}</svg></div>` }
   };
   function roomsTable(b, sol) {
     let s = `<table class="rooms ${sol ? 'solved' : ''}"><tbody>`;
@@ -542,7 +737,11 @@
     dots: (b, kid) => kid.push(`1から ${b.pts.length}まで じゅんに つなぐと、${bareKanji(b.name) ? 'えが' : `「${rb(b.name)}」が`} できるよ。`),
     road: (b, kid) => kid.push('かべに ぶつからずに、ゴールまで いけたら いいよ。'),
     amida: (b, kid) => { const m = amidaMap(b); kid.push(b.top.map((x, i) => nb(`${rb(x)} → ${rb(b.bottom[m[i]])}`)).join('／')); },
-    chain: (b, kid) => { let n = 0; kid.push(b.seq.map(w => nb(w == null ? '【' + rb(b.a[n++]) + '】' : rb(String(w).replace(/\{[^}]+\}/g, '')))).join(' → ')); }
+    chain: (b, kid) => { let n = 0; kid.push(b.seq.map(w => nb(w == null ? '【' + rb(b.a[n++]) + '】' : rb(String(w).replace(/\{[^}]+\}/g, '')))).join(' → ')); },
+    spell: (b, kid) => kid.push(b.items.map(it => nb(spellText(it))).join('／')),
+    bond: (b, kid) => b.items.some(it => it.e) ? b.items.forEach((it, i) => kid.push(nb(`${CIRC[i]} ${fmtExpr(it.e)} ＝ ${bondParts(it).r}`) + `<br>${bondWhy(it)}`)) : kid.push(b.items.map(it => { const p = bondParts(it); return nb(`${p.n}は ${p.a}と ${p.b}`); }).join('／')),
+    search: (b, kid) => kid.push(b.words.map(w => w[0]).join('・')),
+    copy: (b, kid) => kid.push('おてほんと おなじ てんを とおって いたら いいよ。')
   };
   // { kid: 子どもむけの 行（HTML）, adult: おうちの方むけの 行（文字）, extra: 図, free: こたえが ひとつでは ない }
   function screenAnswer(b) {
@@ -745,7 +944,7 @@
   const fitAll = scope => (scope || document).querySelectorAll('.sheet:not(.cover)').forEach(fitSheet);
 
   const api = { fitSheet, fitAll, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, quote, ICONS,
-    icon, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, talkOf, WAZA, screenAnswer, bareKanji, CIRC };
+    icon, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, spellText, bondParts, bondHoles, searchHits, searchCells, unitLines, copyLines, talkOf, WAZA, screenAnswer, bareKanji, CIRC };
   root.OTPrint = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

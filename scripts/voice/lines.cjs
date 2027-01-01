@@ -57,6 +57,7 @@ function lines() {
         for (const why of [...S.RETRY, ...(b.k === 'combo' ? S.comboWhy(b) : [])]) add(id + ' 答え', S.sheetDialog(b, false, why));
         if (b.k === 'pattern') [...(b.seq || []), ...S.freeSymbols(b, e.s)].forEach(v => { if (v !== '' && !/^\d+$/.test(String(v))) add(id, [at(String(v))]); });
         if (b.k === 'ox') add(id, [at('○'), at('×')]);
+        if (b.k === 'spell') b.bank.forEach(c => add(id, [at(S.letterName(c))]));
       });
       for (let n = 1; n <= P.WAZA.length; n++) add(id + ' ほうこく', S.sheetReport(e.s, i + 2));
     });

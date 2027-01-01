@@ -254,6 +254,10 @@
     clocks(b, root, ch) {
       root.innerHTML = P.K.clocks.html(b);
       const caps = [...root.querySelectorAll('figcaption')];
+      if (b.hours) {   // なんじ だけを 読む とけい（入学準備編）
+        caps.forEach((c, i) => { c.innerHTML = `<b class="cno">${P.CIRC[i]}</b><i></i>じ`; });
+        return numberFields(root, [...root.querySelectorAll('figcaption i')], b.items.map(t => t[0]), ch);
+      }
       caps.forEach((c, i) => { c.innerHTML = `<b class="cno">${P.CIRC[i]}</b><i class="h"></i>じ <i class="m"></i><span class="mu">ふん</span>`; });
       // 10ぷん・20ぷん・30ぷん… と、15ふん・25ふん… の よみわけ
       const units = () => caps.forEach(c => { const v = Number(c.querySelectorAll('.fld')[1].textContent); c.querySelector('.mu').textContent = v && v % 10 === 0 ? 'ぷん' : 'ふん'; });
@@ -540,6 +544,76 @@
       };
       paint();
       return { ready: () => st.every(v => v >= 0), correct: () => st.every((v, n) => b.bank[v] === b.a[n]), solve: () => { b.a.forEach((w, n) => st[n] = b.bank.indexOf(w)); paint(); } };
+    },
+    // ---- 2027年1月に ふやした 型 ----
+    // ことばづくり：いろの ついた わくに、下の 文字を 入れる（同じ 文字を 何回でも 使える）
+    spell(b, root, ch) {
+      const want = b.items.flatMap(it => it.b.map(i => [...it.w][i])), st = want.map(() => ''); let cur = 0;
+      root.innerHTML = P.K.spell.html({ ...b, bank: null }) + `<div class="letter-bank">${b.bank.map((c, i) => `<button type="button" class="ot-tile-btn" data-c="${i}" data-say="${S.letterName(c)}">${c}</button>`).join('')}</div>${helpLine(HELP.spell)}`;
+      const btns = [...root.querySelectorAll('.sc.hole')].map((x, i) => { const h = el('button', 'fld'); h.type = 'button'; h.dataset.h = i; h.setAttribute('aria-label', (i + 1) + 'ばんめの わく'); x.replaceWith(h); return h; });
+      const paint = () => btns.forEach((x, i) => { x.textContent = st[i]; x.classList.toggle('is-active', i === cur); x.classList.toggle('is-filled', st[i] !== ''); });
+      root.onclick = e => {
+        const box = e.target.closest('[data-h]'), letter = e.target.closest('[data-c]');
+        if (box) cur = Number(box.dataset.h);
+        else if (letter) { st[cur] = b.bank[Number(letter.dataset.c)]; const next = st.indexOf(''); if (next >= 0) cur = next; }
+        else return;
+        paint(); ch();
+      };
+      paint();
+      return { ready: () => st.every(Boolean), correct: () => st.every((v, i) => v === want[i]), solve: () => { want.forEach((c, i) => st[i] = c); paint(); } };
+    },
+    // おなじ かたちを かく：てんから てんへ なぞる（てんを 2つ じゅんに おしても よい）と、せんが ひける
+    copy(b, root, ch) {
+      const want = P.copyLines(b), st = new Set(); let from = null, moved = null;
+      root.innerHTML = P.K.copy.html(b) + helpLine(HELP.copy, '<button type="button" class="link-btn" id="redo">やりなおす</button>');
+      const svg = root.querySelector('.to svg'), NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g'), pull = document.createElementNS(NS, 'line');
+      pull.setAttribute('class', 'pull'); svg.prepend(g, pull);
+      const xy = p => p.split(',').map(v => Number(v) * 20 + 8);
+      const at = e => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; };
+      const near = e => { const [x, y] = at(e), c = Math.round((x - 8) / 20), r = Math.round((y - 8) / 20); return c >= 0 && r >= 0 && c < b.n && r < (b.m || b.n) && Math.hypot(x - c * 20 - 8, y - r * 20 - 8) <= 9.5 ? c + ',' + r : null; };
+      const paint = () => {
+        g.innerHTML = [...st].map(t => { const [p, q] = t.split(' ').map(xy); return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }).join('');
+        svg.querySelectorAll('circle').forEach((x, i) => x.classList.toggle('on', from === i % b.n + ',' + Math.floor(i / b.n)));
+      };
+      const join = to => {   // もう ある せんを なぞると きえる
+        const parts = P.unitLines(from.split(',').map(Number), to.split(',').map(Number)), has = parts.every(t => st.has(t));
+        parts.forEach(t => has ? st.delete(t) : st.add(t)); from = null;
+      };
+      const end = () => { moved = null; pull.removeAttribute('x1'); pull.classList.remove('on'); };
+      svg.onpointerdown = e => {
+        const p = near(e); if (!p) return;
+        e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch {}
+        if (from && from !== p) join(p); else if (from === p) from = null; else { from = p; moved = e.pointerId; }
+        paint(); ch();
+      };
+      svg.onpointermove = e => {
+        if (moved !== e.pointerId || !from) return;
+        const [x1, y1] = xy(from), [x2, y2] = at(e);
+        Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => pull.setAttribute(k, v)); pull.classList.add('on');
+      };
+      svg.onpointerup = svg.onpointercancel = e => {
+        const p = moved === e.pointerId && from && near(e);
+        end(); if (p && p !== from) join(p);
+        paint(); ch();
+      };
+      root.querySelector('#redo').onclick = () => { st.clear(); from = null; paint(); ch(); };
+      paint();
+      return { ready: () => st.size > 0, correct: () => st.size === want.size && [...want].every(t => st.has(t)), solve: () => { st.clear(); want.forEach(t => st.add(t)); from = null; paint(); } };
+    },
+    bond(b, root, ch) { root.innerHTML = P.K.bond.html(b); return numberFields(root, [...root.querySelectorAll('.bx')], b.items.flatMap(P.bondHoles), ch); },
+    search(b, root, ch) {
+      const C = [...b.g[0]].length, want = P.searchCells(b).map(([r, c]) => r * C + c), st = new Set();
+      root.innerHTML = P.K.search.html(b) + helpLine(HELP.search, '<button type="button" class="link-btn" id="redo">やりなおす</button>');
+      const cells = [...root.querySelectorAll('.letters td')];
+      cells.forEach((td, i) => { td.innerHTML = `<button type="button" class="cell-btn" data-i="${i}">${td.innerHTML}</button>`; });
+      const paint = () => cells.forEach((td, i) => { td.classList.toggle('on', st.has(i)); td.firstChild.setAttribute('aria-pressed', st.has(i)); });
+      root.onclick = e => {
+        if (e.target.closest('#redo')) st.clear();
+        else { const t = e.target.closest('[data-i]'); if (!t) return; const i = Number(t.dataset.i); if (st.has(i)) st.delete(i); else st.add(i); }
+        paint(); ch();
+      };
+      paint();
+      return { ready: () => st.size > 0, correct: () => st.size === want.length && want.every(i => st.has(i)), solve: () => { st.clear(); want.forEach(i => st.add(i)); paint(); } };
     }
   };
   const PROMPT = S.PROMPT;

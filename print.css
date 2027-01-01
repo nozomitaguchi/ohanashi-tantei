@@ -104,7 +104,7 @@ table.pat td { width: 13mm; height: 12mm; border: 1.2px solid var(--ink); text-a
 .bank { border: 1.4px dashed var(--k); border-radius: 2mm; padding: .4mm 4mm; text-align: center; background: var(--ks); margin-bottom: 1mm; }
 .bank i { font-style: normal; padding: 0 2.5mm; color: var(--mute); }
 .bank.cards { display: flex; flex-wrap: wrap; gap: 1.4mm 2mm; justify-content: center; padding: 2mm; background: #fff; }
-.bank.cards span { border: 1.2px solid var(--ink); border-radius: 1.5mm; padding: 0 3.2mm; line-height: 1.6; background: #fff; font-size: 12.5pt; }
+.bank.cards > span { border: 1.2px solid var(--ink); border-radius: 1.5mm; padding: 0 3.2mm; line-height: 1.6; background: #fff; font-size: 12.5pt; }
 ol.fill { list-style: none; margin: 0 0 0 9.4mm; padding: 0; }
 ol.fill .cn { padding-right: 2mm; font-family: var(--maru); }
 .bl i, .clocks i { display: inline-block; width: 22mm; }
@@ -297,6 +297,7 @@ svg.dots { display: block; height: calc(72mm + var(--dtx, 0mm)); margin: 0 auto;
 .amans { display: flex; gap: 8mm; justify-content: center; margin-top: 3mm; }
 .amans span { display: inline-flex; align-items: center; gap: 1.5mm; }
 .amans .ic { width: 10mm; height: 10mm; } .amans em { font-style: normal; font-weight: 900; }
+.amans.many { gap: 4mm; } .amans.many span { gap: 1mm; white-space: nowrap; } .amans.many .abox { width: 11mm; height: 11mm; }
 .abox { width: 14mm; height: 14mm; border: 1.3px solid var(--ink, #1E2430); border-radius: 2mm; background: #fff; }
 /* あたりが ことばの ときは、絵の しかくでは なく、ことばを かく 線に する */
 .amans.tx { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 12mm; margin-top: 5mm; }

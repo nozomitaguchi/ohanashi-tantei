@@ -628,7 +628,7 @@
     // あみだくじ
     amida: {
       fig: amidaFig,
-      html: b => `${amidaFig(b)}<div class="amans${b.bottom.some(x => !/^\{\w+\}$/.test(x)) ? ' tx' : ''}">${b.top.map(x => `<span>${rb(x)}<em>→</em><i class="abox"></i></span>`).join('')}</div>`,
+      html: b => `${amidaFig(b)}<div class="amans${b.bottom.some(x => !/^\{\w+\}$/.test(x)) ? ' tx' : b.top.length > 4 ? ' many' : ''}">${b.top.map(x => `<span>${rb(x)}<em>→</em><i class="abox"></i></span>`).join('')}</div>`,
       answer: b => { const m = amidaMap(b); return [b.top.map((x, i) => `${plain(x)} → ${plain(b.bottom[m[i]])}`).join('／')]; }
     },
     // しりとり。seq の null が あなあき、bank から えらぶ、a = あなに 入る ことば（じゅんに）

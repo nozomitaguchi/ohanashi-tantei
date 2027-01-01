@@ -98,7 +98,14 @@ for (const issue of P.ISSUES) {
       if (b.k === 'chart') assert.ok(b.blanks.every(v => v >= b.from && v <= b.to) && new Set(b.blanks).size === b.blanks.length, where);
       if (b.k === 'clocks') assert.ok(b.items.every(t => t[0] >= 1 && t[0] <= 12 && t[1] >= 0 && t[1] < 60 && t[1] % 5 === 0), where);
       if (b.k === 'sort') assert.deepEqual(b.groups.flatMap(g => g[1]).sort(), b.bank.slice().sort(), where);
-      if (b.k === 'fill') assert.ok(b.items.every(i => i[0].includes('__') && i[1]), where);
+      if (b.k === 'fill') for (const [q, a] of b.items) {
+        const parts = String(a).split('、'); let n = 0;
+        assert.ok(q.includes('__') && a, where);
+        if (b.syms) assert.ok(parts.every(x => b.syms.includes(x)) && parts.length === q.split('__').length - 1, where + ' しるし');
+        // 「9 ＋ __ ＝ 12」のような 式は、こたえを 入れて 計算が 合うかを 見る
+        const eq = q.replace(/__/g, () => parts[n++]).match(/^([\d＋−\s]+)＝\s*(\d+)$/);
+        if (eq) assert.equal(P.evalExpr(eq[1].replace(/＋/g, '+').replace(/−/g, '-').replace(/\s/g, '')), Number(eq[2]), where + ' ' + q);
+      }
       if (b.k === 'bars') assert.ok(b.rows.every(r => r[1] >= 0 && r[1] <= b.cells), where);
       if (b.k === 'strips') assert.ok(b.rows.every(r => r[1] <= b.max), where);
       // ---- 入学準備編から ふやした 型 ----

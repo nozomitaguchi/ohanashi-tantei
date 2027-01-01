@@ -156,6 +156,7 @@
   const HELP = {
     pattern: 'わくを おすと、かたちが かわるよ。',
     patternFree: 'わくを おすと、かたちが かわるよ。じぶんの きまりで ならべて みよう。',
+    syms: 'わくを おすと、＋ → − と かわるよ。',
     ox: 'わくを おすと、○ → × と かわるよ。',
     order: 'さいしょに する ことから、じゅんに おそう。',
     match: 'ひだりを おしてから、あう ものを みぎから えらぼう。',
@@ -229,7 +230,7 @@
     rooms: b => hintSegs(P.roomHints(b)),
     match: b => ['l', 'r'].flatMap(side => b[side].map((x, i) => word(x, `[data-${side}="${i}"]`))),
     table: b => tableSegs(b, 'table.tb '),
-    fill: b => b.items.map((x, i) => seg(x[0], `.fill li:nth-child(${i + 1})`, { no: i + 1 })),
+    fill: b => b.items.map((x, i) => seg(b.syms ? x[0].replace(/\s*__\s*/g, ' かっこ ') : x[0], `.fill li:nth-child(${i + 1})`, { no: i + 1 })),
     hidden: b => b.lines.map((l, i) => seg(l, `.hid p:nth-child(${i + 1})`)),
     calc: b => (b.rows || []).map((r, i) => r.l ? seg(r.l, `.calc:nth-child(${i + 1})`) : null),
     ans: b => (b.rows || [b]).map((r, i) => /^\S*$/.test(r.u || '') && !/^[がに]$/.test(r.u || '') ? (r.l && !onlyIcons(r.l) && !/^[○△□①-⑩]$/.test(r.l) ? seg(r.l, `.ai:nth-of-type(${i + 1})`) : null) : null),
@@ -256,6 +257,7 @@
     if (!PLAYABLE.has(b.k)) return 'self';
     if (b.k === 'ans') return (b.rows || [b]).every(r => isNum(r.a)) ? '' : 'self';
     if (b.k === 'table') return b.rows.flat().every(c => !c || typeof c !== 'object' || isNum(c.a)) ? '' : 'self';
+    if (b.k === 'fill' && b.syms) return '';
     if (b.k === 'fill') { const a = b.items.flatMap(i => String(i[1]).split('、')); return a.every(isNum) && a.length === b.items.map(i => i[0]).join('').split('__').length - 1 ? '' : 'self'; }
     if (b.k === 'pattern' && b.free) return freeSymbols(b, sheet).length < 2 ? 'self' : 'free';
     return '';
@@ -263,6 +265,7 @@
   function helpText(b, mode) {
     if (mode === 'self') return SELF.how + ' ' + selfNote(P.screenAnswer(b));
     if (b.k === 'pattern') return mode === 'free' ? HELP.patternFree : b.seq.every(isNum) ? '' : HELP.pattern;
+    if (b.syms) return HELP.syms;
     return helpOf(b);
   }
   function question(b, sheet) {

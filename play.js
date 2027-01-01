@@ -146,6 +146,14 @@
     const ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
     fit(); if (ro) ro.observe(host);
   }
+  // 記号を 入れる わく。おすたびに syms が じゅんに 出る（もようの つづき、＋か −）。no = わくの ばんごう
+  const symButton = (target, at, tap) => { const x = el('button', 'fld sym'); x.type = 'button'; x.setAttribute('aria-label', (at + 1) + 'ばんめの わく'); x.onclick = () => tap(x); target.append(x); return x; };
+  function symFields(root, els, answers, syms, help, changed, no = els.map((_, i) => i)) {
+    const st = els.map(() => -1), show = (x, v) => { x.textContent = syms[v]; x.classList.add('is-filled'); };
+    const btns = els.map((target, i) => symButton(target, no[i], x => { st[i] = (st[i] + 1) % syms.length; show(x, st[i]); changed(); }));
+    root.insertAdjacentHTML('beforeend', helpLine(help));
+    return { ready: () => st.every(v => v >= 0), correct: () => st.every((v, i) => syms[v] === answers[i]), solve: () => st.forEach((_, i) => { st[i] = syms.indexOf(answers[i]); show(btns[i], st[i]); }) };
+  }
   // 数を 入れる わく。els の 順に answers が 対応する。下に 数字キーを 出す。
   function numberFields(root, els, answers, changed) {
     const st = answers.map(() => ''); let active = 0;
@@ -264,6 +272,7 @@
     fill(b, root, ch) {
       const answers = b.items.flatMap(i => String(i[1]).split('、'));
       root.innerHTML = P.K.fill.html(b);
+      if (b.syms) return symFields(root, [...root.querySelectorAll('.bl i')], answers, b.syms, HELP.syms, ch);
       return numberFields(root, [...root.querySelectorAll('.bl i')], answers, ch);
     },
     hidden(b, root, ch) { root.innerHTML = P.K.hidden.html(b); return numberFields(root, [...root.querySelectorAll('.bl i')], hiddenAnswers(b), ch); },
@@ -290,7 +299,6 @@
       const n = b.seq.length, blanks = b.free ? b.seq.map((_, i) => i) : b.blanks.slice().sort((x, y) => x - y);
       const html = `<ol class="pat-play${b.noidx ? ' num' : ''}" style="--n:${n}">${b.seq.map((v, i) => `<li>${b.noidx ? '' : `<small>${i + 1}</small>`}<span class="pc">${blanks.includes(i) ? '' : rb(v)}</span></li>`).join('')}</ol>`;
       const cells = () => { const list = root.querySelector('.pat-play'); rowsToFit(list, n); return [...list.querySelectorAll('.pc')].filter((_, i) => blanks.includes(i)); };
-      const symButton = (pc, at, tap) => { const x = el('button', 'fld sym'); x.type = 'button'; x.setAttribute('aria-label', (at + 1) + 'ばんめの わく'); x.onclick = () => tap(x); pc.append(x); return x; };
       if (b.free) {
         // じぶんで もようを つくる：同じ プリントの ほかの もようで つかった かたちを、わくを おして ならべる。
         const syms = S.freeSymbols(b, sheet);
@@ -302,10 +310,7 @@
       }
       root.innerHTML = html;
       if (b.seq.every(isNum)) return numberFields(root, cells(), blanks.map(i => b.seq[i]), ch);
-      const opts = [...new Set(b.seq)], st = blanks.map(() => -1);
-      const btns = cells().map((pc, k) => symButton(pc, blanks[k], x => { st[k] = (st[k] + 1) % opts.length; x.textContent = opts[st[k]]; x.classList.add('is-filled'); ch(); }));
-      root.insertAdjacentHTML('beforeend', helpLine(HELP.pattern));
-      return { ready: () => st.every(v => v >= 0), correct: () => st.every((v, k) => opts[v] === b.seq[blanks[k]]), solve: () => st.forEach((_, k) => { st[k] = opts.indexOf(b.seq[blanks[k]]); btns[k].textContent = opts[st[k]]; btns[k].classList.add('is-filled'); }) };
+      return symFields(root, cells(), blanks.map(i => b.seq[i]), [...new Set(b.seq)], HELP.pattern, ch, blanks);
     },
     ox(b, root, ch) {
       const st = b.items.map(() => null);

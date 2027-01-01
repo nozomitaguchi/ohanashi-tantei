@@ -109,6 +109,7 @@ ol.fill { list-style: none; margin: 0 0 0 9.4mm; padding: 0; }
 ol.fill .cn { padding-right: 2mm; font-family: var(--maru); }
 .bl i, .clocks i { display: inline-block; width: 22mm; }
 .hid .bl i { width: 13mm; }
+.fill.syms .bl i { width: 9mm; }   /* ＋か −を 入れる かっこ */
 .hints b, .memo b, .calwrap b { font: 700 11.5pt/1.6 var(--maru); border-bottom: 1.6px solid var(--k); }
 .hints ul, .hints ol, .memo ul { margin: 0; padding: 0 0 0 1.4em; }
 .hints ul, .memo ul { list-style: "・"; }
@@ -247,6 +248,9 @@ table.tb.bingo td { width: 44mm; height: calc(17mm + var(--bx, 0mm)); font: 700 
 .sheet .ic.large, .ot-sheet .ic.large { width: 3.5em; height: 3.5em; vertical-align: middle; }
 .pick .ic { vertical-align: middle; }
 .match.narrow .mrow .mi { width: 30mm; flex: none; text-align: center; } .match.narrow .gap { width: 46mm; }
+/* fit: ことばの 長さに あわせて、左右の はばを きめる（長い ことばが おりかえさない ように） */
+.match.fit { display: grid; grid-template-columns: auto auto minmax(18mm, 1fr) auto auto; align-items: center; }
+.match.fit .mrow { display: contents; } .match.fit .mrow .mi, .match.fit .mrow .gap { width: auto; white-space: nowrap; }
 .match .mi .ic { width: 2.3em; height: 2.3em; vertical-align: middle; }
 .ox .ic { width: 2.2em; height: 2.2em; vertical-align: middle; }
 .ansrow .lab .ic, .paint b .ic { width: 2.1em; height: 2.1em; vertical-align: middle; }

@@ -491,7 +491,7 @@
       answer: b => [b.a == null ? 'どれを えらんでも OK' : arr(b.a).map(i => countIcons(b.opts[i])).join('、')]
     },
     match: {
-      html: b => `<div class="match ${b.narrow ? 'narrow' : ''}">${b.l.map((x, i) => `<div class="mrow"><span class="mi">${rb(x)}</span><span class="dot"></span><span class="gap"></span><span class="dot"></span><span class="mi">${rb(b.r[i])}</span></div>`).join('')}</div>`,
+      html: b => `<div class="match ${b.narrow ? 'narrow' : b.fit ? 'fit' : ''}">${b.l.map((x, i) => `<div class="mrow"><span class="mi">${rb(x)}</span><span class="dot"></span><span class="gap"></span><span class="dot"></span><span class="mi">${rb(b.r[i])}</span></div>`).join('')}</div>`,
       answer: b => b.l.map((x, i) => `${plain(x)} — ${plain(b.r[b.a[i]])}`)
     },
     table: {
@@ -504,7 +504,7 @@
       answer: b => b.free ? arr(b.a).map(plain) : [b.noidx ? b.seq.map((v, i) => b.blanks.includes(i) ? `【${v}】` : v).join('、') : b.blanks.map(i => `${i + 1}ばんめ：${plain(b.seq[i])}`).join('、')].concat(arr(b.note).map(plain))
     },
     fill: {
-      html: b => `${b.bank ? `<div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>` : ''}<ol class="fill">${b.items.map((i, n) => `<li><span class="cn">${CIRC[n]}</span>${rb(i[0])}</li>`).join('')}</ol>`,
+      html: b => `${b.bank ? `<div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>` : ''}<ol class="fill${b.syms ? ' syms' : ''}">${b.items.map((i, n) => `<li><span class="cn">${CIRC[n]}</span>${rb(i[0])}</li>`).join('')}</ol>`,
       answer: b => [b.items.map((i, n) => CIRC[n] + ' ' + plain(i[1])).join('　')]
     },
     sort: {

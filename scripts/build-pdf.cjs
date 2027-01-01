@@ -1,6 +1,6 @@
 // プリントと解答ガイドの PDF を pdf/ に書き出す。
 //   npm i --no-save playwright-core   （Chrome が入っていない場合は npx playwright install chromium）
-//   node scripts/build-pdf.cjs [2027-01 ...]
+//   node scripts/build-pdf.cjs [2027-04 pre-2027-01 ...]
 // print.html を開いて印刷するだけなので、画面のプレビューと同じ見た目になる。
 // OT_FONTSOURCE に @fontsource の場所を渡すと、Google Fonts の代わりに手元のフォントを使う（オフライン用）。
 // ○ ★ → ① などの記号と、ガイドのページ番号の行は、パソコンに入っている Noto Sans CJK JP で描く（Ubuntu なら fonts-noto-cjk と fonts-noto-cjk-extra）。

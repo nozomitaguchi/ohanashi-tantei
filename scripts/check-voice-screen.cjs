@@ -1,6 +1,6 @@
 // 読み上げの点検（画面）：台本の「光らせる場所」と番号が、ほんとうの画面にあるか。
 //   npm i --no-save playwright-core
-//   node scripts/check-voice-screen.cjs [2027-01 drill-01 … 文章題]   （何もつけなければ、ぜんぶ）
+//   node scripts/check-voice-screen.cjs [2027-04 drill-01 … 文章題]   （何もつけなければ、ぜんぶ）
 // 文章題50問の3つのステップと答え合わせ、プリントのおはなし・問題・答え合わせ（正しいとき、まちがえたとき）・ほうこくタイムを、ぜんぶ開いて見る。
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 let chromium;

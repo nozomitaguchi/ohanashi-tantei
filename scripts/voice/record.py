@@ -20,7 +20,7 @@ SITE = ROOT / 'audio/v'
 WORK = pathlib.Path(os.environ.get('OT_VOICE_WORK') or ROOT.parent / 'ohanashi-voice-work')
 VOICE, TTS = 'en-us-hali', 'gemini-3.8-flash-tts'
 STYLE = 'やさしく落ち着いた日本人女性の読み聞かせ。小学1年生に算数のお話の問題を読んであげるように、ゆっくり、はっきり、あたたかく話す。数字はとくにはっきり読む。'
-EARS = ['gemini-3.1-flash-lite', 'gemini-4-helium', 'gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-3.7-flash']   # 無料の枠は、はじめの耳が1日500回、ほかは20回ずつ。速くて正確な順
+EARS = ['gemini-3.1-flash-lite', 'gemini-4-helium', 'gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-3.7-flash']   # 無料の枠は、はじめの耳が1日500回、ほかは20回ずつ。速くて正確な順。おわりの2つは minimal を受けつけない
 SIZE = 3200                                                                                   # 1回の注文の字数。声は1回に11分ほどが上限
 
 
@@ -68,7 +68,7 @@ def hear(clips, model):
     """音（mp3 の bytes）のならびを書き起こす。返りは {何番め: ひらがな}"""
     parts = [{'text': HEAR}]
     for i, blob in enumerate(clips): parts += [{'text': f'番号 {i + 1}'}, {'inlineData': {'mimeType': 'audio/mp3', 'data': base64.b64encode(blob).decode()}}]
-    r = patient(lambda: call(f'/models/{model}:generateContent', {'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'temperature': 0, 'responseMimeType': 'application/json', **({} if model == EARS[0] else {'thinkingConfig': {'thinkingLevel': 'minimal'}})}},
+    r = patient(lambda: call(f'/models/{model}:generateContent', {'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'temperature': 0, 'responseMimeType': 'application/json', **({} if model == EARS[0] else {'thinkingConfig': {'thinkingLevel': 'low' if model in EARS[-2:] else 'minimal'}})}},
                                **({'tries': 5} if model == EARS[0] else {'tries': 1, 'timeout': 150})))   # 混んでいるという返事も1回に数えられるので、1日20回の耳ではくりかえさない
     text = ''.join(p.get('text', '') for p in r['candidates'][0]['content']['parts'] if not p.get('thought'))
     rows = re.findall(r'"n"\s*:\s*"?\D*(\d+)"?\s*,\s*"kana"\s*:\s*"((?:[^"\\]|\\.)*)"', text)   # かっこの閉じ忘れがあっても拾えるように、組だけを読む
@@ -117,7 +117,10 @@ def finish(a, sr, level=-19.5):
     """前後の無音と、声の大きさをそろえる。大きすぎる山だけを、やわらかくおさえる"""
     db = loud(a, sr); on = np.where(db > max(-42, np.percentile(db, 95) - 38))[0]
     if len(on): a = a[max(0, int((on[0] * .01 - .05) * sr)):int(((on[-1] + 1) * .01 + .12) * sr)].copy()
-    v = loud(a, sr, .02); v = v[v > np.percentile(v, 95) - 25]; a = a * 10 ** (np.clip(level - 10 * np.log10((10 ** (v / 10)).mean()), -8, 9) / 20)
+    size = lambda x: (lambda v: 10 * np.log10((10 ** (v[v > np.percentile(v, 95) - 25] / 10)).mean()))(loud(x, sr, .02))
+    f = np.fft.rfft(a); hz = np.fft.rfftfreq(len(a), 1 / sr)
+    if size(a) - size(np.fft.irfft(f * (hz < 5000), len(a))) > 5: a = np.fft.irfft(f * (.25 + .75 / (1 + (hz / 5000) ** 6)), len(a)).astype(np.float32)   # 「いつつ」のように、息の音だけが大きいことばは、息の音をおさえてからそろえる
+    a = a * 10 ** (np.clip(level - size(a), -8, 9) / 20)
     m = np.abs(a); a = np.where(m > .8, np.sign(a) * (.8 + .17 * np.tanh((m - .8) / .17)), a); f = int(sr * .01); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); return a
 
 
@@ -276,6 +279,7 @@ def listen():
                 try: got = job.result()
                 except Limit: spent.add(ear); continue       # この耳は、きょうはもう使えない
                 except Busy: continue                        # 混み合っている。つぎの耳に回す
+                except RuntimeError as e: print(ear, 'は使えません:', ' '.join(str(e).split())[:200], flush=True); spent.add(ear); continue   # 注文を受けつけない耳。つぎの耳に回す
                 for i, text in got.items():
                     name, r = jobs[job][i]; to = WORK / f'heard/{name}.json'; votes = load(to, {}); votes.setdefault(r['key'], {})[ear] = text; to.write_text(json.dumps(votes, ensure_ascii=False)); n += 1
         if rest: print(ear, f'に {n} / {len(rest)} 文を聞かせました' + ('（きょうの回数は、これでおわり）' if ear in spent else ''), flush=True)

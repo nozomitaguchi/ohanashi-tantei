@@ -350,7 +350,7 @@ svg.dots { display: block; height: calc(72mm + var(--dtx, 0mm)); margin: 0 auto;
 .find { display: flex; align-items: center; gap: 8mm; }
 table.nuri { border-collapse: collapse; margin: 1mm 0; }
 .nuri td { width: 11mm; height: 11mm; padding: 0; border: 1.2px solid var(--ink, #1E2430); background: #fff; }
-.nuri.many td { width: 9.4mm; height: 9.4mm; }
+.nuri.many td { width: 9.4mm; height: 9.4mm; } .nuri.ten td { width: 7.4mm; height: 7.4mm; } .nuri.ten th { font-size: 4.2mm; padding: 0 1.2mm; }
 .nuri th { border: 0; padding: 0 1.4mm; font: 700 4.6mm/1.12 var(--maru); text-align: center; }
 .nuri th b { font-weight: 700; } .nuri .ct { vertical-align: bottom; padding-bottom: .8mm; } .nuri .ct b { display: block; } .nuri .cl { text-align: right; white-space: nowrap; } .nuri .cl b + b { margin-left: 1.6mm; }
 .nuri td.on { background: #4A6FA5; }
@@ -378,6 +378,7 @@ table.letters { border-collapse: collapse; }
 .copy figcaption, .cubes figcaption { font: 700 .72em/1.6 var(--maru); color: var(--soft); }
 .copy svg { display: block; width: 58mm; border: 1.2px solid var(--rule); border-radius: 2mm; background: #fff; }
 .copy polyline, .copy line { fill: none; stroke: #2F4F7D; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.copy.half { justify-content: center; } .copy .fold { fill: none; stroke: #8D95A0; stroke-width: 1.2; stroke-dasharray: 4 3; }
 .copy circle { fill: #1E2430; } .copy i { font-style: normal; font-weight: 900; color: var(--soft); }
 .cubes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 3mm 12mm; }
 .cubes svg { display: block; width: calc(var(--w) * .92mm); margin: 0 auto; }
@@ -394,6 +395,7 @@ table.letters { border-collapse: collapse; }
 .guide .nuri td { width: 4.6mm; height: 4.6mm; } .guide .nuri th { font-size: 2.8mm; padding: 0 .8mm; }
 .guide .igrid td { width: 8.5mm; height: 8.5mm; } .guide .igrid .ic { width: 6mm; height: 6mm; }
 .guide .igrid td.st::before { font-size: 4.5pt; }
+.guide .copy.half { justify-content: flex-start; } .guide .copy.half svg { width: 26mm; margin: 1mm 0; }
 .guide svg.dots { height: 38mm; margin: 1mm 0; } .guide .road svg { height: 34mm; margin: 1mm 0; }
 .guide .paint i { width: 6mm; height: 6mm; } .guide .paint b .ic { width: 6mm; height: 6mm; } .guide .paint b { min-width: 8mm; }
 .guide .ic { width: 1.5em; height: 1.5em; vertical-align: middle; }

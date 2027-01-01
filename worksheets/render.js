@@ -356,7 +356,7 @@
     const pts = b.pts.map(p => p.join(',')).join(' ');
     return `<svg class="dots ${solved ? 'solved' : ''}" viewBox="-6 -6 112 112" role="img" aria-label="てんつなぎ">${b.deco || ''}${solved ? `<${b.closed === false ? 'polyline' : 'polygon'} points="${pts}" class="dl"/>` : ''}${b.pts.map((p, i) => {
       const dx = p[0] - cx, dy = p[1] - cy, len = Math.hypot(dx, dy) || 1;
-      return `<g data-d="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="6" class="hit"/><circle cx="${p[0]}" cy="${p[1]}" r="1.400" class="d"/><text x="${(p[0] + dx / len * 5.600).toFixed(1)}" y="${(p[1] + dy / len * 5.600).toFixed(1)}">${i + 1}</text></g>`;
+      return `<g data-d="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="6" class="hit"/><circle cx="${p[0]}" cy="${p[1]}" r="1.400" class="d"/><text x="${(p[0] + dx / len * 5.600).toFixed(1)}" y="${(p[1] + dy / len * 5.600).toFixed(1)}">${(i + 1) * (b.step || 1)}</text></g>`;
     }).join('')}</svg>`.replace(/\.(\d)00/g, '.$1');
   }
   // あみだくじ：rungs = [[左から なん本めと そのとなりの あいだ（0はじまり）, 上から なんだんめ（0はじまり）]]
@@ -424,7 +424,7 @@
     })(0);
     return n;
   }
-  const nuriTable = (b, on) => `<table class="nuri${b.g[0].length > 6 ? ' many' : ''}"><tbody><tr><th></th>${[...b.g[0]].map((_, c) => `<th class="ct">${nuriRuns(nuriCol(b.g, c)).map(n => `<b>${n}</b>`).join('')}</th>`).join('')}</tr>${b.g.map(row => `<tr><th class="cl">${nuriRuns(row).map(n => `<b>${n}</b>`).join('')}</th>${[...row].map(c => `<td class="${on && c === '#' ? 'on' : ''}"></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const nuriTable = (b, on) => `<table class="nuri${b.g[0].length > 8 ? ' ten' : b.g[0].length > 6 ? ' many' : ''}"><tbody><tr><th></th>${[...b.g[0]].map((_, c) => `<th class="ct">${nuriRuns(nuriCol(b.g, c)).map(n => `<b>${n}</b>`).join('')}</th>`).join('')}</tr>${b.g.map(row => `<tr><th class="cl">${nuriRuns(row).map(n => `<b>${n}</b>`).join('')}</th>${[...row].map(c => `<td class="${on && c === '#' ? 'on' : ''}"></td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const searchCells = b => [...new Set(b.words.flatMap(w => searchHits(b, w[0])[0] || []).map(String))].map(t => t.split(',').map(Number));
   // てんを むすんで おなじ かたちを かく。n = 1れつの てんの 数、paths = [[[よこ, たて], …], …]（0はじまり）。ながい 線は、てんと てんの あいだごとに 分けて くらべる
   const gcd = (x, y) => y ? gcd(y, x % y) : x;
@@ -433,7 +433,8 @@
     return Array.from({ length: g }, (_, i) => [at(i), at(i + 1)].sort().join(' '));
   }
   const copyLines = b => new Set(b.paths.flatMap(path => path.slice(1).flatMap((q, i) => unitLines(path[i], q))));
-  const copySVG = (b, drawn) => { const w = (b.n - 1) * 20 + 16, h = ((b.m || b.n) - 1) * 20 + 16; return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${drawn ? 'おてほんの かたち' : 'かく ところ'}">${drawn ? b.paths.map(p => `<polyline points="${p.map(([x, y]) => `${x * 20 + 8},${y * 20 + 8}`).join(' ')}"/>`).join('') : ''}${Array.from({ length: b.n * (b.m || b.n) }, (_, i) => `<circle cx="${i % b.n * 20 + 8}" cy="${Math.floor(i / b.n) * 20 + 8}" r="1.9"/>`).join('')}</svg>`; };
+  // half（はんぶんを かいて しあげる）のときは、give = もう かいて ある ひだり はんぶん、paths = かく みぎ はんぶん
+  const copySVG = (b, drawn) => { const w = (b.n - 1) * 20 + 16, h = ((b.m || b.n) - 1) * 20 + 16, lines = [...(b.half ? b.give : []), ...(drawn ? b.paths : [])]; return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${b.half ? 'まんなかで おった かみ' : drawn ? 'おてほんの かたち' : 'かく ところ'}">${b.half ? `<path class="fold" d="M${w / 2} 2V${h - 2}"/>` : ''}${lines.map(p => `<polyline points="${p.map(([x, y]) => `${x * 20 + 8},${y * 20 + 8}`).join(' ')}"/>`).join('')}${Array.from({ length: b.n * (b.m || b.n) }, (_, i) => `<circle cx="${i % b.n * 20 + 8}" cy="${Math.floor(i / b.n) * 20 + 8}" r="1.9"/>`).join('')}</svg>`; };
   // つみき。g = おくから てまえへ、ひだりから みぎへ ならべた 高さ。てまえほど ひくく して、かくれる つみきを 作らない
   function cubesSVG(g) {
     const A = 9, B = 5, H = 10, R = g.length, C = g[0].length, top = Math.max(...g.flat()); let out = '';
@@ -613,10 +614,10 @@
         : `<div class="trace">${(b.items || [...b.chars].map(c => ({ w: c }))).map(it => `<div class="trow${it.y ? ' yo' : ''}">${it.icon ? icon(it.icon) : ''}${[...it.w].map((c, i) => `<span class="tc g">${it.y ? `<i>${esc(it.y[i])}</i>` : ''}${esc(c)}</span>`).join('')}${Array.from({ length: (b.boxes == null ? 2 : b.boxes) * [...it.w].length }, () => '<span class="tc"></span>').join('')}</div>`).join('')}</div>`,
       answer: b => [b.lines ? 'せんから 大きく はみ出さずに、さいごまで なぞれて いれば OK' : 'なぞった あと、あいた ますに 自分でも 書けて いれば OK（形が 少し ちがっても だいじょうぶ）']
     },
-    // てんつなぎ。pts = [[x, y]]（0〜100）、name = できる 形
+    // てんつなぎ。pts = [[x, y]]（0〜100）、name = できる 形、step = いくつとびで つなぐか（2なら 2・4・6…）
     dots: {
       html: b => dotsSVG(b, false),
-      answer: b => [`1から ${b.pts.length}まで じゅんに つなぐと、「${plain(b.name)}」が できる`],
+      answer: b => [`${b.step ? `${b.step}から ${b.pts.length * b.step}まで ${b.step}とびで` : `1から ${b.pts.length}まで じゅんに`} つなぐと、「${plain(b.name)}」が できる`],
       extra: b => dotsSVG(b, true)
     },
     // みちの めいろ。w・h = ますの数、seed = たね、from・to = アイコン名
@@ -661,8 +662,9 @@
     },
     // おなじ かたちを かく（てんつなぎの うつしがき）
     copy: {
-      html: b => `<div class="copy"><figure><figcaption>おてほん</figcaption>${copySVG(b, true)}</figure><i>→</i><figure class="to"><figcaption>かく ところ</figcaption>${copySVG(b, false)}</figure></div>`,
-      answer: b => ['おてほんと 同じ点を 通って いれば OK（線は 少し まがっても だいじょうぶ）']
+      html: b => b.half ? `<div class="copy half"><figure class="to">${copySVG(b, false)}</figure></div>` : `<div class="copy"><figure><figcaption>おてほん</figcaption>${copySVG(b, true)}</figure><i>→</i><figure class="to"><figcaption>かく ところ</figcaption>${copySVG(b, false)}</figure></div>`,
+      answer: b => b.half ? [`ひだりと うらがえしに なって いれば OK。「${plain(b.name)}」が できる`] : ['おてほんと 同じ点を 通って いれば OK（線は 少し まがっても だいじょうぶ）'],
+      extra: b => b.half ? `<div class="copy half"><figure>${copySVG(b, true)}</figure></div>` : ''
     },
     // つみき：items = [{l: なまえ, g: 高さの ひょう}]。数は ans で きく
     cubes: { html: b => `<div class="cubes">${b.items.map(it => `<figure>${cubesSVG(it.g)}${it.l ? `<figcaption>${rb(it.l)}</figcaption>` : ''}</figure>`).join('')}</div>` },

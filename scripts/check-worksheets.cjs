@@ -170,7 +170,8 @@ for (const issue of P.ISSUES) {
         for (const w of b.words) assert.equal(P.searchHits(b, w[0]).length, 1, `${where} 「${w[0]}」が ${P.searchHits(b, w[0]).length}か所`);
       }
       if (b.k === 'nuri') { assert.ok(b.g.length <= 10 && b.g.every(r => /^[.#]+$/.test(r) && r.length === b.g[0].length && r.length <= 10) && P.plain(b.name || ''), where + ' ますの 大きさと 名前'); assert.equal(P.nuriCount(b), 1, where + ' ぬりかたが 1つに きまらない'); }
-      if (b.k === 'copy') { const inside = ([x, y]) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < b.n && y < (b.m || b.n); assert.ok(b.n >= 3 && b.n <= 6 && b.paths.length && b.paths.every(p => p.length >= 2 && p.every(inside)) && P.copyLines(b).size >= 3, where); }
+      if (b.k === 'copy') { const inside = ([x, y]) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < b.n && y < (b.m || b.n); assert.ok(b.n >= 3 && b.n <= 6 && b.paths.length && b.paths.every(p => p.length >= 2 && p.every(inside)) && P.copyLines(b).size >= 3, where);
+        if (b.half) { const flip = b.give.map(p => p.map(([x, y]) => [b.n - 1 - x, y])); assert.ok(b.name && b.n % 2 === 1, where + ' まんなかの せん'); assert.deepEqual([...P.copyLines({ paths: flip })].sort(), [...P.copyLines(b)].sort(), where + ' ひだりと みぎが うらがえしで ない'); } }
       if (b.k === 'cubes') for (const it of b.items) assert.ok(it.g.every((row, r) => row.length === it.g[0].length && row.every((h, c) => Number.isInteger(h) && h >= 0 && h <= 4 && (!c || row[c - 1] >= h) && (!r || it.g[r - 1][c] >= h))), where + ' かくれる つみきが ある');
       if (b.k === 'track') assert.ok(b.to > b.from && (b.at == null || (b.at >= b.from && b.at <= b.to)) && Object.entries(b.pics || {}).every(([n, k]) => n >= b.from && n <= b.to && P.ICONS[k]) && P.ICONS[b.who || 'koma'], where);
       if (b.k === 'frames') assert.ok(b.items.every(i => i.n >= 0 && i.n <= 10), where);

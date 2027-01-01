@@ -435,10 +435,10 @@
     },
     dots(b, root, ch) {
       let n = 0;   // つないだ てんの かず
-      root.innerHTML = P.K.dots.html(b) + helpLine(HELP.dots, '<button type="button" class="link-btn" id="redo">やりなおす</button>');
+      root.innerHTML = P.K.dots.html(b) + helpLine(S.helpOf(b), '<button type="button" class="link-btn" id="redo">やりなおす</button>');
       const svg = root.querySelector('svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
       line.setAttribute('class', 'dl play'); svg.prepend(line);
-      svg.querySelectorAll('[data-d]').forEach(g => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', (Number(g.dataset.d) + 1) + 'の てん'); });
+      svg.querySelectorAll('[data-d]').forEach(g => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', (Number(g.dataset.d) + 1) * (b.step || 1) + 'の てん'); });
       const paint = () => {
         line.setAttribute('points', b.pts.slice(0, n).concat(n === b.pts.length && b.closed !== false ? [b.pts[0]] : []).map(p => p.join(',')).join(' '));
         svg.querySelectorAll('[data-d]').forEach((g, i) => { g.classList.toggle('on', i < n); g.classList.toggle('next', i === n); });
@@ -589,7 +589,7 @@
     },
     // おなじ かたちを かく：てんから てんへ なぞる（てんを 2つ じゅんに おしても よい）と、せんが ひける
     copy(b, root, ch) {
-      const want = P.copyLines(b), st = new Set(); let from = null, moved = null;
+      const want = P.copyLines(b), given = b.half ? P.copyLines({ paths: b.give }) : new Set(), st = new Set(); let from = null, moved = null;
       root.innerHTML = P.K.copy.html(b) + helpLine(HELP.copy, '<button type="button" class="link-btn" id="redo">やりなおす</button>');
       const svg = root.querySelector('.to svg'), NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g'), pull = document.createElementNS(NS, 'line');
       pull.setAttribute('class', 'pull'); svg.prepend(g, pull);
@@ -600,8 +600,8 @@
         g.innerHTML = [...st].map(t => { const [p, q] = t.split(' ').map(xy); return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }).join('');
         svg.querySelectorAll('circle').forEach((x, i) => x.classList.toggle('on', from === i % b.n + ',' + Math.floor(i / b.n)));
       };
-      const join = to => {   // もう ある せんを なぞると きえる
-        const parts = P.unitLines(from.split(',').map(Number), to.split(',').map(Number)), has = parts.every(t => st.has(t));
+      const join = to => {   // もう ある せんを なぞると きえる（はじめから かいて ある せんは、そのまま）
+        const parts = P.unitLines(from.split(',').map(Number), to.split(',').map(Number)).filter(t => !given.has(t)), has = parts.every(t => st.has(t));
         parts.forEach(t => has ? st.delete(t) : st.add(t)); from = null;
       };
       const end = () => { moved = null; pull.removeAttribute('x1'); pull.classList.remove('on'); };

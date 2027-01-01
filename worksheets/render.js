@@ -174,6 +174,7 @@
   const plain = s => String(s == null ? '' : s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1')
     .replace(ICON_RE, (m, k, v) => ICONS[k] ? (v === 'l' ? '大きい ' : v === 's' ? '小さい ' : '') + ICONS[k][0] + (v === 'k' ? 'の かげ' : '') : m).replace(/__/g, '（　）');
   const arr = v => v == null ? [] : Array.isArray(v) ? v : [v];
+  const notes = b => typeof b.n === 'number' ? [] : arr(b.n);   // 答えに そえる 一言（copy の n は てんの 数なので、出さない）
   const CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
 
   /* ---------- 式 ---------- */
@@ -751,7 +752,7 @@
     const out = { kid: [], adult: [], extra: K[b.k].extra ? K[b.k].extra(b) : '', free: false };
     const hand = text => { const r = kidText(text); out.kid.push(...r.kid); out.adult.push(...r.adult); out.free = out.free || r.free; };
     (KID[b.k] || ((x, kid, h) => arr(x.a).forEach(h)))(b, out.kid, hand);
-    arr(b.n).forEach(hand);
+    notes(b).forEach(hand);
     return out;
   }
 
@@ -835,7 +836,7 @@
       const k = K[b.k] || K.text;
       if (!b.p && !k.answer) continue;
       if (b.p) n++;
-      const lines = (k.answer ? k.answer(b) : []).concat(arr(b.n).map(plain));
+      const lines = (k.answer ? k.answer(b) : []).concat(notes(b).map(plain));
       const extra = k.extra ? k.extra(b) : '';
       if (lines.length || extra) out.push({ n: b.p ? n : 0, lines, extra });
     }

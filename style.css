@@ -450,7 +450,6 @@ tr.is-reading{box-shadow:none}
 /* よみあげが オンの ときは、文や 選択肢を おすと そこを 読む */
 .reads-aloud [data-line],.reads-aloud .ot-step-heading,.reads-aloud .sheet-title,.reads-aloud .q-hint,.reads-aloud .help,.reads-aloud .ox-row{cursor:pointer}
 /* 見出しの おびの「よみあげ」：オンで 色が つき、つまみが 右に うごく */
-.ot-header-inner{justify-content:flex-start}
 .voice-toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;padding:6px 14px 6px 12px;border:1px solid var(--ot-border-strong);border-radius:var(--ot-radius-pill);background:var(--ot-surface);color:var(--ot-ink-soft);font:700 .9rem/1.85 var(--ot-font-display);cursor:pointer;transition:background .18s var(--ot-ease),border-color .18s,color .18s}
 .voice-toggle::after{content:'';flex:none;width:34px;height:20px;border-radius:10px;background:radial-gradient(circle at 10px 50%,#fff 7px,transparent 7.6px) var(--ot-ink-muted);transition:background-color .18s}
 .voice-toggle .wave{opacity:0;transition:opacity .18s}

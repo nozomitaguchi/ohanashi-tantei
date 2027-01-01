@@ -299,7 +299,7 @@ html{touch-action:manipulation}
 .chain.play .cb.is-active { background: #FFF6DC; border-style: solid; }
 .ot-sheet .chain .ic { width: 32px; height: 32px; }
 .ot-sheet .scene .ic { width: 40px; height: 40px; }
-.ot-sheet .tc { width: 54px; height: 54px; font-size: 38px; }
+.ot-sheet .tc { width: 54px; height: 54px; font-size: 38px; } .ot-sheet .trow.yo { padding-top: 20px; } .ot-sheet .tc i { top: -20px; font-size: 14px; }
 .ot-sheet .tlines svg { height: 64px; }
 .ot-sheet .match .mi .ic, .match-play .ic { width: 44px; height: 44px; vertical-align: middle; }
 .ox-row .ic { width: 44px; height: 44px; vertical-align: middle; }
@@ -323,6 +323,7 @@ html{touch-action:manipulation}
 .copy circle.on { fill: #D95D39; r: 3.6px; } .copy .to line { stroke: #D95D39; } .copy .pull { display: none; stroke-dasharray: 3 3; } .copy .pull.on { display: inline; }
 .ot-sheet .cubes { gap: 12px 34px; } .ot-sheet .cubes svg { width: calc(var(--w) * 2.9px); }
 .ot-sheet .zu svg { width: min(100%, 460px) !important; margin: 0; }
+.ot-sheet .nuri td { width: clamp(36px, 10.5vw, 54px); height: clamp(36px, 10.5vw, 54px); } .ot-sheet .nuri.many td { width: clamp(32px, 9vw, 46px); height: clamp(32px, 9vw, 46px); } .ot-sheet .nuri th { font-size: 20px; padding: 0 5px; } .ot-sheet .nuri { touch-action: none; -webkit-user-select: none; user-select: none; }
 @media(max-width:420px){ .ot-sheet .letters td { width: 42px; height: 42px; font-size: 24px; } .ot-sheet .letters .cell-btn { min-height: 40px; } .ot-sheet .track span { height: 50px; font-size: .95rem; } .ot-sheet .track .ic { width: 24px; height: 24px; } .ot-sheet .sc, .ot-sheet .sw .fld { width: 42px; height: 42px; font-size: 27px; } }
 
 /* ---------- たんていの 3つの わざ（読む・考える・伝える）と、ほうこくタイム ---------- */

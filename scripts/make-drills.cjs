@@ -95,7 +95,7 @@ function kanaRuby(v, key) {
 }
 
 // 7月から 12月の「おまけ」の むずかしさ（その月の 本文で ならう ところまで）。
-// set = 「ひょうで すいり」の お題（SETS の 番号）、maze = [きまり, はじめの数]、hidden = 2つの 数と ずらす数を きめる ところ、seq = [きまり, はじめの数の 下, 上]、
+// set = 「ひょうで すいり」の お題（SETS の 番号）、maze = [きまり, はじめの数]、icons = かくれた すうじの 絵（ひらがなの 名前の もの）、hidden = 2つの 数と ずらす数を きめる ところ、seq = [きまり, はじめの数の 下, 上]、
 // rooms = [かい, よこ, 人数]（3階だては「がい・かい」の 読みが まざるので 使わない）、
 // bingo = [こたえの 下, 上, つかう しき（おもに）, つかう しき（ときどき）]、list = のせる 順。kana = カタカナに ふりがなを つける。
 const within10 = (x, op, y) => op === '+' ? x + y <= 10 : x <= 10;
@@ -103,11 +103,11 @@ const noCarry = (x, op, y) => op === '+' ? x % 10 + y < 10 || x + y === 10 : x =
 const carry = (x, op, y) => op === '+' && x < 10 && x + y > 10;
 const borrow = (x, op, y) => op === '-' && x > 10 && x < 19 && x % 10 < y;
 const LEVELS = {
-  C: { set: 5, maze: [-1, 20], hidden: (a, b, x) => a + b <= 10 && a + x <= 10 && a > b && a > 3, rooms: [2, 3, 5], bingo: [6, 10, within10, within10], list: ['maze', 'hidden', 'table', 'rooms', 'bingo'], kana: true, aim: '10までの たし算・ひき算' },
+  C: { set: 5, icons: ['kyuri', 'nasu', 'kingyo', 'hanabi'], maze: [-1, 20], hidden: (a, b, x) => a + b <= 10 && a + x <= 10 && a > b && a > 3, rooms: [2, 3, 5], bingo: [6, 10, within10, within10], list: ['maze', 'hidden', 'table', 'rooms', 'bingo'], kana: true, aim: '10までの たし算・ひき算' },
   D: { set: 1, maze: [2, 2], seq: [[1, 8, 12], [2, 1, 5], [-1, 17, 20], [5, 0, 5], [-2, 18, 20]], rooms: [2, 4, 6], bingo: [11, 16, noCarry, noCarry], list: ['maze', 'seq', 'table', 'rooms', 'bingo'], kana: true, aim: '20までの たし算・ひき算（くり上がりなし）' },
-  E: { set: 6, maze: [5, 0], hidden: (a, b, x) => a > 10 && b < 6 && b > 1 && a % 10 + x < 10 && a % 10 + b < 10 && a % 10 >= b, rooms: [4, 2, 6], bingo: [12, 18, noCarry, noCarry], list: ['maze', 'hidden', 'table', 'rooms', 'bingo'], kana: true, aim: '20までの たし算・ひき算（くり上がりなし）' },
+  E: { set: 6, icons: ['tsuki', 'dango', 'tonbo', 'susuki'], maze: [5, 0], hidden: (a, b, x) => a > 10 && b < 6 && b > 1 && a % 10 + x < 10 && a % 10 + b < 10 && a % 10 >= b, rooms: [4, 2, 6], bingo: [12, 18, noCarry, noCarry], list: ['maze', 'hidden', 'table', 'rooms', 'bingo'], kana: true, aim: '20までの たし算・ひき算（くり上がりなし）' },
   F: { set: 7, maze: [-2, 30], seq: [[2, 10, 14], [5, 5, 15], [-2, 26, 30], [-1, 28, 32], [10, 0, 0]], rooms: [2, 4, 7], bingo: [11, 15, carry, noCarry], list: ['maze', 'seq', 'table', 'rooms', 'bingo'], kana: true, aim: 'くり上がりの たし算' },
-  G: { set: 4, maze: [10, 0], hidden: (a, b, x) => a > 10 && a < 15 && b > 5 && a % 10 < b && a + x <= 20 && a + b <= 20, rooms: [4, 2, 7], bingo: [5, 9, borrow, noCarry], list: ['maze', 'hidden', 'table', 'rooms', 'bingo'], aim: 'くり下がりの ひき算' },
+  G: { set: 4, icons: ['momiji', 'ichou', 'kaki', 'kuri'], maze: [10, 0], hidden: (a, b, x) => a > 10 && a < 15 && b > 5 && a % 10 < b && a + x <= 20 && a + b <= 20, rooms: [4, 2, 7], bingo: [5, 9, borrow, noCarry], list: ['maze', 'hidden', 'table', 'rooms', 'bingo'], aim: 'くり下がりの ひき算' },
   H: { set: 3, maze: [3, 0], seq: [[10, 0, 20], [5, 20, 35], [-5, 50, 60], [-10, 80, 100], [3, 0, 6], [-2, 36, 40]], rooms: [4, 3, 8], bingo: [6, 13, (x, op, y) => carry(x, op, y) || borrow(x, op, y), noCarry], list: ['maze', 'seq', 'table', 'rooms', 'bingo'], aim: 'くり上がり・くり下がりの計算' }
 };
 
@@ -165,7 +165,7 @@ function build(vol, level) {
     return { k: 'hidden', p: `${n(A)}と ${n(B)}に かくれた すうじは？`, lines: [first[0], second[0], third[0], `また、{${sub[0]}} − {${sub[1]}} ＝ __ です。`],
       vals: { [A]: a, [B]: b }, checks: [first[1], second[1], third[1], `${sub[0]}-${sub[1]}==${sub[2]}`], a: `${n(A)}＝${a}、${n(B)}＝${b}、${third[2]}、${n(sub[0])}−${n(sub[1])}＝${sub[2]}` };
   }
-  const hiddenSheets = ICONS.map((set, i) => ({ t: `かくれた すうじ ${i + 1}`, aim: '算数：□を つかった式の 考え方',
+  const hiddenSheets = (L && L.icons ? [L.icons, ...ICONS.slice(1)] : ICONS).map((set, i) => ({ t: `かくれた すうじ ${i + 1}`, aim: '算数：□を つかった式の 考え方',
     lead: 'えの [下|した]に、すうじが かくれて います。かくれた すうじを つきとめよう！\n（おなじ えには、おなじ すうじが かくれて いるよ）',
     q: [hidden(set.slice(0, 2)), hidden(set.slice(2))], tip: ['分からない絵が 1つだけの式から考えます。', '分かった数を式に入れて、本当に合っているか確かめる習慣をつけましょう。'], ...talk('hidden', i) }));
 

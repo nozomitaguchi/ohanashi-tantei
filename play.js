@@ -634,6 +634,23 @@
       };
       paint();
       return { ready: () => st.size > 0, correct: () => st.size === want.length && want.every(i => st.has(i)), solve: () => { st.clear(); want.forEach(i => st.add(i)); paint(); } };
+    },
+    // すうじの ぬりえ：ますを おすと いろが つく。おした まま うごかすと、つづけて ぬれる
+    nuri(b, root, ch) {
+      const C = b.g[0].length, want = P.nuriCells(b).map(([r, c]) => r * C + c), st = new Set(); let on = null;
+      root.innerHTML = P.K.nuri.html(b) + helpLine(HELP.nuri, '<button type="button" class="link-btn" id="redo">やりなおす</button>');
+      const table = root.querySelector('.nuri'), cells = [...table.querySelectorAll('td')];
+      cells.forEach((td, i) => { td.innerHTML = `<button type="button" class="cell-btn" data-i="${i}" aria-label="うえから ${Math.floor(i / C) + 1}、ひだりから ${i % C + 1}の ます"></button>`; });
+      const paint = () => cells.forEach((td, i) => { td.classList.toggle('on', st.has(i)); td.firstChild.setAttribute('aria-pressed', st.has(i)); });
+      const put = i => { if (on) st.add(i); else st.delete(i); paint(); ch(); };
+      const at = e => { const t = document.elementFromPoint(e.clientX, e.clientY), x = t && t.closest('[data-i]'); return x && table.contains(x) ? Number(x.dataset.i) : -1; };
+      table.onpointerdown = e => { const i = at(e); if (i < 0 || e.button) return; e.preventDefault(); on = !st.has(i); put(i); };
+      table.onpointermove = e => { if (on === null || !e.buttons) return; const i = at(e); if (i >= 0 && st.has(i) !== on) put(i); };
+      table.onpointerup = table.onpointercancel = table.onpointerleave = () => { on = null; };
+      table.onclick = e => { const t = e.target.closest('[data-i]'); if (t && e.detail === 0) { on = !st.has(Number(t.dataset.i)); put(Number(t.dataset.i)); on = null; } };   // キーボードで おした とき
+      root.querySelector('#redo').onclick = () => { st.clear(); paint(); ch(); };
+      paint();
+      return { ready: () => st.size > 0, correct: () => st.size === want.length && want.every(i => st.has(i)), solve: () => { st.clear(); want.forEach(i => st.add(i)); paint(); } };
     }
   };
   const PROMPT = S.PROMPT;

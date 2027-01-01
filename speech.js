@@ -173,6 +173,7 @@
     chain: 'あいて いる わくを おしてから、ことばを えらぼう。',
     spell: 'したの もじを おすと、いろの ついた わくに はいるよ。',
     search: 'ことばの もじを、ぜんぶ おそう。もう いちど おすと、いろが きえるよ。',
+    nuri: 'ますを おすと、いろが つくよ。もう いちど おすと、きえるよ。',
     copy: 'てんから てんへ ゆびを うごかすと、せんが ひけるよ。おなじ せんを もう いちど ひくと、きえるよ。'
   };
   HELP.amida = HELP.match;   // あみだくじの こたえは、せんつなぎと 同じ おしかた
@@ -249,7 +250,7 @@
   const SELF_BODY = new Set(['ans', 'fill', 'table', 'pattern', 'sort', 'write']);
   // どう 答える 問題か：'self'（こえや 紙で 答えて、れいと くらべる）| 'free'（じぶんで ならべる もよう）| ''（その場で 答え合わせ）
   const isNum = v => /^\d+$/.test(String(v));
-  const PLAYABLE = new Set(['calc', 'ans', 'table', 'fill', 'hidden', 'chart', 'clocks', 'pattern', 'ox', 'order', 'pick', 'match', 'logic', 'rooms', 'maze', 'bingo', 'bars', 'diff', 'walk', 'paint', 'dots', 'road', 'trace', 'draw', 'sort', 'combo', 'amida', 'chain', 'spell', 'bond', 'search', 'copy']);
+  const PLAYABLE = new Set(['calc', 'ans', 'table', 'fill', 'hidden', 'chart', 'clocks', 'pattern', 'ox', 'order', 'pick', 'match', 'logic', 'rooms', 'maze', 'bingo', 'bars', 'diff', 'walk', 'paint', 'dots', 'road', 'trace', 'draw', 'sort', 'combo', 'amida', 'chain', 'spell', 'bond', 'search', 'nuri', 'copy']);
   const freeSymbols = (b, sheet) => b.opts || [...new Set(sheet.q.filter(x => x.k === 'pattern' && !x.free).flatMap(x => x.seq).filter(v => v !== '' && !isNum(v)))];
   function modeOf(b, sheet) {
     if (!PLAYABLE.has(b.k)) return 'self';

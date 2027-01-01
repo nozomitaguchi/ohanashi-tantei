@@ -32,6 +32,7 @@ function childText(node, out) {
     if (ADULT.has(k) || (node.k === 'zu' && k === 'label') || (node.k === 'track' && (k === 'who' || k === 'pics'))) continue;   // 図の 名前と、絵の 名前
     // ○×・ならべかえ・あなうめの items は [子どもが読む文, 答え, おうちの方むけの説明]。
     if (k === 'items' && ['ox', 'order', 'fill'].includes(node.k)) v.forEach(i => out.push(i[0]));
+    else if (k === 'items' && node.k === 'trace') v.forEach(i => out.push(i.y ? [...i.w].map((c, n) => `[${c}|${i.y[n]}]`).join('') : i.w));   // なぞる 漢字の 読みは y に 書く
     else childText(v, out);
   }
   return out;
@@ -122,7 +123,7 @@ for (const issue of P.ISSUES) {
         assert.equal(b.g.flat().filter(v => v === b.g[end[0]][end[1]]).length, 1, where);
       }
       if (b.k === 'paint') for (const r of b.rows || [b]) assert.ok(r.cells >= 2 && (r.a ? r.a.every(i => i >= 0 && i < r.cells) : r.count >= 1 && r.count <= r.cells), where);
-      if (b.k === 'trace') assert.ok(b.lines ? b.lines.every(l => P.ICONS[l.from] && P.ICONS[l.to] && ['straight', 'zig', 'wave', 'yama', 'kaku'].includes(l.type)) : (b.items || [...b.chars]).length >= 1, where);
+      if (b.k === 'trace') assert.ok(b.lines ? b.lines.every(l => P.ICONS[l.from] && P.ICONS[l.to] && ['straight', 'zig', 'wave', 'yama', 'kaku'].includes(l.type)) : (b.items || [...b.chars]).length >= 1 && (b.items || []).every(it => !it.y || it.y.length === [...it.w].length), where);
       if (b.k === 'dots') { assert.ok(b.pts.length >= 4 && b.pts.every(p => p.every(v => v >= 0 && v <= 100)) && b.name, where); for (const [i, p] of b.pts.entries()) for (const q of b.pts.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) >= 12, where + ' 点が近すぎる'); }
       if (b.k === 'road') { const m = P.roadMaze(b); assert.ok(b.w >= 3 && b.h >= 3 && m.path.length >= b.w + b.h - 1 && P.ICONS[b.from] && P.ICONS[b.to], where); }
       if (b.k === 'amida') {
@@ -161,6 +162,7 @@ for (const issue of P.ISSUES) {
         assert.ok(b.g.every(r => [...r].length === [...b.g[0]].length), where + ' ますの 大きさ');
         for (const w of b.words) assert.equal(P.searchHits(b, w[0]).length, 1, `${where} 「${w[0]}」が ${P.searchHits(b, w[0]).length}か所`);
       }
+      if (b.k === 'nuri') { assert.ok(b.g.length <= 10 && b.g.every(r => /^[.#]+$/.test(r) && r.length === b.g[0].length && r.length <= 10) && P.plain(b.name || ''), where + ' ますの 大きさと 名前'); assert.equal(P.nuriCount(b), 1, where + ' ぬりかたが 1つに きまらない'); }
       if (b.k === 'copy') { const inside = ([x, y]) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < b.n && y < (b.m || b.n); assert.ok(b.n >= 3 && b.n <= 6 && b.paths.length && b.paths.every(p => p.length >= 2 && p.every(inside)) && P.copyLines(b).size >= 3, where); }
       if (b.k === 'cubes') for (const it of b.items) assert.ok(it.g.every((row, r) => row.length === it.g[0].length && row.every((h, c) => Number.isInteger(h) && h >= 0 && h <= 4 && (!c || row[c - 1] >= h) && (!r || it.g[r - 1][c] >= h))), where + ' かくれる つみきが ある');
       if (b.k === 'track') assert.ok(b.to > b.from && (b.at == null || (b.at >= b.from && b.at <= b.to)) && Object.entries(b.pics || {}).every(([n, k]) => n >= b.from && n <= b.to && P.ICONS[k]) && P.ICONS[b.who || 'koma'], where);

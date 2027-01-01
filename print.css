@@ -253,7 +253,7 @@ table.tb.bingo td { width: 44mm; height: calc(17mm + var(--bx, 0mm)); font: 700 
 table.igrid { border-collapse: collapse; }
 .igrid td { width: 15mm; height: 15mm; padding: 0; border: 1.3px solid var(--ink, #1E2430); text-align: center; vertical-align: middle; background: #fff; line-height: 1; position: relative; }
 .igrid .ic { width: 10.5mm; height: 10.5mm; vertical-align: middle; }
-.igrid td.w { font-size: .8em; white-space: nowrap; }
+.igrid td.w { font-size: .8em; white-space: nowrap; } .igrid td.w1 { font-size: 1.3em; }
 .igrid td.mk { background: #FBE3DC; box-shadow: inset 0 0 0 2.5px #D95D39; }
 .igrid td.on { background: #FFF1C2; }
 .igrid td.st::before { content: 'スタート'; font: 700 6.5pt/1 var(--maru); color: #D95D39; }
@@ -282,6 +282,7 @@ table.igrid { border-collapse: collapse; }
 .tc { width: 16.5mm; height: 16.5mm; flex: none; border: 1.2px solid var(--ink, #1E2430); border-radius: 1mm; display: inline-flex; align-items: center; justify-content: center; font: 600 11.5mm/1 var(--hand);
   background: linear-gradient(to right, transparent calc(50% - .35px), #DDE1E6 calc(50% - .35px), #DDE1E6 calc(50% + .35px), transparent calc(50% + .35px)), linear-gradient(to bottom, transparent calc(50% - .35px), #DDE1E6 calc(50% - .35px), #DDE1E6 calc(50% + .35px), transparent calc(50% + .35px)) #fff; }
 .tc.g { color: #BFC5CD; }
+.trow.yo { padding-top: 4.4mm; } .trow.yo .tc { position: relative; } .tc i { position: absolute; left: -2mm; right: -2mm; top: -4.6mm; text-align: center; font: 700 3.1mm/1.2 var(--maru); color: var(--ink, #1E2430); }
 .tlines svg { display: block; width: 100%; height: 21mm; margin: 1.5mm 0; }
 svg.dots { display: block; height: calc(72mm + var(--dtx, 0mm)); margin: 0 auto; overflow: visible; }
 .dots .d { fill: #1E2430; } .dots .hit { fill: transparent; }
@@ -342,6 +343,12 @@ svg.dots { display: block; height: calc(72mm + var(--dtx, 0mm)); margin: 0 auto;
 .bond .bk .bc { width: 11mm; height: 11mm; font-size: 13pt; }
 /* ことばさがし */
 .find { display: flex; align-items: center; gap: 8mm; }
+table.nuri { border-collapse: collapse; margin: 1mm 0; }
+.nuri td { width: 11mm; height: 11mm; padding: 0; border: 1.2px solid var(--ink, #1E2430); background: #fff; }
+.nuri.many td { width: 9.4mm; height: 9.4mm; }
+.nuri th { border: 0; padding: 0 1.4mm; font: 700 4.6mm/1.12 var(--maru); text-align: center; }
+.nuri th b { font-weight: 700; } .nuri .ct { vertical-align: bottom; padding-bottom: .8mm; } .nuri .ct b { display: block; } .nuri .cl { text-align: right; white-space: nowrap; } .nuri .cl b + b { margin-left: 1.6mm; }
+.nuri td.on { background: #4A6FA5; }
 table.letters { border-collapse: collapse; }
 .letters td { width: 12.5mm; height: 12.5mm; padding: 0; text-align: center; vertical-align: middle; border: 1.1px solid var(--rule); background: #fff; font: 600 8mm/1 var(--hand); }
 .letters td.on { background: #FFE9A8; }
@@ -379,6 +386,7 @@ table.letters { border-collapse: collapse; }
 .sheet.big .bond .bc { width: 14mm; height: 14mm; font-size: 18pt; } .sheet.big .tf { grid-template-columns: repeat(5, 11mm); } .sheet.big .tf i { width: 11mm; height: 11mm; } .sheet.big .tf i.f::before { width: 8mm; height: 8mm; }
 /* 解答ガイドでは 小さく */
 .guide .letters td { width: 6mm; height: 6mm; font-size: 4mm; }
+.guide .nuri td { width: 4.6mm; height: 4.6mm; } .guide .nuri th { font-size: 2.8mm; padding: 0 .8mm; }
 .guide .igrid td { width: 8.5mm; height: 8.5mm; } .guide .igrid .ic { width: 6mm; height: 6mm; }
 .guide .igrid td.st::before { font-size: 4.5pt; }
 .guide svg.dots { height: 38mm; margin: 1mm 0; } .guide .road svg { height: 34mm; margin: 1mm 0; }

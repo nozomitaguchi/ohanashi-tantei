@@ -298,7 +298,7 @@
   // たねから 同じ ならびを 作る らんすう（紙面と 画面で 同じ 絵に なる）
   const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const cellName = v => v ? (ICONS[v] ? ICONS[v][0] : plain(v)) : 'なし';
-  const gridHTML = (g, cls, mark) => `<table class="igrid ${cls || ''}${g.length > 4 ? ' rows5' : ''}"><tbody>${g.map((row, r) => '<tr>' + row.map((v, c) => `<td class="${mark ? mark(r, c) : ''}${v && !ICONS[v] ? ' w' : ''}">${v ? (ICONS[v] ? icon(v) : rb(v)) : ''}</td>`).join('') + '</tr>').join('')}</tbody></table>`;
+  const gridHTML = (g, cls, mark) => `<table class="igrid ${cls || ''}${g.length > 4 ? ' rows5' : ''}"><tbody>${g.map((row, r) => '<tr>' + row.map((v, c) => `<td class="${mark ? mark(r, c) : ''}${v && !ICONS[v] ? ' w' + (plain(v).length === 1 ? ' w1' : '') : ''}">${v ? (ICONS[v] ? icon(v) : rb(v)) : ''}</td>`).join('') + '</tr>').join('')}</tbody></table>`;
   const diffCells = b => { const out = []; b.a.forEach((row, r) => row.forEach((v, c) => { if (v !== b.b[r][c]) out.push([r, c]); })); return out; };
   // かぞえる 絵：ますに ばらばらに おいて、すこし ずらす
   function sceneSlots(b) {
@@ -408,6 +408,23 @@
     }
     return out;
   }
+  // すうじの ぬりえ（おえかきロジック）。g = ぬる ますを # で、ぬらない ますを . で 書いた だん。すうじは g から 作る
+  const nuriRuns = l => { const m = String(l).match(/#+/g); return m ? m.map(x => x.length) : [0]; };
+  const nuriCol = (g, c) => g.map(r => r[c]).join('');
+  const nuriCells = b => b.g.flatMap((row, r) => [...row].flatMap((c, x) => c === '#' ? [[r, x]] : []));
+  function nuriCount(b, max = 2) {   // すうじに 合う ぬりかたの 数（max まで かぞえる）
+    const R = b.g.length, C = b.g[0].length, key = l => nuriRuns(l).join(), cols = Array.from({ length: C }, (_, c) => nuriRuns(nuriCol(b.g, c)));
+    const all = Array.from({ length: 2 ** C }, (_, i) => i.toString(2).padStart(C, '0').replace(/1/g, '#').replace(/0/g, '.')), rows = b.g.map(r => all.filter(l => key(l) === key(r)));
+    const ok = (s, want, done) => { const have = nuriRuns(s), last = have.length - 1; if (done) return have.join() === want.join(); if (have[0] === 0) return true; return have.length <= want.length && have.every((n, i) => i < last || !s.endsWith('.') && i === last ? (i < last ? n === want[i] : n <= want[i]) : n === want[i]); };
+    let n = 0; const pick = [];
+    (function go(r) {
+      if (n >= max) return;
+      if (r === R) { n++; return; }
+      for (const l of rows[r]) { pick.push(l); if (cols.every((w, c) => ok(pick.map(p => p[c]).join(''), w, r === R - 1))) go(r + 1); pick.pop(); }
+    })(0);
+    return n;
+  }
+  const nuriTable = (b, on) => `<table class="nuri${b.g[0].length > 6 ? ' many' : ''}"><tbody><tr><th></th>${[...b.g[0]].map((_, c) => `<th class="ct">${nuriRuns(nuriCol(b.g, c)).map(n => `<b>${n}</b>`).join('')}</th>`).join('')}</tr>${b.g.map(row => `<tr><th class="cl">${nuriRuns(row).map(n => `<b>${n}</b>`).join('')}</th>${[...row].map(c => `<td class="${on && c === '#' ? 'on' : ''}"></td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const searchCells = b => [...new Set(b.words.flatMap(w => searchHits(b, w[0])[0] || []).map(String))].map(t => t.split(',').map(Number));
   // てんを むすんで おなじ かたちを かく。n = 1れつの てんの 数、paths = [[[よこ, たて], …], …]（0はじまり）。ながい 線は、てんと てんの あいだごとに 分けて くらべる
   const gcd = (x, y) => y ? gcd(y, x % y) : x;
@@ -590,10 +607,10 @@
       answer: b => (b.rows || [b]).map(r => (r.l ? plain(r.l) + '：' : '') + (r.a ? `左から ${r.a.map(i => i + 1).join('・')}ばんめを ぬる` : `${r.count}こ ぬる（どこを ぬっても OK）`)),
       extra: b => (b.rows || [b]).map(r => paintRow(r, r.a || Array.from({ length: r.count }, (_, i) => i))).join('')
     },
-    // なぞる。chars / items = [{w, icon}]（うすい字と あいた ます）、lines = [{from, to, type}]（せん）
+    // なぞる。chars / items = [{w, icon, y}]（うすい字と あいた ます。y = 漢字の 読みを 1文字ずつ）、lines = [{from, to, type}]（せん）
     trace: {
       html: b => b.lines ? `<div class="tlines">${b.lines.map(traceLine).join('')}</div>`
-        : `<div class="trace">${(b.items || [...b.chars].map(c => ({ w: c }))).map(it => `<div class="trow">${it.icon ? icon(it.icon) : ''}${[...it.w].map(c => `<span class="tc g">${esc(c)}</span>`).join('')}${Array.from({ length: (b.boxes == null ? 2 : b.boxes) * [...it.w].length }, () => '<span class="tc"></span>').join('')}</div>`).join('')}</div>`,
+        : `<div class="trace">${(b.items || [...b.chars].map(c => ({ w: c }))).map(it => `<div class="trow${it.y ? ' yo' : ''}">${it.icon ? icon(it.icon) : ''}${[...it.w].map((c, i) => `<span class="tc g">${it.y ? `<i>${esc(it.y[i])}</i>` : ''}${esc(c)}</span>`).join('')}${Array.from({ length: (b.boxes == null ? 2 : b.boxes) * [...it.w].length }, () => '<span class="tc"></span>').join('')}</div>`).join('')}</div>`,
       answer: b => [b.lines ? 'せんから 大きく はみ出さずに、さいごまで なぞれて いれば OK' : 'なぞった あと、あいた ますに 自分でも 書けて いれば OK（形が 少し ちがっても だいじょうぶ）']
     },
     // てんつなぎ。pts = [[x, y]]（0〜100）、name = できる 形
@@ -635,6 +652,12 @@
       html: b => `<div class="find">${letterGrid(b)}<div class="fw">${b.words.map(w => `<span>${rb(w[1] || w[0])}</span>`).join('')}</div></div>`,
       answer: b => [b.words.map(w => w[0]).join('・')],
       extra: b => `<div class="find">${letterGrid(b, new Set(searchCells(b).map(String)))}</div>`
+    },
+    // すうじの ぬりえ。g = ['.#.', '###']（# が ぬる ます）、name = でて くる もの。答えは 1つだけに なる ように する（check-worksheets が 確かめる）
+    nuri: {
+      html: b => nuriTable(b),
+      answer: b => [`すうじの とおりに ぬると、「${plain(b.name)}」が できる`],
+      extra: b => nuriTable(b, true)
     },
     // おなじ かたちを かく（てんつなぎの うつしがき）
     copy: {
@@ -745,6 +768,7 @@
     spell: (b, kid) => kid.push(b.items.map(it => nb(spellText(it))).join('／')),
     bond: (b, kid) => b.items.some(it => it.e) ? b.items.forEach((it, i) => kid.push(nb(`${CIRC[i]} ${fmtExpr(it.e)} ＝ ${bondParts(it).r}`) + `<br>${bondWhy(it)}`)) : kid.push(b.items.map(it => { const p = bondParts(it); return nb(`${p.n}は ${p.a}と ${p.b}`); }).join('／')),
     search: (b, kid) => kid.push(b.words.map(w => w[0]).join('・')),
+    nuri: (b, kid) => kid.push(`「${rb(b.name)}」が でて きたら いいよ。`),
     copy: (b, kid) => kid.push('おてほんと おなじ てんを とおって いたら いいよ。')
   };
   // { kid: 子どもむけの 行（HTML）, adult: おうちの方むけの 行（文字）, extra: 図, free: こたえが ひとつでは ない }
@@ -964,7 +988,7 @@
   const fitAll = scope => (scope || document).querySelectorAll('.sheet:not(.cover)').forEach(fitSheet);
 
   const api = { fitSheet, fitAll, shelves, ymOf, findIssue, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, quote, ICONS,
-    icon, iconAt, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, spellText, bondParts, bondHoles, searchHits, searchCells, unitLines, copyLines, talkOf, WAZA, screenAnswer, bareKanji, CIRC };
+    icon, iconAt, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, spellText, bondParts, bondHoles, searchHits, searchCells, nuriCells, nuriCount, unitLines, copyLines, talkOf, WAZA, screenAnswer, bareKanji, CIRC };
   root.OTPrint = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

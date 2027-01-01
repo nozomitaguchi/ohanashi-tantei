@@ -1,4 +1,4 @@
-// 読み上げの点検（画面）：台本の「光らせる場所」と番号が、ほんとうの画面にあるか。
+// 読み上げの点検（画面）：台本の「光らせる場所」と番号が、ほんとうの画面にあるか。正しく といた ときに、かならず 正解に なるかも 見る。
 //   npm i --no-save playwright-core
 //   node scripts/check-voice-screen.cjs [2027-04 drill-01 … 文章題]   （何もつけなければ、ぜんぶ）
 // 文章題50問の3つのステップと答え合わせ、プリントのおはなし・問題・答え合わせ（正しいとき、まちがえたとき）・ほうこくタイムを、ぜんぶ開いて見る。
@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..'), wanted = process.argv.slice(2);
 
 // play.js の中の問題を外から進めるための口を、読みこむときだけ足す
 const HOOK = ['    step();\n  }\n  window.OTPlay', `    window.__sheet = { count: steps.length, open: i => { pos = i; step(); }, self: () => widget.self, report,
-      right: () => { widget.solve && widget.solve(); grade(steps[pos]); }, wrong: () => { const c = widget.correct; widget.correct = () => false; grade(steps[pos]); widget.correct = c; } };\n    step();\n  }\n  window.OTPlay`];
+      right: () => { widget.solve && widget.solve(); const ok = widget.ready() && widget.correct(); grade(steps[pos]); return ok; }, wrong: () => { const c = widget.correct; widget.correct = () => false; grade(steps[pos]); widget.correct = c; } };\n    step();\n  }\n  window.OTPlay`];
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const server = http.createServer((q, r) => {
   const name = decodeURIComponent(new URL(q.url, 'http://x').pathname), file = path.join(root, name === '/' ? 'index.html' : name);
@@ -52,7 +52,7 @@ async function look(ids) {
       const at = `${issue.id}:${i + 1}`; where = at + ' おはなし'; OTPlay.play(issue, i);
       for (let k = 0; k < __sheet.count; k++) {
         where = `${at} もんだい${k + 1}`; __sheet.open(k); if (__sheet.self()) continue;
-        where += ' ×'; __sheet.wrong(); close(); where = where.replace('×', '○'); __sheet.right(); close();
+        where += ' ×'; __sheet.wrong(); close(); where = where.replace('×', '○'); if (!__sheet.right()) bad.add(where + '　正しく といても 正解に ならない'); close();
       }
       where = at + ' ほうこく'; __sheet.report(); await next();
     }

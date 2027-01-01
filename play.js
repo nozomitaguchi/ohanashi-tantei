@@ -134,6 +134,22 @@
   }
 
   /* ---------- 入力部品 ---------- */
+  // ばらばらに ならべた 絵（かぞえる もんだい）：せまい 画面でも、絵どうしが かさならず、わくからも 出ない 大きさに する
+  function fitScene(scene) {
+    const at = [...scene.children].map(x => [parseFloat(x.style.left) / 100, parseFloat(x.style.top) / 100]);
+    const fit = () => {
+      if (!scene.isConnected) return ro && ro.disconnect();
+      const w = scene.clientWidth, h = scene.clientHeight; if (!w) return;
+      let size = 40;
+      at.forEach(([x, y], i) => {
+        size = Math.min(size, 2 * w * Math.min(x, 1 - x), 2 * h * Math.min(y, 1 - y));
+        for (const [p, q] of at.slice(0, i)) size = Math.min(size, Math.max(w * Math.abs(x - p), h * Math.abs(y - q)));
+      });
+      scene.style.setProperty('--ic', Math.max(20, Math.floor(size)) + 'px');
+    };
+    const ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
+    fit(); if (ro) ro.observe(scene);
+  }
   // ますを 1れつに ならべると 小さく なりすぎる（1ます 40px より せまい）ときは、2だん・3だんに 分ける。画面の 向きが かわったら ならべなおす。
   function rowsToFit(list, n) {
     const host = list.parentElement;
@@ -208,10 +224,12 @@
       if (lines.length) OTVoice.arrive(OTVoice.scope(box, lines, box.querySelector('#answer-listen')));
     };
   }
+  // ゆびで なぞる 面。Chrome では、touch-action: none だけだと、なぞった すぐ あとの つぎの タップが きえる ことが ある（2027-01 に たしかめた）。touchstart を 止めると きえない。
+  const ownTouch = x => x.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   // ゆびで かく・なぞる ための 面。host の 上に かさねる。画面の 向きが かわっても、かいた ものは のこす。
   function sketch(host) {
     const c = el('canvas', 'sketch'), ctx = c.getContext('2d');
-    host.classList.add('sketch-host'); host.append(c);
+    host.classList.add('sketch-host'); host.append(c); ownTouch(c);
     // ゆび 1本ごとに、まえの 位置を おぼえる（てのひらや 2本めの ゆびが ふれても、線が そこへ とんで つながらない）
     const last = new Map(); let w = 0, h = 0;
     const fit = () => {
@@ -332,13 +350,14 @@
       return { ready: () => st.every(Boolean), correct: () => b.items.every((it, i) => it[1] === st[i]), solve: () => { st = b.items.map(it => it[1]); paint(); } };
     },
     pick(b, root, ch) {
-      const free = b.a == null;   // どれを えらんでも よい 問題
-      let st = -1;
+      const free = b.a == null, many = Array.isArray(b.a);   // free = どれを えらんでも よい 問題、many = 2つ いじょう えらぶ 問題（もう いちど おすと とりけせる）
+      const want = many ? b.a : [b.a], need = many && !/ぜんぶ/.test(b.p) ? want.length : 1;
+      let st = [];
       const numbered = S.numbered(b.opts);
-      root.innerHTML = `<div class="ot-choice-list">${b.opts.map((o, i) => `<button type="button" class="ot-choice-btn${numbered ? ' is-numbered' : ''}" data-i="${i}">${numbered ? choiceNo(i) + `<span>${rb(o)}</span>` : rb(o)}</button>`).join('')}</div>`;
-      const paint = () => root.querySelectorAll('[data-i]').forEach((x, i) => { x.classList.toggle('is-selected', i === st); x.setAttribute('aria-pressed', i === st); });
-      root.onclick = e => { const t = e.target.closest('[data-i]'); if (!t) return; st = Number(t.dataset.i); paint(); ch(); };
-      return { self: free, ready: () => st >= 0, correct: () => free || st === b.a, solve: () => { if (!free) { st = b.a; paint(); } } };
+      root.innerHTML = `<div class="ot-choice-list">${b.opts.map((o, i) => `<button type="button" class="ot-choice-btn${numbered ? ' is-numbered' : ''}" data-i="${i}">${numbered ? choiceNo(i) + `<span>${rb(o)}</span>` : rb(o)}</button>`).join('')}</div>${many ? helpLine(S.helpOf(b)) : ''}`;
+      const paint = () => root.querySelectorAll('[data-i]').forEach((x, i) => { x.classList.toggle('is-selected', st.includes(i)); x.setAttribute('aria-pressed', st.includes(i)); });
+      root.onclick = e => { const t = e.target.closest('[data-i]'); if (!t) return; const i = Number(t.dataset.i); st = !many ? [i] : st.includes(i) ? st.filter(x => x !== i) : [...st, i]; paint(); ch(); };
+      return { self: free, ready: () => st.length >= need, correct: () => free || (st.length === want.length && want.every(i => st.includes(i))), solve: () => { if (!free) { st = want.slice(); paint(); } } };
     },
     match(b, root, ch) {
       const st = b.l.map(() => -1); let cur = -1;
@@ -489,6 +508,12 @@
     // なぞる 問題は、画面では ゆびで なぞる（答え合わせは しない）
     trace(b, root) {
       root.innerHTML = P.K.trace.html(b);
+      // おてほんと、あいた ますを、それぞれ ひとまとまりに する（せまい 画面では、あいた ますが つぎの だんに おりる）
+      root.querySelectorAll('.trow').forEach(row => {
+        const all = el('span', 'tgs');
+        ['.tc.g', '.tc:not(.g)'].forEach(sel => { const cells = [...row.querySelectorAll(sel)]; if (cells.length) { const g = el('span', 'tg'); g.append(...cells); all.append(g); } });
+        row.append(all);
+      });
       sketchPad(root, root.firstElementChild, HELP.trace);
       return { self: true, ready: () => true, correct: () => true, solve() {} };
     },
@@ -592,7 +617,7 @@
       const want = P.copyLines(b), given = b.half ? P.copyLines({ paths: b.give }) : new Set(), st = new Set(); let from = null, moved = null;
       root.innerHTML = P.K.copy.html(b) + helpLine(HELP.copy, '<button type="button" class="link-btn" id="redo">やりなおす</button>');
       const svg = root.querySelector('.to svg'), NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g'), pull = document.createElementNS(NS, 'line');
-      pull.setAttribute('class', 'pull'); svg.prepend(g, pull);
+      pull.setAttribute('class', 'pull'); svg.prepend(g, pull); ownTouch(svg);
       const xy = p => p.split(',').map(v => Number(v) * 20 + 8);
       const at = e => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; };
       const near = e => { const [x, y] = at(e), c = Math.round((x - 8) / 20), r = Math.round((y - 8) / 20); return c >= 0 && r >= 0 && c < b.n && r < (b.m || b.n) && Math.hypot(x - c * 20 - 8, y - r * 20 - 8) <= 9.5 ? c + ',' + r : null; };
@@ -642,17 +667,22 @@
     },
     // すうじの ぬりえ：ますを おすと いろが つく。おした まま うごかすと、つづけて ぬれる
     nuri(b, root, ch) {
-      const C = b.g[0].length, want = P.nuriCells(b).map(([r, c]) => r * C + c), st = new Set(); let on = null;
+      const C = b.g[0].length, want = P.nuriCells(b).map(([r, c]) => r * C + c), st = new Set(); let on = null, last = null;
       root.innerHTML = P.K.nuri.html(b) + helpLine(HELP.nuri, '<button type="button" class="link-btn" id="redo">やりなおす</button>');
-      const table = root.querySelector('.nuri'), cells = [...table.querySelectorAll('td')];
+      const table = root.querySelector('.nuri'), cells = [...table.querySelectorAll('td')]; ownTouch(table);
       cells.forEach((td, i) => { td.innerHTML = `<button type="button" class="cell-btn" data-i="${i}" aria-label="うえから ${Math.floor(i / C) + 1}、ひだりから ${i % C + 1}の ます"></button>`; });
       const paint = () => cells.forEach((td, i) => { td.classList.toggle('on', st.has(i)); td.firstChild.setAttribute('aria-pressed', st.has(i)); });
-      const put = i => { if (on) st.add(i); else st.delete(i); paint(); ch(); };
-      const at = e => { const t = document.elementFromPoint(e.clientX, e.clientY), x = t && t.closest('[data-i]'); return x && table.contains(x) ? Number(x.dataset.i) : -1; };
-      table.onpointerdown = e => { const i = at(e); if (i < 0 || e.button) return; e.preventDefault(); on = !st.has(i); put(i); };
-      table.onpointermove = e => { if (on === null || !e.buttons) return; const i = at(e); if (i >= 0 && st.has(i) !== on) put(i); };
+      const put = list => { const to = list.filter(i => i >= 0 && st.has(i) !== on); to.forEach(i => on ? st.add(i) : st.delete(i)); if (to.length) { paint(); ch(); } };
+      const at = (x, y) => { const t = document.elementFromPoint(x, y), cell = t && t.closest('[data-i]'); return cell && table.contains(cell) ? Number(cell.dataset.i) : -1; };
+      table.onpointerdown = e => { const i = at(e.clientX, e.clientY); if (i < 0 || e.button) return; e.preventDefault(); on = !st.has(i); last = [e.clientX, e.clientY]; put([i]); };
+      table.onpointermove = e => {
+        if (on === null || !e.buttons) return;
+        // ゆびを はやく うごかしても、とちゅうの ますを とばさない
+        const [x, y] = last, dx = e.clientX - x, dy = e.clientY - y, n = Math.ceil(Math.hypot(dx, dy) / 8);
+        put(Array.from({ length: n }, (_, k) => at(x + dx * (k + 1) / n, y + dy * (k + 1) / n))); last = [e.clientX, e.clientY];
+      };
       table.onpointerup = table.onpointercancel = table.onpointerleave = () => { on = null; };
-      table.onclick = e => { const t = e.target.closest('[data-i]'); if (t && e.detail === 0) { on = !st.has(Number(t.dataset.i)); put(Number(t.dataset.i)); on = null; } };   // キーボードで おした とき
+      table.onclick = e => { const t = e.target.closest('[data-i]'); if (t && e.detail === 0) { const i = Number(t.dataset.i); on = !st.has(i); put([i]); on = null; } };   // キーボードで おした とき
       root.querySelector('#redo').onclick = () => { st.clear(); paint(); ch(); };
       paint();
       return { ready: () => st.size > 0, correct: () => st.size === want.length && want.every(i => st.has(i)), solve: () => { st.clear(); want.forEach(i => st.add(i)); paint(); } };
@@ -678,6 +708,7 @@
       <section class="solve ot-notebook-card ot-sheet" aria-label="もんだい"></section></div>`, '.sheet-title');
     app.querySelector('#quit').onclick = () => go([['issue', issue.id]]);
     softBreaks(app.querySelector('.ot-story-page'));
+    app.querySelectorAll('.scene').forEach(fitScene);
     const story = OTVoice.scope(app.querySelector('.ot-story-page'), S.story(s), app.querySelector('#sheet-listen'));
     const solve = app.querySelector('.solve');
 

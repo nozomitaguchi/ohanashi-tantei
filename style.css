@@ -180,7 +180,7 @@ html{touch-action:manipulation}
 .logic-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .logic-row .lab{min-width:6.5em}
 .logic-row .ot-choice-btn{width:auto;min-height:44px;padding:6px 14px;font-size:.95rem}
-.widget table.rooms td{width:auto;min-width:104px;height:auto;padding:22px 6px 8px}
+.widget table.rooms{width:100%;max-width:600px;table-layout:fixed}.widget table.rooms td{width:auto;height:auto;padding:22px 6px 8px}
 .widget table.rooms select{width:100%;min-height:44px;font:700 1rem var(--ot-font-display);border:1.5px solid var(--ot-border-strong);border-radius:8px;background:#fff;color:var(--ot-ink)}
 .maze-play{--c:52px!important}.maze-play.m6{--c:48px!important}.maze-play.m8{--c:42px!important}
 .maze-play td{padding:0!important}
@@ -298,16 +298,18 @@ html{touch-action:manipulation}
 .chain.play .cb { border: 2px dashed var(--ot-ink, #1E2430); border-radius: 12px; background: #fff; cursor: pointer; }
 .chain.play .cb.is-active { background: #FFF6DC; border-style: solid; }
 .ot-sheet .chain .ic { width: 32px; height: 32px; }
-.ot-sheet .scene .ic { width: 40px; height: 40px; }
+.ot-sheet .scene .ic { width: var(--ic, 40px); height: var(--ic, 40px); }
+.ot-sheet .tgs { display: inline-flex; flex-wrap: wrap; gap: 6px 4px; } .ot-sheet .tg { display: inline-flex; gap: 4px; }
 .ot-sheet .tc { width: 54px; height: 54px; font-size: 38px; } .ot-sheet .trow.yo { padding-top: 20px; } .ot-sheet .tc i { top: -20px; font-size: 14px; }
 .ot-sheet .tlines svg { height: 64px; }
 .ot-sheet .match .mi .ic, .match-play .ic { width: 44px; height: 44px; vertical-align: middle; }
 .ox-row .ic { width: 44px; height: 44px; vertical-align: middle; }
 /* ---------- 2027年1月に ふやした 型（画面で とく） ---------- */
-.ot-sheet .spell { gap: 14px 30px; margin-bottom: 6px; } .ot-sheet .sp { gap: 10px; }
+.ot-sheet .spell { gap: 14px 30px; margin-bottom: 6px; } .ot-sheet .sp { gap: 6px 10px; flex-wrap: wrap; max-width: 100%; } .ot-sheet .sp > b { flex: none; max-width: 100%; }
 .ot-sheet .sp .ic { width: 52px; height: 52px; }
-.ot-sheet .sw { gap: 5px; } .ot-sheet .sc { width: 46px; height: 46px; font-size: 30px; border-radius: 8px; }
-.ot-sheet .sw .fld { min-width: 0; width: 46px; height: 46px; padding: 0; border-radius: 8px; font: 600 30px/1 var(--hand); color: var(--ot-slate); }
+/* ことばの ますは、はいりきらない とき すこしずつ 小さく なる */
+.ot-sheet .sw { gap: 5px; max-width: 100%; } .ot-sheet .sc { flex: 0 1 46px; width: 46px; height: 46px; min-width: 0; font-size: 30px; border-radius: 8px; }
+.ot-sheet .sw .fld { flex: 0 1 46px; min-width: 0; width: 46px; height: 46px; padding: 0; border-radius: 8px; font: 600 30px/1 var(--hand); color: var(--ot-slate); }
 .letter-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .letter-bank .ot-tile-btn { min-width: 54px; min-height: 54px; font: 600 28px/1 var(--hand); }
 .ot-sheet .bonds { gap: 20px 40px; } .ot-sheet .bond svg { width: 92px; height: 24px; }
@@ -317,14 +319,22 @@ html{touch-action:manipulation}
 .ot-sheet .bond .bk .bc { width: 46px; height: 46px; } .ot-sheet .bond .bk svg { margin-top: -6px; }
 .ot-sheet .find { flex-wrap: wrap; gap: 14px 22px; } .ot-sheet .letters td { width: 50px; height: 50px; font-size: 28px; } .ot-sheet .letters .cell-btn { min-height: 48px; }
 .ot-sheet .find .fw { flex-direction: row; flex-wrap: wrap; gap: 6px 14px; } .ot-sheet .find .fw .ic { width: 44px; height: 44px; }
-.ot-sheet .track { max-width: 560px; } .ot-sheet .track span { height: 58px; padding-bottom: 5px; font-size: 1.05rem; } .ot-sheet .track .ic { width: 30px; height: 30px; }
+.ot-sheet .track { max-width: 560px; padding-right: 2px; } .ot-sheet .track span { height: 58px; padding-bottom: 5px; font-size: 1.05rem; } .ot-sheet .track .ic { width: 30px; height: 30px; }
 .ot-sheet .frames { gap: 12px 28px; } .ot-sheet .tf { grid-template-columns: repeat(5, 32px); } .ot-sheet .tf i { width: 32px; height: 32px; } .ot-sheet .tf i.f::before { width: 23px; height: 23px; }
 .ot-sheet .copy { flex-wrap: wrap; gap: 8px 14px; } .ot-sheet .copy svg { width: min(44vw, 230px); } .ot-sheet .copy .to svg { touch-action: none; cursor: pointer; border-color: var(--ot-slate); }
 .copy circle.on { fill: #D95D39; r: 3.6px; } .copy .to line { stroke: #D95D39; } .copy .pull { display: none; stroke-dasharray: 3 3; } .copy .pull.on { display: inline; }
 .ot-sheet .cubes { gap: 12px 34px; } .ot-sheet .cubes svg { width: calc(var(--w) * 2.9px); }
 .ot-sheet .zu svg { width: min(100%, 460px) !important; margin: 0; }
-.ot-sheet .nuri td { width: clamp(36px, 10.5vw, 54px); height: clamp(36px, 10.5vw, 54px); } .ot-sheet .nuri.many td { width: clamp(32px, 9vw, 46px); height: clamp(32px, 9vw, 46px); } .ot-sheet .nuri th { font-size: 20px; padding: 0 5px; } .ot-sheet .nuri { touch-action: none; -webkit-user-select: none; user-select: none; }
-@media(max-width:420px){ .ot-sheet .letters td { width: 42px; height: 42px; font-size: 24px; } .ot-sheet .letters .cell-btn { min-height: 40px; } .ot-sheet .track span { height: 50px; font-size: .95rem; } .ot-sheet .track .ic { width: 24px; height: 24px; } .ot-sheet .sc, .ot-sheet .sw .fld { width: 42px; height: 42px; font-size: 27px; } }
+.ot-sheet .nuri td { width: clamp(36px, 10.5vw, 54px); height: clamp(36px, 10.5vw, 54px); } .ot-sheet .nuri.many td { width: clamp(32px, 9vw, 46px); height: clamp(32px, 9vw, 46px); } /* 10ますの 表は、はばに あわせて ますを ちぢめる（いつも ま四角） */
+.ot-sheet .nuri.ten:has(.cell-btn) { table-layout: fixed; width: 100%; max-width: 500px; } .ot-sheet .nuri.ten tr > :first-child { width: 34px; } .ot-sheet .nuri.ten td { width: auto; height: auto; } .ot-sheet .nuri.ten .cell-btn { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 1; }
+.ot-sheet .nuri th { font-size: 20px; padding: 0 5px; } .ot-sheet .nuri { touch-action: none; -webkit-user-select: none; user-select: none; }
+@media(max-height:480px){ .ot-sheet .nuri.many td { width: 38px; height: 38px; } }
+@media(max-width:420px){ .ot-sheet .letters td { width: 42px; height: 42px; font-size: 24px; } .ot-sheet .letters .cell-btn { min-height: 40px; } .ot-sheet .track span { height: 50px; font-size: .95rem; } .ot-sheet .track .ic { width: 24px; height: 24px; } .ot-sheet .sc, .ot-sheet .sw .fld { flex-basis: 42px; width: 42px; height: 42px; font-size: 27px; } .ot-sheet .sw { gap: 4px; }
+  .ot-sheet .tc { width: 50px; height: 50px; font-size: 35px; } .sheet-answer .paint, .self-answer .paint { gap: 7px; } .sheet-answer .paint i, .self-answer .paint i { width: 30px; height: 30px; } }
+/* へやの ひょうと、よこに 長い ひょうを、スマホの はばに おさめる */
+@media(max-width:900px){ .ot-story-page table.tb:has(tr > :nth-child(7)) :is(th, td) { padding: 0 5px; } }
+@media(max-width:480px){ .widget table.rooms td { padding: 22px 3px 6px; } .widget table.rooms select { padding: 0; text-align: center; text-align-last: center; -webkit-appearance: none; appearance: none; }
+  .ot-story-page table.tb:not(.narrow) :is(th, td) { padding: 0 6px; } .ot-story-page table.tb:has(tr > :nth-child(6)) :is(th, td) { padding: 0 2px; } .ot-story-page table.tb:has(tr > :nth-child(7)) .ic { width: 26px; height: 26px; } }
 
 /* ---------- たんていの 3つの わざ（読む・考える・伝える）と、ほうこくタイム ---------- */
 /* ホーム：表紙の すぐ下に、3つの わざを ならべる */

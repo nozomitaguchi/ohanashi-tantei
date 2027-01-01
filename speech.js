@@ -267,7 +267,7 @@
   function question(b, sheet) {
     const mode = modeOf(b, sheet), help = helpText(b, mode);
     const inside = !BODY[b.k] || (mode === 'self' && !SELF_BODY.has(b.k)) ? [] : BODY[b.k](b).filter(Boolean).map(s => ({ ...s, sel: s.sel.split(', ').map(x => '.widget ' + x).join(', ') }));
-    return said([...(b.p ? [seg(b.p, 'h2')] : [seg(b.label || '', 'h2'), seg(PROMPT[b.k], 'h2')]), b.hint ? seg(b.hint, '.q-hint') : null, ...inside, help ? seg(help, '.widget .help', { help: true }) : null]);
+    return said([...(b.p ? [seg(b.p.replace(/\{\w+:k\}/g, ''), 'h2')] : [seg(b.label || '', 'h2'), seg(PROMPT[b.k], 'h2')]), b.hint ? seg(b.hint, '.q-hint') : null, ...inside, help ? seg(help, '.widget .help', { help: true }) : null]);
   }
   // こたえ：ことばの ある 行だけを 読む。数だけの 行（めいろの 道じゅん など）は、見れば わかるので 読まない。
   const ANSWER_LINE = {

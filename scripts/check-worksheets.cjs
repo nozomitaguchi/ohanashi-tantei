@@ -109,6 +109,11 @@ for (const issue of P.ISSUES) {
         const n = P.diffCells(b).length, said = (P.plain(b.p).match(/(\d+)つ/) || [])[1];
         assert.ok(n >= 1, where + ' ちがいが ない'); if (said) assert.equal(n, Number(said), where + ' ちがいの数');
       }
+      // あみだくじの あとの「○○を もって いるのは、だれ？」は、たどった 先と 合う こと
+      if (b.k === 'amida') for (const q of s.q) if (q.k === 'pick' && String(q.opts) === String(b.top)) {
+        const t = b.bottom.findIndex(x => q.p.includes(P.plain(x)));
+        if (t >= 0) assert.equal(P.amidaMap(b)[q.a], t, where + ' つづきの 問題「' + q.p + '」の 答え');
+      }
       if (b.k === 'walk') {
         const path = P.walkPath(b); assert.ok(path, where + ' ますの外に出る');
         const end = path[path.length - 1]; assert.ok(P.ICONS[b.g[end[0]][end[1]]], where + ' 着いた先に絵がない');
@@ -143,7 +148,7 @@ for (const issue of P.ISSUES) {
       // ---- 2027年1月に ふやした 型 ----
       if (b.k === 'spell') for (const it of b.items) {
         assert.ok((it.icon ? P.ICONS[it.icon] : it.hint) && it.b.length && it.b.every(i => i >= 0 && i < [...it.w].length), where + ' ' + it.w);
-        assert.ok(it.b.length < [...it.w].length || it.icon, where + ' 絵も 字も ない ことば: ' + it.w);
+        assert.ok(it.b.length < [...it.w].length || it.icon || /\{/.test(it.hint), where + ' 絵も 字も ない ことば: ' + it.w);
         assert.ok(b.bank && it.b.every(i => b.bank.includes([...it.w][i])) && new Set(b.bank).size === b.bank.length, where + ' えらぶ 字に ない: ' + it.w);
       }
       if (b.k === 'bond') for (const it of b.items) {

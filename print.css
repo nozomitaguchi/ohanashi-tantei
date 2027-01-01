@@ -253,6 +253,7 @@ table.tb.bingo td { width: 44mm; height: calc(17mm + var(--bx, 0mm)); font: 700 
 table.igrid { border-collapse: collapse; }
 .igrid td { width: 15mm; height: 15mm; padding: 0; border: 1.3px solid var(--ink, #1E2430); text-align: center; vertical-align: middle; background: #fff; line-height: 1; position: relative; }
 .igrid .ic { width: 10.5mm; height: 10.5mm; vertical-align: middle; }
+.igrid td.w { font-size: .8em; white-space: nowrap; }
 .igrid td.mk { background: #FBE3DC; box-shadow: inset 0 0 0 2.5px #D95D39; }
 .igrid td.on { background: #FFF1C2; }
 .igrid td.st::before { content: 'スタート'; font: 700 6.5pt/1 var(--maru); color: #D95D39; }
@@ -291,7 +292,7 @@ svg.dots { display: block; height: calc(72mm + var(--dtx, 0mm)); margin: 0 auto;
 .amida { width: calc(var(--n) * 27mm); margin: 0 auto; }
 .amida .arow { display: grid; grid-template-columns: repeat(var(--n), 1fr); text-align: center; line-height: 1.5; }
 .amida .arow .ic { width: 11mm; height: 11mm; vertical-align: middle; }
-.amida svg { display: block; width: 100%; height: 46mm; }
+.amida > svg { display: block; width: 100%; height: 46mm; }
 .amans { display: flex; gap: 8mm; justify-content: center; margin-top: 3mm; }
 .amans span { display: inline-flex; align-items: center; gap: 1.5mm; }
 .amans .ic { width: 10mm; height: 10mm; } .amans em { font-style: normal; font-weight: 900; }
@@ -305,8 +306,13 @@ svg.dots { display: block; height: calc(72mm + var(--dtx, 0mm)); margin: 0 auto;
 .sheet.big .igrid td { width: 21mm; height: 21mm; } .sheet.big .igrid .ic { width: 15mm; height: 15mm; }
 .sheet.big .diff .igrid td { width: 18.5mm; height: 18.5mm; } .sheet.big .diff .igrid .ic { width: 13.5mm; height: 13.5mm; }
 .sheet.big .wg td { width: 16.5mm; height: 16.5mm; } .sheet.big .wg .ic { width: 12.5mm; height: 12.5mm; }
+.sheet.big .wg.rows5 td { width: 14mm; height: 14mm; } .sheet.big .wg.rows5 .ic { width: 11mm; height: 11mm; }
+.sheet.big .igrid td.w { font-size: 16pt; }
+.sheet.big table.chart td { font-size: 17pt; height: calc(12mm + var(--chx, 0mm)); }
+.sheet.big .walk .pick span { padding: 0 .8mm; } .sheet.big .walk .pick .ic { width: 13mm; height: 13mm; }
+.sheet.big .fill .bl i { width: 36mm; }
 .sheet.big table.pat td { width: 17mm; height: 17mm; font-size: 22pt; }
-.sheet.big .amida { width: calc(var(--n) * 36mm); } .sheet.big .amida svg { height: 62mm; } .sheet.big .amida .arow .ic { width: 14mm; height: 14mm; }
+.sheet.big .amida { width: calc(var(--n) * 36mm); } .sheet.big .amida > svg { height: 62mm; } .sheet.big .amida .arow .ic { width: 14mm; height: 14mm; }
 .sheet.big .ansrow .lab .ic, .sheet.big .paint b .ic { width: 11.5mm; height: 11.5mm; }
 .sheet.big .ansrow { gap: 2mm 12mm; }
 /* ---------- 2027年1月に ふやした 型 ---------- */
@@ -363,6 +369,7 @@ table.letters { border-collapse: collapse; }
 .zu svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .zu text { font-family: var(--maru); font-weight: 700; fill: #1E2430; }
 .sheet.big .sc { width: 14.5mm; height: 14.5mm; font-size: 10mm; } .sheet.big .sp .ic { width: 15mm; height: 15mm; } .sheet.big .spell { gap: 4.5mm 12mm; }
+.sheet.big .spell.sm { gap: 3.4mm 9mm; } .sheet.big .sm .sc { width: 12.2mm; height: 12.2mm; font-size: 8.5mm; } .sheet.big .sm .sp > b { min-width: 1.5em; white-space: nowrap; } .sheet.big .sm .sp > b .ic { width: 10.5mm; height: 10.5mm; }
 .sheet.big .copy svg { width: 70mm; }
 .sheet.big .letters td { width: 15.5mm; height: 15.5mm; font-size: 10mm; } .sheet.big .find .fw .ic { width: 14mm; height: 14mm; }
 .sheet.big .track span { height: 19mm; } .sheet.big .track .ic { width: 11mm; height: 11mm; }

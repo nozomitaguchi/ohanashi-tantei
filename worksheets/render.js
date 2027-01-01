@@ -297,7 +297,7 @@
   // たねから 同じ ならびを 作る らんすう（紙面と 画面で 同じ 絵に なる）
   const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const cellName = v => v ? (ICONS[v] ? ICONS[v][0] : plain(v)) : 'なし';
-  const gridHTML = (g, cls, mark) => `<table class="igrid ${cls || ''}"><tbody>${g.map((row, r) => '<tr>' + row.map((v, c) => `<td class="${mark ? mark(r, c) : ''}">${v ? (ICONS[v] ? icon(v) : rb(v)) : ''}</td>`).join('') + '</tr>').join('')}</tbody></table>`;
+  const gridHTML = (g, cls, mark) => `<table class="igrid ${cls || ''}${g.length > 4 ? ' rows5' : ''}"><tbody>${g.map((row, r) => '<tr>' + row.map((v, c) => `<td class="${mark ? mark(r, c) : ''}${v && !ICONS[v] ? ' w' : ''}">${v ? (ICONS[v] ? icon(v) : rb(v)) : ''}</td>`).join('') + '</tr>').join('')}</tbody></table>`;
   const diffCells = b => { const out = []; b.a.forEach((row, r) => row.forEach((v, c) => { if (v !== b.b[r][c]) out.push([r, c]); })); return out; };
   // かぞえる 絵：ますに ばらばらに おいて、すこし ずらす
   function sceneSlots(b) {
@@ -438,6 +438,9 @@
     return lines;
   }
 
+  // 絵だけを いくつも ならべた こたえは「たまご×3・りんご×2」と 書く
+  const countIcons = o => { const k = /^(\{\w+\}){2,}$/.test(o) ? o.match(/\w+/g) : []; return k.length ? [...new Set(k)].map(x => `${ICONS[x][0]}×${k.filter(y => y === x).length}`).join('・') : plain(o); };
+
   /* ---------- 問題ブロック: html(b) と answer(b) ---------- */
   const K = {
     text: { html: b => `<p class="tx">${rb(b.s)}</p>` },
@@ -467,7 +470,7 @@
     },
     pick: {
       html: b => b.stack ? `<ul class="pickl">${b.opts.map(o => `<li>${rb(o)}</li>`).join('')}</ul>` : `<div class="pick">${b.opts.map(o => `<span>${rb(o)}</span>`).join('<i>・</i>')}</div>`,
-      answer: b => [b.a == null ? 'どれを えらんでも OK' : arr(b.a).map(i => plain(b.opts[i])).join('、')]
+      answer: b => [b.a == null ? 'どれを えらんでも OK' : arr(b.a).map(i => countIcons(b.opts[i])).join('、')]
     },
     match: {
       html: b => `<div class="match ${b.narrow ? 'narrow' : ''}">${b.l.map((x, i) => `<div class="mrow"><span class="mi">${rb(x)}</span><span class="dot"></span><span class="gap"></span><span class="dot"></span><span class="mi">${rb(b.r[i])}</span></div>`).join('')}</div>`,
@@ -618,7 +621,7 @@
     // ---- 2027年1月に ふやした 型 ----
     // ことばづくり。items = [{w: ことば, b: [あなの ばしょ（0はじまり）], icon か hint}]、bank = えらぶ 字
     spell: {
-      html: b => `<div class="spell">${b.items.map(it => `<div class="sp">${it.icon ? icon(it.icon) : ''}${it.hint ? `<b>${rb(it.hint)}</b>` : ''}<span class="sw">${[...it.w].map((c, i) => `<span class="sc${it.b.includes(i) ? ' hole' : ''}">${it.b.includes(i) ? '' : esc(c)}</span>`).join('')}</span></div>`).join('')}</div>${b.bank ? `<div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>` : ''}`,
+      html: b => `<div class="spell${b.sm ? ' sm' : ''}">${b.items.map(it => `<div class="sp">${it.icon ? icon(it.icon) : ''}${it.hint ? `<b>${rb(it.hint)}</b>` : ''}<span class="sw">${[...it.w].map((c, i) => `<span class="sc${it.b.includes(i) ? ' hole' : ''}">${it.b.includes(i) ? '' : esc(c)}</span>`).join('')}</span></div>`).join('')}</div>${b.bank ? `<div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>` : ''}`,
       answer: b => [b.items.map(spellText).join('／')]
     },
     // さくらんぼ（いくつと いくつ、10を つくる けいさん）。items は bondParts を 見る
@@ -944,7 +947,7 @@
   const fitAll = scope => (scope || document).querySelectorAll('.sheet:not(.cover)').forEach(fitSheet);
 
   const api = { fitSheet, fitAll, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, quote, ICONS,
-    icon, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, spellText, bondParts, bondHoles, searchHits, searchCells, unitLines, copyLines, talkOf, WAZA, screenAnswer, bareKanji, CIRC };
+    icon, iconAt, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, spellText, bondParts, bondHoles, searchHits, searchCells, unitLines, copyLines, talkOf, WAZA, screenAnswer, bareKanji, CIRC };
   root.OTPrint = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

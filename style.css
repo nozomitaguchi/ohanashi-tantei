@@ -289,7 +289,7 @@ html{touch-action:manipulation}
 .road .hit.last { fill: rgba(242, 162, 58, .35); }
 .road .hit:focus-visible { stroke: #D95D39; stroke-width: .8; }
 .road .rl { fill: none; stroke: #D95D39; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.ot-sheet .amida { width: min(100%, calc(var(--n) * 96px)); } .ot-sheet .amida svg { height: 190px; }
+.ot-sheet .amida { width: min(100%, calc(var(--n) * 96px)); } .ot-sheet .amida > svg { height: 190px; }
 .ot-sheet .amida .arow .ic { width: 44px; height: 44px; }
 .amida-pick { margin-top: 14px; }
 .ot-sheet .chain { gap: 8px; }

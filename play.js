@@ -150,6 +150,19 @@
     const ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
     fit(); if (ro) ro.observe(scene);
   }
+  // ばらばらの 絵は、かぞえながら おすと ○が つく（紙の プリントで しるしを つける かわり）。もう いちど おすと きえる。
+  // かえす st は ○の ついた 絵の 番号。「10こ かこむ」のように 問題で 使うときは、かわるたびに onChange を よぶ
+  function markScene(scene, kinds, onChange) {
+    const st = new Set(), items = [...scene.children];
+    const paint = () => items.forEach((x, i) => x.setAttribute('aria-pressed', st.has(i)));
+    const flip = e => { const t = e.target.closest('[data-i]'); if (!t) return; e.preventDefault(); const i = Number(t.dataset.i); if (!st.delete(i)) st.add(i); paint(); if (onChange) onChange(); };
+    items.forEach((x, i) => { x.tabIndex = 0; x.setAttribute('role', 'button'); x.setAttribute('aria-label', P.ICONS[kinds[i]][0]); x.dataset.i = i; });
+    scene.onclick = flip;
+    scene.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') flip(e); };
+    paint();
+    return { st, paint };
+  }
+  const sceneKinds = b => P.sceneSlots(b).list.map(i => i.k);
   // ますを 1れつに ならべると 小さく なりすぎる（1ます 40px より せまい）ときは、2だん・3だんに 分ける。画面の 向きが かわったら ならべなおす。
   function rowsToFit(list, n) {
     const host = list.parentElement;
@@ -258,6 +271,9 @@
     ans: b => P.K.ans.html(b), fill: b => P.K.fill.html(b), table: b => P.K.table.html(b), pattern: b => P.K.pattern.html(b), sort: b => P.K.sort.html(b),
     write: b => b.pre || b.post || (b.labels || []).some(Boolean) ? P.K.write.html(b) : ''
   };
+  // 数える 絵は、つぎの 問題でも 見ながら 考えられるように、おはなしの カードに おく（もんだいの カードに おくと、つぎの 問題で きえて しまう）
+  const STAGE = { scene: b => P.K.scene.html(b), picto: b => P.K.picto.cards(b) };
+  const stageOf = (b, sheet) => app.querySelector(`[data-stage="${sheet.q.indexOf(b)}"]`);
   function selfCheck(b, root) {
     const a = P.screenAnswer(b), fig = SELF_FIG[b.k] ? SELF_FIG[b.k](b) : '', example = a.kid.length || a.extra;
     // 子どもに 見せる 例が ない ときは、ボタンを 出さず、おうちの方むけの 説明（あれば）を はじめから 見せる。
@@ -421,6 +437,26 @@
       root.onclick = e => { const t = e.target.closest('[data-r]'); if (!t) return; const r = Number(t.dataset.r), n = Number(t.dataset.n); st[r] = st[r] === n ? n - 1 : n; paint(); ch(); };
       return { ready: () => st.some(Boolean), correct: () => st.every((v, i) => v === b.rows[i][1]), solve: () => { b.rows.forEach((r, i) => st[i] = r[1]); paint(); } };
     },
+    // えの グラフ：たてに ならぶ ますを、下から ぬる。できた グラフは、つぎの 問題で 見られるように おはなしの カードへ うつす
+    picto(b, root, ch, sheet) {
+      const want = b.cols.map(c => b.cards.filter(x => x === c).length), st = want.map(() => 0), name = c => P.ICONS[c.slice(1, -1)][0];
+      root.innerHTML = P.K.picto.graph(b) + helpLine(HELP.picto);
+      const cells = [...root.querySelectorAll('.picto td')].map((td, i) => {
+        const c = i % b.cols.length, n = b.max - Math.floor(i / b.cols.length);
+        td.innerHTML = `<button type="button" class="cell-btn" data-c="${c}" data-n="${n}" aria-label="${name(b.cols[c])} ${n}"></button>`;
+        return { td, c, n };
+      });
+      const paint = () => cells.forEach(({ td, c, n }) => { td.classList.toggle('on', st[c] >= n); td.firstChild.setAttribute('aria-pressed', st[c] >= n); });
+      root.onclick = e => { const t = e.target.closest('[data-c]'); if (!t) return; const c = Number(t.dataset.c), n = Number(t.dataset.n); st[c] = st[c] === n ? n - 1 : n; paint(); ch(); };
+      paint();
+      return { ready: () => st.some(Boolean), correct: () => st.every((v, i) => v === want[i]), solve: () => { want.forEach((v, i) => st[i] = v); paint(); }, done: () => stageOf(b, sheet).insertAdjacentHTML('beforeend', P.K.picto.graph(b, want)) };
+    },
+    // ばらばらの 絵から、きまった かずだけ えらんで ○を つける。mark = [絵, かず, なまえ]。○は つぎの 問題でも のこる
+    scene(b, root, ch, sheet) {
+      const kinds = sceneKinds(b), [kind, count] = b.mark, { st, paint } = markScene(stageOf(b, sheet).querySelector('.scene'), kinds, ch);
+      root.innerHTML = helpLine(HELP.scene);
+      return { ready: () => st.size > 0, correct: () => st.size === count && [...st].every(i => kinds[i] === kind), solve: () => { st.clear(); kinds.forEach((k, i) => { if (k === kind && st.size < count) st.add(i); }); paint(); } };
+    },
     // ---- 入学準備編から ふやした 型 ----
     diff(b, root, ch) {
       const C = b.a[0].length, want = P.diffCells(b).map(([r, c]) => r * C + c), st = new Set();
@@ -510,8 +546,8 @@
       root.innerHTML = P.K.trace.html(b);
       // おてほんと、あいた ますを、それぞれ ひとまとまりに する（せまい 画面では、あいた ますが つぎの だんに おりる）
       root.querySelectorAll('.trow').forEach(row => {
-        const all = el('span', 'tgs');
-        ['.tc.g', '.tc:not(.g)'].forEach(sel => { const cells = [...row.querySelectorAll(sel)]; if (cells.length) { const g = el('span', 'tg'); g.append(...cells); all.append(g); } });
+        const all = el('span', 'trace-set');
+        ['.tc.g', '.tc:not(.g)'].forEach(sel => { const cells = [...row.querySelectorAll(sel)]; if (cells.length) { const g = el('span', 'trace-part'); g.append(...cells); all.append(g); } });
         row.append(all);
       });
       sketchPad(root, root.firstElementChild, HELP.trace);
@@ -704,11 +740,13 @@
       <div class="ot-play-grid sheet-play"><section class="ot-story-page ot-sheet" aria-label="おはなし"><h1 class="sheet-title">${rb(s.t)}</h1>
       ${OTVoice.buttonHTML('sheet-listen', 'おはなしを きく')}
       ${lines.map((l, i) => `<p class="ot-story-body${s.letter && i === last ? ' letter-from' : ''}" data-line="${i}">${rb(l)}</p>`).join('')}
-      ${figs.map((b, i) => `<div class="fig-scroll" data-fig="${i}">${(P.K[b.k] || P.K.text).html(b)}</div>`).join('')}</section>
+      ${figs.map((b, i) => `<div class="fig-scroll" data-fig="${i}">${(P.K[b.k] || P.K.text).html(b)}</div>`).join('')}
+      ${steps.filter(b => STAGE[b.k]).map(b => `<div class="fig-scroll" data-stage="${s.q.indexOf(b)}">${STAGE[b.k](b)}</div>`).join('')}</section>
       <section class="solve ot-notebook-card ot-sheet" aria-label="もんだい"></section></div>`, '.sheet-title');
     app.querySelector('#quit').onclick = () => go([['issue', issue.id]]);
     softBreaks(app.querySelector('.ot-story-page'));
     app.querySelectorAll('.scene').forEach(fitScene);
+    figs.forEach((b, i) => { if (b.k === 'scene') markScene(app.querySelector(`[data-fig="${i}"] .scene`), sceneKinds(b)); });
     const story = OTVoice.scope(app.querySelector('.ot-story-page'), S.story(s), app.querySelector('#sheet-listen'));
     const solve = app.querySelector('.solve');
 
@@ -758,6 +796,7 @@
     }
     function next() {
       OTVoice.stop();
+      if (widget.done) widget.done();
       if (++pos < steps.length) return step();
       rec = load();
       const key = sid(issue, index);

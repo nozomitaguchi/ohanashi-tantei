@@ -3,10 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const P = require('../worksheets/render.js');
 vm.runInThisContext(fs.readFileSync('worksheets/extra.js', 'utf8'), { filename: 'extra.js' });
+const S = require('../speech.js');
 for (const f of fs.readdirSync('worksheets').filter(f => /^((pre-)?\d{4}-\d{2}|drill-\d+)\.js$/.test(f)).sort()) vm.runInThisContext(fs.readFileSync('worksheets/' + f, 'utf8'), { filename: f });
 // アプリの文章題から作る本（books.js）は、questions.js と learning.js の内容を使う。
 vm.runInThisContext(['questions.js', 'learning.js', 'worksheets/books.js'].map(f => fs.readFileSync(f, 'utf8')).join('\n'), { filename: 'books' });
 const KANJI = /[一-龯]/;
+const NAMES = [...new Set(Object.values(P.ICONS).map(i => i[0]))].filter(n => n.length > 1);
 const stripRuby = s => String(s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '');
 // 紙に のる 字数（ふりがなは 数えない）
 const countText = s => String(s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1').replace(/\s/g, '').length;
@@ -112,6 +114,7 @@ for (const issue of P.ISSUES) {
       const iconOK = v => v === '' || P.ICONS[v];
       if (b.k === 'grid') assert.ok(b.g.flat().every(v => iconOK(v) || !KANJI.test(stripRuby(v))), where);
       if (b.k === 'scene') assert.ok(b.items.every(([k, n]) => P.ICONS[k] && n >= 1) && b.items.reduce((a, i) => a + i[1], 0) <= 24, where);
+      if (b.k === 'scene' && b.p) assert.ok(b.mark && b.mark[2] && b.items.some(([k, n]) => k === b.mark[0] && n >= b.mark[1]), where + ' ○を つける 絵と かず（mark）');
       if (b.k === 'diff') {
         assert.ok(b.a.length === b.b.length && b.a.every((r, i) => r.length === b.b[i].length) && b.a.flat().concat(b.b.flat()).every(iconOK), where);
         const n = P.diffCells(b).length, said = (P.plain(b.p).match(/(\d+)つ/) || [])[1];
@@ -177,6 +180,8 @@ for (const issue of P.ISSUES) {
       if (b.k === 'frames') assert.ok(b.items.every(i => i.n >= 0 && i.n <= 10), where);
       if (b.k === 'zu') assert.ok(b.w > 0 && b.h > 0 && b.svg && b.label && !/[<>"]/.test(b.label), where);
       if (b.k === 'clocks' && b.hours) assert.ok(b.items.every(t => t[1] === 0), where + ' なんじ だけの とけいは、ながい はりが 12');
+      // 画面で 答え合わせを しない 問題（こえや 紙で 答える）は、紙に ある 絵や ひょうを 画面にも 出す（play.js の SELF_FIG）。出しかたの ない 型だと、絵を 見ないで 答える ことに なる
+      if (b.p && !issue.autoRuby && S.modeOf(b, s) === 'self') assert.ok(S.SELF_BODY.has(b.k), `${where} 画面に 絵が 出ない 型`);
       // 画面（play.js）で 見せる こたえ：子どもが 読む 行には、ふりがなのない漢字も 記法の のこりも 出さない。
       // 手で 書いた 解答例・説明（a・n・note・○×の 3つめ）は、ふりがなを 書けば 子どもむけに、書かなければ「おうちの方へ」に 分かれる（render.js の screenAnswer）。
       // （文章題50の 本は 画面では とかないので、しらべない。）
@@ -194,6 +199,8 @@ for (const issue of P.ISSUES) {
       }
     }
     assert.ok(P.answersOf(s).some(a => a.lines.length || a.extra), at + ' 解答');
+    // 絵と なまえを ならべた こたえ（{mikan} みかん）が、ガイドで「みかん みかん」に ならない こと
+    for (const l of P.answersOf(s).flatMap(a => a.lines)) assert.ok(!NAMES.some(n => l.includes(n + n) || l.includes(n + ' ' + n)), `${at} 解答に 同じ なまえが 2回: ${l}`);
     // 声かけ：ほうこく（report）と きょうの ひとこと（ask）は 2つで ひと組。おうちの方むけの文には 記法を使わない。
     if (s.report || s.ask) {
       talks++;

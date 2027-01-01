@@ -164,6 +164,8 @@
     maze: 'スタートから、となりの ますを じゅんに おそう。とおった ますを おすと、そこまで もどるよ。',
     bingo: b => `こたえが ${b.target}に なる ますを ぜんぶ おそう。`,
     bars: 'かずの ぶんだけ、ひだりから ますを おそう。',
+    picto: 'かずの ぶんだけ、したから ますを おそう。',
+    scene: 'えを おすと、○が つくよ。もう いちど おすと、きえるよ。',
     diff: 'みぎの えで、ちがう ところを おそう。',
     paint: '○を おすと、いろが つくよ。もう いちど おすと、きえるよ。',
     dots: b => b.step ? `${b.step}から ${b.step}とびで、じゅんばんに てんを おそう。` : '1から じゅんばんに、てんを おそう。',
@@ -252,12 +254,13 @@
   const SELF_BODY = new Set(['ans', 'fill', 'table', 'pattern', 'sort', 'write']);
   // どう 答える 問題か：'self'（こえや 紙で 答えて、れいと くらべる）| 'free'（じぶんで ならべる もよう）| ''（その場で 答え合わせ）
   const isNum = v => /^\d+$/.test(String(v));
-  const PLAYABLE = new Set(['calc', 'ans', 'table', 'fill', 'hidden', 'chart', 'clocks', 'pattern', 'ox', 'order', 'pick', 'match', 'logic', 'rooms', 'maze', 'bingo', 'bars', 'diff', 'walk', 'paint', 'dots', 'road', 'trace', 'draw', 'sort', 'combo', 'amida', 'chain', 'spell', 'bond', 'search', 'nuri', 'copy']);
+  const PLAYABLE = new Set(['calc', 'ans', 'table', 'fill', 'hidden', 'chart', 'clocks', 'pattern', 'ox', 'order', 'pick', 'match', 'logic', 'rooms', 'maze', 'bingo', 'bars', 'diff', 'walk', 'paint', 'dots', 'road', 'trace', 'draw', 'sort', 'combo', 'amida', 'chain', 'spell', 'bond', 'search', 'nuri', 'copy', 'picto', 'scene']);
   const freeSymbols = (b, sheet) => b.opts || [...new Set(sheet.q.filter(x => x.k === 'pattern' && !x.free).flatMap(x => x.seq).filter(v => v !== '' && !isNum(v)))];
   function modeOf(b, sheet) {
     if (!PLAYABLE.has(b.k)) return 'self';
     if (b.k === 'ans') return (b.rows || [b]).every(r => isNum(r.a)) ? '' : 'self';
     if (b.k === 'table') return b.rows.flat().every(c => !c || typeof c !== 'object' || isNum(c.a)) ? '' : 'self';
+    if (b.k === 'scene') return b.mark ? '' : 'self';
     if (b.k === 'fill' && b.syms) return '';
     if (b.k === 'fill') { const a = b.items.flatMap(i => String(i[1]).split('、')); return a.every(isNum) && a.length === b.items.map(i => i[0]).join('').split('__').length - 1 ? '' : 'self'; }
     if (b.k === 'pattern' && b.free) return freeSymbols(b, sheet).length < 2 ? 'self' : 'free';
@@ -336,7 +339,7 @@
   const sheetDialog = (b, ok, why) => [seg(ok ? TITLE.ok : TITLE.again, 'h2'), ...(ok ? answer(b, '.sheet-answer') : [seg(why, '.retry-why')])];
   const sheetReport = (sheet, n) => [seg(sheet.t, 'h1'), seg(LEAD.report, '.page-lead'), seg('ほうこくタイム', '.report-label'), seg(P.talkOf(sheet, n).report, '.report-mission')];
 
-  const API = { kanaNumber, counted, numbersToKana, mark, fromHTML, spoken, kana, device, key, letterName, seg, said, numbered, HELP, helpOf, PROMPT, SELF, selfNote, storyLines, story, question, answer, modeOf, freeSymbols, ASK, WORD_HELP, TITLE, wordStory, wordStep, wordFeedback, wordDialog, WORD_REPORT, wordReport, READ_ALOUD, LEAD, HOME, listPage, homePage, RETRY, comboWhy, sheetDialog, sheetReport };
+  const API = { kanaNumber, counted, numbersToKana, mark, fromHTML, spoken, kana, device, key, letterName, seg, said, numbered, HELP, helpOf, PROMPT, SELF, selfNote, storyLines, story, question, answer, modeOf, SELF_BODY, freeSymbols, ASK, WORD_HELP, TITLE, wordStory, wordStep, wordFeedback, wordDialog, WORD_REPORT, wordReport, READ_ALOUD, LEAD, HOME, listPage, homePage, RETRY, comboWhy, sheetDialog, sheetReport };
   root.OTSpeech = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

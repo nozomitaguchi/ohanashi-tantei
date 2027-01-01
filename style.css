@@ -143,6 +143,8 @@ html{touch-action:manipulation}
 .widget{font-size:1.05rem;line-height:2}
 .widget .calc .ln.grow,.widget .calc .lab:has(+ .ln.grow){display:none}
 .widget .calc,.widget .ansrow{margin:6px 0}
+/* わくの ある こたえの らん：ことばと わくの まん中を そろえ、上と 下の わくが くっつかない ように */
+.widget .calc:has(.fld),.widget .ansrow:has(.fld),.widget .ansrow:has(.fld) .ai{align-items:center}.widget .ansrow:has(.fld){row-gap:10px}.widget .ansrow:has(.fld) .sep{align-self:center}
 .fld{min-width:64px;min-height:46px;padding:0 10px;border:2px solid var(--ot-border-strong);border-radius:10px;background:#fff;font:700 1.25rem/1 var(--ot-font-display);color:var(--ot-ink);cursor:pointer;vertical-align:middle}
 .fld.is-active{border-color:var(--ot-ochre);background:var(--ot-ochre-soft)}
 .fld.is-filled{border-color:var(--ot-ink)}
@@ -155,10 +157,15 @@ html{touch-action:manipulation}
 .widget table.pat td .fld.is-active,.widget table.chart td .fld.is-active{box-shadow:inset 0 0 0 3px var(--ot-ochre)}
 .widget table.chart{width:100%;max-width:500px;table-layout:fixed}
 .widget table.chart td{width:auto;height:40px;font-size:clamp(.8rem,3.6vw,1.05rem)}
-.widget .bl i{width:auto}
+.widget .bl i,.widget .fill.syms .bl i{width:auto}.widget .bl:not(:has(.fld)) i{width:3.6em}
 .widget .bl{white-space:nowrap}
-.widget .bl:has(.fld){font-size:0}.widget .bl .fld{font-size:1.25rem}   /* わくが かっこの かわりに なる */
+.widget .bl:has(.fld){display:inline-block;vertical-align:middle;font-size:0}.widget .bl .fld{font-size:1.25rem}.widget .bl .fld.sym{font-size:1.4rem}   /* わくが かっこの かわりに なる */
+.widget .fill li+li,.widget .hid li+li{margin-top:10px}   /* 上と 下の わくが くっつかない ように */
 /* 画面の ひょう：ことばの とちゅうで 1字ずつに 分かれない ように し、はばに あわせて つめる */
+/* えの ならびは、とちゅうで おれない ように はばに あわせて 小さく する（2こずつ かこむ ときに こまらない ように） */
+.ot-sheet .pics>div{gap:10px}.ot-sheet .pics>div>span{display:flex;flex:1 1 0;min-width:0}.ot-sheet .pics>div .ic{flex:0 1 1.9em;min-width:0;margin-right:3px}.ot-sheet .pics.line{gap:8px}.ot-sheet .pics.line span{flex:none;white-space:nowrap}.ot-sheet .pics.line .ic{flex:0 1 1.9em;min-width:0;margin:0 2px}
+@media(max-width:480px){.ot-sheet .pics>div{flex-wrap:wrap}.ot-sheet .pics>div>b{flex:1 0 100%;margin-bottom:-6px}}
+.ot-sheet .strips th,.ot-sheet .calwrap b{white-space:nowrap}.ot-sheet table.strips{width:100%;max-width:calc(var(--n,12)*36px + 90px)}.ot-sheet table.strips th{padding-right:10px;width:1%}.ot-sheet table.strips td{width:auto}.ot-sheet .calwrap{gap:10px}
 .ot-sheet table.tb{max-width:100%}
 .ot-sheet table.tb th,.ot-sheet table.tb td{overflow-wrap:normal;padding:0 10px}
 .ot-sheet table.tb.narrow th,.ot-sheet table.tb.narrow td{white-space:normal;padding:0 4px}
@@ -172,9 +179,10 @@ html{touch-action:manipulation}
 .ox-list{display:flex;flex-direction:column;gap:8px}
 .ox-row{display:flex;gap:12px;align-items:center;line-height:1.8}
 .link-btn{background:none;border:0;padding:0 6px;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:40px}
-.match-play{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
-.match-play>div{display:flex;flex-direction:column;gap:8px}
-.match-play .ot-choice-btn b{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;margin-right:8px;border-radius:50%;background:var(--ot-slate-soft);color:#2F4F7D;font-size:.85rem}
+.match-play{display:grid;grid-template-columns:minmax(0,auto) minmax(0,auto);grid-auto-flow:dense;gap:8px 16px}   /* ひだりと みぎの おなじ だんは、たかさを そろえる */
+.match-play>div{display:contents}.match-play [data-l]{grid-column:1}.match-play [data-r]{grid-column:2}
+.match-play .ot-choice-btn{position:relative;padding-left:43px;padding-right:12px}   /* 2行に なった ときも、ことばの はじまりを そろえる */
+.match-play .ot-choice-btn b{position:absolute;left:11px;top:50%;transform:translateY(-50%);display:grid;place-items:center;min-width:1.7em;height:1.7em;border-radius:50%;background:var(--ot-slate-soft);color:#2F4F7D;font-size:.85rem}
 .match-play .ot-choice-btn b:empty{background:none;border:1.5px dashed var(--ot-border-strong)}
 .logic-play{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .logic-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -257,7 +265,8 @@ html{touch-action:manipulation}
 .self-answer table.rooms td,.sheet-answer table.rooms td{width:84px;height:44px;font-size:.85rem}
 .ot-result-card .parent-tip{max-width:34rem;margin:12px auto 0}.ot-result-card .parent-tip li{margin-bottom:4px;line-height:1.8;font-family:var(--ot-font-body)}
 @media(max-width:600px){.match-play{gap:8px 10px}.num-pad{grid-template-columns:repeat(4,1fr)}.sheet-list{grid-template-columns:1fr}
-  .logic-row .lab{flex-basis:100%;min-width:0}.logic-row .ot-choice-btn{flex:1 1 auto;padding:6px 10px;text-align:center}
+  .logic-row .lab{flex-basis:100%;min-width:0}.logic-row .ot-choice-btn{flex:1 1 auto;padding:6px 10px;text-align:center}}
+@media(max-width:600px),(max-width:900px) and (max-height:480px){
   .ot-sheet table.tb.narrow{font-size:.82rem}.ot-sheet table.tb.narrow th,.ot-sheet table.tb.narrow td{padding:0 3px}
   .widget table.tb td.blank{white-space:normal;padding:4px 3px}.widget table.tb td.blank .u{display:block;line-height:1.3}}
 
@@ -268,7 +277,7 @@ html{touch-action:manipulation}
 
 /* ---------- 入学準備編から ふやした 型（画面で とく） ---------- */
 .cell-btn { all: unset; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; cursor: pointer; box-sizing: border-box; }
-.cell-btn:focus-visible, .pdot:focus-visible, .chain.play .cb:focus-visible { outline: 3px solid var(--ot-vermilion, #D95D39); outline-offset: 2px; }
+.cell-btn:focus-visible, .pdot:focus-visible, .chain.play .cb:focus-visible, .scene > span:focus-visible { outline: 3px solid var(--ot-vermilion, #D95D39); outline-offset: 2px; }
 .ot-sheet .diff { flex-wrap: wrap; gap: 14px; }
 .ot-sheet .igrid td { width: 52px; height: 52px; } .ot-sheet .igrid .ic { width: 38px; height: 38px; }
 .ot-sheet .walk { flex-direction: column; align-items: flex-start; gap: 14px; }
@@ -298,8 +307,11 @@ html{touch-action:manipulation}
 .chain.play .cb { border: 2px dashed var(--ot-ink, #1E2430); border-radius: 12px; background: #fff; cursor: pointer; }
 .chain.play .cb.is-active { background: #FFF6DC; border-style: solid; }
 .ot-sheet .chain .ic { width: 32px; height: 32px; }
-.ot-sheet .scene .ic { width: var(--ic, 40px); height: var(--ic, 40px); }
-.ot-sheet .tgs { display: inline-flex; flex-wrap: wrap; gap: 6px 4px; } .ot-sheet .tg { display: inline-flex; gap: 4px; }
+.ot-sheet .scene .ic { width: var(--ic, 40px); height: var(--ic, 40px); } .ot-sheet .scene > [role=button] { cursor: pointer; touch-action: manipulation; } .ot-sheet .scene > [aria-pressed=true]::after { content: ''; position: absolute; inset: -4px; border: 3px solid var(--ot-vermilion, #D95D39); border-radius: 50%; }
+/* えの グラフ：もんだいの カードでは おして ぬれる 大きさに、おはなしの カードに うつした あとは 小さく */
+.ot-sheet table.picto { width: 100%; max-width: 420px; margin-top: 12px; table-layout: fixed; } .ot-sheet table.picto th:first-child { width: 26px; padding: 0 6px 0 0; } .ot-sheet table.picto td { width: auto; height: 20px; padding: 0; } .ot-sheet .widget table.picto td { height: 40px; }
+.ot-sheet table.picto td.on { background: var(--ot-ochre-soft); box-shadow: inset 0 0 0 3px var(--ot-ochre); }
+.trace-set { display: inline-flex; flex-wrap: wrap; gap: 6px 4px; } .trace-part { display: inline-flex; gap: 4px; }
 .ot-sheet .tc { width: 54px; height: 54px; font-size: 38px; } .ot-sheet .trow.yo { padding-top: 20px; } .ot-sheet .tc i { top: -20px; font-size: 14px; }
 .ot-sheet .tlines svg { height: 64px; }
 .ot-sheet .match .mi .ic, .match-play .ic { width: 44px; height: 44px; vertical-align: middle; }
@@ -321,9 +333,11 @@ html{touch-action:manipulation}
 .ot-sheet .find .fw { flex-direction: row; flex-wrap: wrap; gap: 6px 14px; } .ot-sheet .find .fw .ic { width: 44px; height: 44px; }
 .ot-sheet .track { max-width: 560px; padding-right: 2px; } .ot-sheet .track span { height: 58px; padding-bottom: 5px; font-size: 1.05rem; } .ot-sheet .track .ic { width: 30px; height: 30px; }
 .ot-sheet .frames { gap: 12px 28px; } .ot-sheet .tf { grid-template-columns: repeat(5, 32px); } .ot-sheet .tf i { width: 32px; height: 32px; } .ot-sheet .tf i.f::before { width: 23px; height: 23px; }
-.ot-sheet .copy { flex-wrap: wrap; gap: 8px 14px; } .ot-sheet .copy svg { width: min(44vw, 230px); } .ot-sheet .copy .to svg { touch-action: none; cursor: pointer; border-color: var(--ot-slate); }
+/* おてほんと かく ところは、よこに ならべる（たてだと、おてほんを 見ながら かけない）。はばの せまい スマホだけ たてに ならべる */
+.ot-sheet .copy { gap: 8px 10px; } .ot-sheet .copy figure { flex: 0 1 240px; min-width: 0; } .ot-sheet .copy svg { width: 100%; height: auto; }
+@media(max-width:600px){ .ot-sheet .copy { flex-wrap: wrap; } .ot-sheet .copy figure { flex: 0 0 240px; max-width: 100%; } } .ot-sheet .copy .to svg { touch-action: none; cursor: pointer; border-color: var(--ot-slate); }
 .copy circle.on { fill: #D95D39; r: 3.6px; } .copy .to line { stroke: #D95D39; } .copy .pull { display: none; stroke-dasharray: 3 3; } .copy .pull.on { display: inline; }
-.ot-sheet .cubes { gap: 12px 34px; } .ot-sheet .cubes svg { width: calc(var(--w) * 2.9px); }
+.ot-sheet .cubes { gap: 12px clamp(8px, 4%, 34px); } .ot-sheet .cubes:not(:has(figure:nth-child(4))) { flex-wrap: nowrap; } .ot-sheet .cubes figure { flex: 0 1 auto; min-width: 0; } .ot-sheet .cubes svg { width: calc(var(--w) * 2.9px); max-width: 100%; height: auto; }
 .ot-sheet .zu svg { width: min(100%, 460px) !important; margin: 0; }
 .ot-sheet .nuri td { width: clamp(36px, 10.5vw, 54px); height: clamp(36px, 10.5vw, 54px); } .ot-sheet .nuri.many td { width: clamp(32px, 9vw, 46px); height: clamp(32px, 9vw, 46px); } /* 10ますの 表は、はばに あわせて ますを ちぢめる（いつも ま四角） */
 .ot-sheet .nuri.ten:has(.cell-btn) { table-layout: fixed; width: 100%; max-width: 500px; } .ot-sheet .nuri.ten tr > :first-child { width: 34px; } .ot-sheet .nuri.ten td { width: auto; height: auto; } .ot-sheet .nuri.ten .cell-btn { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 1; }

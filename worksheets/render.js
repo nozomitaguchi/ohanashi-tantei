@@ -171,8 +171,15 @@
       .replace(/__/g, BLANK).replace(/\n/g, '<br>')
       .replace(/\u0001/g, '<span class="nb">').replace(/\u0002/g, '</span>');
   }
+  // 文字だけに する（解答ガイドの こたえ・ラベル）。絵は なまえに なおす。さいころは めの 数も 書く。
+  // 「{mikan}みかん」「{mikan} みかん」のように 絵の あとに なまえが ある ときは なまえを 1つに し、同じ 絵が ならぶ ときは「いちご×3」に まとめる。
   const plain = s => String(s == null ? '' : s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1')
-    .replace(ICON_RE, (m, k, v) => ICONS[k] ? (v === 'l' ? '大きい ' : v === 's' ? '小さい ' : '') + ICONS[k][0] + (v === 'k' ? 'の かげ' : '') : m).replace(/__/g, '（　）');
+    .replace(/((\{(\w+)(?::([ksl]))?\})\2*)([ 　]?)/g, (m, run, one, k, v, gap, at, all) => {
+      if (!ICONS[k]) return m;
+      const n = run.length / one.length, dice = /^sai(\d)$/.exec(k);
+      if (n === 1 && !v && all.startsWith(ICONS[k][0], at + m.length)) return '';
+      return (v === 'l' ? '大きい ' : v === 's' ? '小さい ' : '') + ICONS[k][0] + (dice ? 'の ' + dice[1] : '') + (v === 'k' ? 'の かげ' : '') + (n > 1 ? '×' + n : '') + gap;
+    }).replace(/__/g, '（　）');
   const arr = v => v == null ? [] : Array.isArray(v) ? v : [v];
   const notes = b => typeof b.n === 'number' ? [] : arr(b.n);   // 答えに そえる 一言（copy の n は てんの 数なので、出さない）
   const CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
@@ -531,8 +538,11 @@
       html: b => `<table class="bars"><tbody>${b.rows.map(r => `<tr><th>${rb(r[0])}</th>${Array.from({ length: b.cells }, (_, i) => `<td>${i + 1}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
       answer: b => [b.rows.map(r => `${plain(r[0])}：${r[1]}マス`).join('、') + ' を ぬる']
     },
+    // えの グラフ。on = ぬった ますの 数（画面で、できた グラフを 見せる ときだけ）
     picto: {
-      html: b => `<div class="bank cards">${b.cards.map(x => `<span>${rb(x)}</span>`).join('')}</div><table class="picto"><tbody>${Array.from({ length: b.max }, (_, i) => `<tr><th>${b.max - i}</th>${b.cols.map(() => '<td></td>').join('')}</tr>`).join('')}<tr><th></th>${b.cols.map(c => `<th class="cl">${rb(c)}</th>`).join('')}</tr></tbody></table>`,
+      cards: b => `<div class="bank cards">${b.cards.map(x => `<span>${rb(x)}</span>`).join('')}</div>`,
+      graph: (b, on) => `<table class="picto"><tbody>${Array.from({ length: b.max }, (_, i) => `<tr><th>${b.max - i}</th>${b.cols.map((_, c) => on && on[c] >= b.max - i ? '<td class="on"></td>' : '<td></td>').join('')}</tr>`).join('')}<tr><th></th>${b.cols.map(c => `<th class="cl">${rb(c)}</th>`).join('')}</tr></tbody></table>`,
+      html: b => K.picto.cards(b) + K.picto.graph(b),
       answer: b => [b.cols.map(c => `${plain(c)} ${count(b.cards, c)}`).join('／')]
     },
     hidden: {
@@ -758,7 +768,7 @@
       kid.push(`ぴったりの かいかたは、ぜんぶで ${all.length}とおり。${all.length > n ? `ちがう ${n}とおりが できたら いいよ。` : ''}`,
         ...all.map(c => '・' + c.map(([i, k]) => nb(rb(b.items[i][0]) + (k > 1 ? ` ${k}つ` : ''))).join(' と ') + nb('（' + c.map(([i, k]) => Array(k).fill(b.items[i][1]).join('＋')).join('＋') + '＝' + b.total + '）')));
     },
-    scene: (b, kid) => kid.push('えの かず：' + b.items.map(([k, n]) => nb(`${ICONS[k][0]} ${n}`)).join('／')),
+    scene: (b, kid) => kid.push(b.mark ? nb(`${b.mark[2]} ${b.mark[1]}こ`) : 'えの かず：' + b.items.map(([k, n]) => nb(`${ICONS[k][0]} ${n}`)).join('／')),
     diff: (b, kid) => kid.push(`ちがう ところは ${diffCells(b).length}こ。`),
     walk: (b, kid) => { const e = walkEnd(b); kid.push(cellName(b.g[e[0]][e[1]]) + 'に つくよ。'); },
     paint: (b, kid) => (b.rows || [b]).forEach(r => kid.push((r.l ? rb(r.l) + '：' : '') + (r.a ? `ひだりから ${r.a.map(i => i + 1).join('・')}ばんめを ぬる` : `${r.count}こ ぬる（どこを ぬっても いいよ）`))),

@@ -94,9 +94,26 @@ function kanaRuby(v, key) {
   return v;
 }
 
+// 7月から 12月の「おまけ」の むずかしさ（その月の 本文で ならう ところまで）。
+// maze = [きまり, はじめの数]、hidden = 2つの 数と ずらす数を きめる ところ、seq = [きまり, はじめの数の 下, 上]、
+// rooms = [かい, よこ, 人数]（3階だては「がい・かい」の 読みが まざるので 使わない）、
+// bingo = [こたえの 下, 上, つかう しき（おもに）, つかう しき（ときどき）]、list = のせる 順。kana = カタカナに ふりがなを つける。
+const within10 = (x, op, y) => op === '+' ? x + y <= 10 : x <= 10;
+const noCarry = (x, op, y) => op === '+' ? x % 10 + y < 10 || x + y === 10 : x === 10 || x % 10 >= y;
+const carry = (x, op, y) => op === '+' && x < 10 && x + y > 10;
+const borrow = (x, op, y) => op === '-' && x > 10 && x < 19 && x % 10 < y;
+const LEVELS = {
+  C: { maze: [-1, 20], hidden: (a, b, x) => a + b <= 10 && a + x <= 10 && a > b && a > 3, rooms: [2, 3, 5], bingo: [6, 10, within10, within10], list: ['maze', 'hidden', 'table', 'rooms', 'bingo'], kana: true, aim: '10までの たし算・ひき算' },
+  D: { maze: [2, 2], seq: [[1, 8, 12], [2, 1, 5], [-1, 17, 20], [5, 0, 5], [-2, 18, 20]], rooms: [2, 4, 6], bingo: [11, 16, noCarry, noCarry], list: ['maze', 'seq', 'table', 'rooms', 'bingo'], kana: true, aim: '20までの たし算・ひき算（くり上がりなし）' },
+  E: { maze: [5, 0], hidden: (a, b, x) => a > 10 && b < 6 && b > 1 && a % 10 + x < 10 && a % 10 + b < 10 && a % 10 >= b, rooms: [4, 2, 6], bingo: [12, 18, noCarry, noCarry], list: ['maze', 'hidden', 'table', 'rooms', 'bingo'], kana: true, aim: '20までの たし算・ひき算（くり上がりなし）' },
+  F: { maze: [-2, 30], seq: [[2, 10, 14], [5, 5, 15], [-2, 26, 30], [-1, 28, 32], [10, 0, 0]], rooms: [2, 4, 7], bingo: [11, 15, carry, noCarry], list: ['maze', 'seq', 'table', 'rooms', 'bingo'], kana: true, aim: 'くり上がりの たし算' },
+  G: { maze: [10, 0], hidden: (a, b, x) => a > 10 && a < 15 && b > 5 && a % 10 < b && a + x <= 20 && a + b <= 20, rooms: [4, 2, 7], bingo: [5, 9, borrow, noCarry], list: ['maze', 'hidden', 'table', 'rooms', 'bingo'], aim: 'くり下がりの ひき算' },
+  H: { maze: [3, 0], seq: [[10, 0, 20], [5, 20, 35], [-5, 50, 60], [-10, 80, 100], [3, 0, 6], [-2, 36, 40]], rooms: [4, 3, 8], bingo: [6, 13, (x, op, y) => carry(x, op, y) || borrow(x, op, y), noCarry], list: ['maze', 'seq', 'table', 'rooms', 'bingo'], aim: 'くり上がり・くり下がりの計算' }
+};
+
 function build(vol, level) {
   let seed = 9000 + vol * 7919;
-  const easy = level === 'A', mid = level === 'B';   // A: 4〜5月（10までの数）、B: 6〜7月（10までの たし算・ひき算）
+  const easy = level === 'A', mid = level === 'B', L = LEVELS[level];   // A: 4〜5月（10までの数）、B: 6月（10までの たし算・ひき算）、C〜H: 7〜12月
   const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
   const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const pick = a => a[Math.floor(rnd() * a.length)];
@@ -128,7 +145,7 @@ function build(vol, level) {
     }
     throw new Error(`maze ${n} ${start} ${step} ${len}`);
   }
-  const MAZES = easy ? [[1, 1, 3, 5, 4, 7], [1, 1, 4, 7, 5, 9], [-1, 10, 3, 5, 4, 7], [2, 0, 3, 5, 4, 7]] : mid ? [[1, 3, 4, 7, 5, 11], [2, 0, 4, 7, 5, 9], [-1, 12, 4, 7, 5, 11], [-2, 20, 4, 7, 5, 9]] : [[2, 0, 4, 7, 5, 11], [5, 0, 4, 7, 5, 13], [3, 0, 4, 7, 5, 11], [-2, 30, 4, 7, 5, 13], [10, 0, 4, 7, 5, 11], [-5, 60, 4, 7, 5, 13], [4, 0, 4, 7, 6, 15], [-3, 60, 4, 7, 6, 17], [2, 1, 5, 9, 6, 19], [-10, 100, 4, 7, 5, 11]];
+  const MAZES = L ? [[L.maze[0], L.maze[1], 4, 7, 5, 11]] : easy ? [[1, 1, 3, 5, 4, 7], [1, 1, 4, 7, 5, 9], [-1, 10, 3, 5, 4, 7], [2, 0, 3, 5, 4, 7]] : mid ? [[1, 3, 4, 7, 5, 11], [2, 0, 4, 7, 5, 9], [-1, 12, 4, 7, 5, 11], [-2, 20, 4, 7, 5, 9]] : [[2, 0, 4, 7, 5, 11], [5, 0, 4, 7, 5, 13], [3, 0, 4, 7, 5, 11], [-2, 30, 4, 7, 5, 13], [10, 0, 4, 7, 5, 11], [-5, 60, 4, 7, 5, 13], [4, 0, 4, 7, 6, 15], [-3, 60, 4, 7, 6, 17], [2, 1, 5, 9, 6, 19], [-10, 100, 4, 7, 5, 11]];
   const mazeSheets = shuffle(MAZES).map(([step, start, n1, len1, n2, len2], i) => {
     const s2 = step < 0 ? Math.max(start, -step * (len2 - 1)) : start, word = `${Math.abs(step)}ずつ ${step > 0 ? 'ふえる' : 'へる'}`;
     return { t: `かずの めいきゅう ${i + 1}`, aim: `算数：${Math.abs(step)}ずつ${step > 0 ? 'ふえる' : 'へる'}数`, lead: `「${word}」きまりの めいろです。\n` + MAZE_LEAD,
@@ -138,7 +155,8 @@ function build(vol, level) {
 
   /* ---- かくれた すうじ ---- */
   function hidden(names) {
-    const [A, B] = names, a = mid ? int(3, 6) : int(5, 15), b = mid ? int(1, 4) : int(3, 9), x = mid ? int(1, 3) : int(2, 8), n = k => P.ICONS[k][0];
+    const [A, B] = names; let a = mid ? int(3, 6) : int(5, 15), b = mid ? int(1, 4) : int(3, 9), x = mid ? int(1, 3) : int(2, 8); const n = k => P.ICONS[k][0];
+    if (L) while (!(L.hidden || (() => true))(a, b, x)) { a = int(2, 19); b = int(1, 9); x = int(1, 9); }
     const first = rnd() < .5 ? [`{${A}} ＋ ${x} ＝ ${a + x} なら、{${A}} ＝ __ です。`, `${A}+${x}==${a + x}`] : [`${a + x} − {${A}} ＝ ${x} なら、{${A}} ＝ __ です。`, `${a + x}-${A}==${x}`];
     const dbl = rnd() < .5;
     const second = dbl ? [`{${B}} ＋ {${B}} ＝ ${b * 2} なので、{${B}} ＝ __ です。`, `${B}+${B}==${b * 2}`] : [`{${A}} ＋ {${B}} ＝ ${a + b} なので、{${B}} ＝ __ です。`, `${A}+${B}==${a + b}`];
@@ -187,7 +205,7 @@ function build(vol, level) {
       if (hints.filter(h => h.at).length <= 2 && P.solveRooms(b).length === 1) return b;
     }
   }
-  const roomSheets = [[2, 3, 5], [2, 3, 5], [3, 3, 6], [3, 3, 7], [3, 3, 7], [3, 3, 8]].map(([f, c, n], i) => ({ t: `へやの なぞ ${i + 1}`, aim: '論理：上下左右の ことばで ばしょを きめる',
+  const roomSheets = (L ? [L.rooms] : [[2, 3, 5], [2, 3, 5], [3, 3, 6], [3, 3, 7], [3, 3, 7], [3, 3, 8]]).map(([f, c, n], i) => ({ t: `へやの なぞ ${i + 1}`, aim: '論理：上下左右の ことばで ばしょを きめる',
     lead: `${f}かいだての アパートに、${n}[人|にん]の ともだちが すんで います。\nヒントを よんで、だれが どの へやに いるか、なまえを かこう！\n1つの へやに ひとりです。だれも いない へやには ×を かこう。`, q: [rooms(f, c, n)],
     tip: ['へやがはっきり分かるヒントから書きはじめ、分かった名前を手がかりに次のへやを見つけます。', '右・左は、紙を見ている人から見た向きです。最後に、全部のヒントに合っているか確かめてください。'], ...talk('rooms', i) }));
 
@@ -204,10 +222,11 @@ function build(vol, level) {
   });
 
   /* ---- けいさん ビンゴ ---- */
-  function exprFor(v) { for (;;) { if (mid) { if (rnd() < .5 && v >= 2) { const a = int(1, v - 1); return `${a}+${v - a}`; } const t = int(1, 10 - v); if (v + t <= 10 && t >= 1) return `${v + t}-${t}`; continue; } if (rnd() < .5) { const a = int(Math.max(1, v - 9), Math.min(9, v - 1)); if (a >= 1 && v - a >= 1 && v - a <= 9) return `${a}+${v - a}`; } else { const s = int(1, 9); if (v + s <= 20) return `${v + s}-${s}`; } } }
+  const allExprs = (v, ok) => { const out = []; for (let x = 1; x < 20; x++) for (let y = 1; y < 10; y++) { if (x + y === v && ok(x, '+', y)) out.push(`${x}+${y}`); if (x - y === v && ok(x, '-', y)) out.push(`${x}-${y}`); } return out; };
+  function exprFor(v) { if (L) { const a = allExprs(v, L.bingo[2]), b = allExprs(v, L.bingo[3]); if (!a.length && !b.length) return exprFor(v > L.bingo[1] ? v - 1 : v + 1); return pick(rnd() < .75 && a.length ? a : b.length ? b : a); } for (;;) { if (mid) { if (rnd() < .5 && v >= 2) { const a = int(1, v - 1); return `${a}+${v - a}`; } const t = int(1, 10 - v); if (v + t <= 10 && t >= 1) return `${v + t}-${t}`; continue; } if (rnd() < .5) { const a = int(Math.max(1, v - 9), Math.min(9, v - 1)); if (a >= 1 && v - a >= 1 && v - a <= 9) return `${a}+${v - a}`; } else { const s = int(1, 9); if (v + s <= 20) return `${v + s}-${s}`; } } }
   function bingo() {
     for (;;) {
-      const target = mid ? int(5, 9) : int(7, 14), g = Array.from({ length: 3 }, () => Array(3).fill(null)), line = int(0, 7);
+      const target = L ? int(L.bingo[0], L.bingo[1]) : mid ? int(5, 9) : int(7, 14), g = Array.from({ length: 3 }, () => Array(3).fill(null)), line = int(0, 7);
       const cells = line < 3 ? [0, 1, 2].map(c => [line, c]) : line < 6 ? [0, 1, 2].map(r => [r, line - 3]) : line === 6 ? [[0, 0], [1, 1], [2, 2]] : [[0, 2], [1, 1], [2, 0]];
       cells.forEach(([r, c]) => g[r][c] = exprFor(target));
       for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (!g[r][c]) g[r][c] = exprFor(rnd() < .25 ? target : target + pick([-2, -1, 1, 2]));
@@ -215,7 +234,8 @@ function build(vol, level) {
       if (P.K.bingo.lines(b) === 1 && new Set(g.flat()).size === 9) return b;
     }
   }
-  const bingoSheets = Array.from({ length: 6 }, (_, i) => ({ t: `けいさん ビンゴ ${i + 1}`, aim: mid ? '算数：10までの たし算・ひき算' : '算数：くり上がり・くり下がりの計算', lead: 'けいさんを して、こたえが あう マスに いろを ぬろう。\nたて・よこ・ななめの どこか 1れつが そろったら、ビンゴ！', q: [bingo(), bingo()],
+  function bingoPair() { const a = bingo(); let b = bingo(); while (L && b.target === a.target) b = bingo(); return [a, b]; }   // 7〜12月は、2つの ビンゴの こたえを ちがう 数に する
+  const bingoSheets = Array.from({ length: 6 }, (_, i) => ({ t: `けいさん ビンゴ ${i + 1}`, aim: '算数：' + (L ? L.aim : mid ? '10までの たし算・ひき算' : 'くり上がり・くり下がりの計算'), lead: 'けいさんを して、こたえが あう マスに いろを ぬろう。\nたて・よこ・ななめの どこか 1れつが そろったら、ビンゴ！', q: bingoPair(),
     tip: ['全部のマスを計算して、答えを小さく書きこんでから色をぬると、まちがいが少なくなります。', 'そろわないときは、いっしょに計算を見直してください。'], ...talk('bingo', i) }));
 
   /* ---- とけい ---- */
@@ -229,18 +249,20 @@ function build(vol, level) {
 
   /* ---- かずの ならび ---- */
   const seqSheets = Array.from({ length: 6 }, (_, i) => {
-    const steps = shuffle(easy ? [[1, 1, 3], [-1, 8, 10], [1, 0, 2], [-1, 9, 10], [2, 0, 2]] : mid ? [[1, 4, 12], [-1, 12, 20], [2, 0, 4], [-2, 14, 20], [5, 0, 5]] : [[2, 0, 20], [5, 0, 30], [10, 0, 20], [-2, 20, 40], [-5, 40, 60], [-10, 80, 100], [3, 0, 12], [4, 0, 10], [-3, 24, 30]]).slice(0, 4);
+    const steps = shuffle(L ? L.seq || [[1, 1, 9]] : easy ? [[1, 1, 3], [-1, 8, 10], [1, 0, 2], [-1, 9, 10], [2, 0, 2]] : mid ? [[1, 4, 12], [-1, 12, 20], [2, 0, 4], [-2, 14, 20], [5, 0, 5]] : [[2, 0, 20], [5, 0, 30], [10, 0, 20], [-2, 20, 40], [-5, 40, 60], [-10, 80, 100], [3, 0, 12], [4, 0, 10], [-3, 24, 30]]).slice(0, 4);
     const q = steps.map(([d, lo, hi]) => { const s = d > 0 ? int(lo, hi) : int(Math.max(lo, -d * 7), hi), seq = Array.from({ length: 8 }, (_, n) => s + d * n); return { k: 'pattern', p: 'きまりを [見|み]つけて、あいて いる ところに かずを かきましょう。', noidx: true, seq, blanks: shuffle([2, 3, 4, 5, 6, 7]).slice(0, 3).sort(), note: `${Math.abs(d)}ずつ ${d > 0 ? 'ふえて' : 'へって'} います。` }; });
     return { t: `かずの ならびかた ${i + 1}`, aim: '算数：数の ならびの きまりを 見つける', lead: 'かずが、ある きまりで ならんで います。\nきまりを [見|み]つけて、あいて いる ところに かずを かこう。', q,
       tip: ['となりどうしの数を見て、「いくつ ふえた？」「いくつ へった？」を調べます。', 'きまりを言葉で説明できたら、数のならびを見る力がついています。'], ...talk('seq', i) };
   });
 
-  if (level) {   // 月ごとの号の「おまけ」8まい
-    const m = mazeSheets, l = logicSheets, r = roomSheets, q = seqSheets, list = easy
+  if (level) {   // 月ごとの号の「おまけ」。4〜6月は 8まい、7〜12月は 5まい（のこりの 3まいは 号の ファイルに 手で 書く）
+    const m = mazeSheets, l = logicSheets, r = roomSheets, q = seqSheets, list = L
+      ? L.list.map(k => ({ maze: m[0], hidden: hiddenSheets[0], table: l[4], rooms: r[0], seq: q[0], bingo: bingoSheets[0] })[k])
+      : easy
       ? [m[0], m[1], m[2], l[0], l[1], r[0], q[0], q[1]]
       : [m[0], m[1], hiddenSheets[0], l[0], l[4], r[0], q[0], bingoSheets[0]];
     const count = {};
-    return list.map(sh => { const base = sh.t.replace(/ \d+$/, ''); count[base] = (count[base] || 0) + 1; return kanaRuby({ ...sh, t: base + (list.filter(x => x.t.replace(/ \d+$/, '') === base).length > 1 ? ' ' + '①②③'[count[base] - 1] : '') }); });
+    return list.map(sh => { const base = sh.t.replace(/ \d+$/, ''); count[base] = (count[base] || 0) + 1; return (L && !L.kana ? x => x : kanaRuby)({ ...sh, t: base + (list.filter(x => x.t.replace(/ \d+$/, '') === base).length > 1 ? ' ' + '①②③'[count[base] - 1] : '') }); });
   }
   return {
     id: 'drill-' + String(vol).padStart(2, '0'), label: 'パズル' + vol, title: 'パズルドリル ' + vol, count: `パズル ${mazeSheets.length + hiddenSheets.length + logicSheets.length + roomSheets.length + shopSheets.length + bingoSheets.length + clockSheets.length + seqSheets.length}まい`,

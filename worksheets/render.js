@@ -438,8 +438,8 @@
     return lines;
   }
 
-  // 絵だけを いくつも ならべた こたえは「たまご×3・りんご×2」と 書く
-  const countIcons = o => { const k = /^(\{\w+\}){2,}$/.test(o) ? o.match(/\w+/g) : []; return k.length ? [...new Set(k)].map(x => `${ICONS[x][0]}×${k.filter(y => y === x).length}`).join('・') : plain(o); };
+  // 絵だけを いくつも ならべた こたえは「たまご×3・りんご×2」、絵と なまえを ならべた ものは なまえだけを 書く
+  const countIcons = o => { const k = /^(\{\w+\}){2,}$/.test(o) ? o.match(/\w+/g) : []; return k.length ? [...new Set(k)].map(x => `${ICONS[x][0]}×${k.filter(y => y === x).length}`).join('・') : plain(String(o).replace(/^(\{\w+\}\s*)+(?=[^\s{])/, '')); };
 
   /* ---------- 問題ブロック: html(b) と answer(b) ---------- */
   const K = {
@@ -610,7 +610,7 @@
     // あみだくじ
     amida: {
       fig: amidaFig,
-      html: b => `${amidaFig(b)}<div class="amans">${b.top.map(x => `<span>${rb(x)}<em>→</em><i class="abox"></i></span>`).join('')}</div>`,
+      html: b => `${amidaFig(b)}<div class="amans${b.bottom.some(x => !/^\{\w+\}$/.test(x)) ? ' tx' : ''}">${b.top.map(x => `<span>${rb(x)}<em>→</em><i class="abox"></i></span>`).join('')}</div>`,
       answer: b => { const m = amidaMap(b); return [b.top.map((x, i) => `${plain(x)} → ${plain(b.bottom[m[i]])}`).join('／')]; }
     },
     // しりとり。seq の null が あなあき、bank から えらぶ、a = あなに 入る ことば（じゅんに）

@@ -156,6 +156,12 @@
 
   /* ---------- 小さな部品 ---------- */
   const line = cls => `<span class="ln ${cls || ''}"></span>`;
+  // 答えを 書く 線の となりの たんい。「日」と「人」には、ふりがなを つけない：数を 書くと 読みが かわる（7日＝なのか、2人＝ふたり）ので、
+  // 「にち」では まちがいに なり、「なのか」では 答えが わかって しまう。読みは、問題の「なん日（にち）」に ついて いる。
+  const unit = r => `<span class="unit">${rb(String(r.u || '').replace(/^\[([日人])\|[^\]]+\]$/, '$1'))}</span>`;
+  // 答えの 数と たんい。つづけると 読みが かわる 答えには、データに yomi（'なのか'・'ふたり'）を 書く。画面では ふりがなに、ガイドでは「7日（なのか）」に なる。
+  const amount = (n, r) => r.yomi ? `[${n}${plain(r.u)}|${r.yomi}]` : `${n}${r.uw || r.u || ''}`;
+  const amountText = (n, r) => plain(amount(n, r)) + (r.yomi ? `（${r.yomi}）` : '');
   function tableHTML(head, rows, cls) {
     const cell = c => c && typeof c === 'object' ? `<td class="blank"><span class="u">${rb(c.u || '')}</span></td>` : `<td>${rb(c)}</td>`;
     return `<table class="tb ${cls || ''}">${head ? '<thead><tr>' + head.map(h => `<th>${rb(h)}</th>`).join('') + '</tr></thead>' : ''}<tbody>${
@@ -277,12 +283,12 @@
     hints: { html: b => `<div class="hints"><b>${rb(b.title || 'ヒント')}</b><ul>${b.items.map(i => `<li>${rb(i)}</li>`).join('')}</ul></div>` },
     memo: { html: b => `<div class="memo"><b>${rb(b.title)}</b><ul>${b.items.map(i => `<li>${rb(i)}</li>`).join('')}</ul></div>` },
     calc: {
-      html: b => (b.rows || [b]).map(r => `<div class="calc">${r.l ? `<span class="rl">${rb(r.l)}</span>` : ''}<span class="lab">しき</span>${line('grow')}<span class="lab">${r.uw ? 'こたえ・たんい' : 'こたえ'}</span>${line(r.uw ? 'mid' : 'short')}<span class="unit">${rb(r.u || '')}</span></div>`).join(''),
-      answer: b => (b.rows || [b]).map(r => `${r.l ? plain(r.l) + '：' : ''}${fmtExpr(r.e)} ＝ ${evalExpr(r.e)}　答え：${evalExpr(r.e)}${plain(r.uw || r.u || '')}${r.alt ? `（${fmtExpr(r.alt)} ＝ ${evalExpr(r.alt)} でも OK）` : ''}`)
+      html: b => (b.rows || [b]).map(r => `<div class="calc">${r.l ? `<span class="rl">${rb(r.l)}</span>` : ''}<span class="lab">しき</span>${line('grow')}<span class="lab">${r.uw ? 'こたえ・たんい' : 'こたえ'}</span>${line(r.uw ? 'mid' : 'short')}${unit(r)}</div>`).join(''),
+      answer: b => (b.rows || [b]).map(r => `${r.l ? plain(r.l) + '：' : ''}${fmtExpr(r.e)} ＝ ${evalExpr(r.e)}　答え：${amountText(evalExpr(r.e), r)}${r.alt ? `（${fmtExpr(r.alt)} ＝ ${evalExpr(r.alt)} でも OK）` : ''}`)
     },
     ans: {
-      html: b => `<div class="ansrow ${b.stack ? 'stack' : ''} ${b.sep ? 'sepd' : ''}">${(b.rows || [b]).map(r => `<span class="ai">${r.l ? `<span class="lab">${rb(r.l)}</span>` : ''}${line(r.w || (b.rows && !b.stack ? 'short' : 'mid'))}<span class="unit">${rb(r.u || '')}</span></span>`).join(b.sep ? `<span class="sep">${rb(b.sep)}</span>` : '')}</div>`,
-      answer: b => [(b.rows || [b]).map(r => `${r.l ? plain(r.l).replace(/[→：]\s*$/, '') + '：' : ''}${plain(r.a)}${plain(r.u || '')}`).join(b.sep ? ' ' + plain(b.sep) + ' ' : b.stack ? '／' : '、')]
+      html: b => `<div class="ansrow ${b.stack ? 'stack' : ''} ${b.sep ? 'sepd' : ''}">${(b.rows || [b]).map(r => `<span class="ai">${r.l ? `<span class="lab">${rb(r.l)}</span>` : ''}${line(r.w || (b.rows && !b.stack ? 'short' : 'mid'))}${unit(r)}</span>`).join(b.sep ? `<span class="sep">${rb(b.sep)}</span>` : '')}</div>`,
+      answer: b => [(b.rows || [b]).map(r => `${r.l ? plain(r.l).replace(/[→：]\s*$/, '') + '：' : ''}${amountText(r.a, r)}`).join(b.sep ? ' ' + plain(b.sep) + ' ' : b.stack ? '／' : '、')]
     },
     write: {
       html: b => `<div class="wr">${b.pre ? `<p class="fixed">${rb(b.pre)}</p>` : ''}${Array.from({ length: b.lines || 1 }, (_, i) => `<div class="wl">${b.labels && b.labels[i] ? `<span class="lab">${rb(b.labels[i])}</span>` : ''}</div>`).join('')}${b.post ? `<p class="fixed">${rb(b.post)}</p>` : ''}</div>`,
@@ -489,13 +495,13 @@
   const KID = {
     calc: (b, kid) => (b.rows || [b]).forEach(r => {
       const v = evalExpr(r.e);
-      kid.push(`${r.l ? rb(r.l) + '　' : ''}${nb(`しき　${fmtExpr(r.e)} ＝ ${v}`)}　${nb(`こたえ　${v}${rb(r.uw || r.u || '')}`)}`);
+      kid.push(`${r.l ? rb(r.l) + '　' : ''}${nb(`しき　${fmtExpr(r.e)} ＝ ${v}`)}　${nb(`こたえ　${rb(amount(v, r))}`)}`);
       if (r.alt) kid.push(`（${fmtExpr(r.alt)} ＝ ${evalExpr(r.alt)} でも いいよ）`);
     }),
     ans: (b, kid, hand) => {
       const rows = b.rows || [b];
       if (rows.some(r => bareKanji(r.a))) return rows.forEach(r => hand(r.a));
-      kid.push(rows.map(r => nb(`${r.l ? rb(r.l) + ' ' : ''}${rb(r.a)}${rb(r.u || '')}`)).join(b.sep ? ` ${rb(b.sep)} ` : b.stack ? '<br>' : '、'));
+      kid.push(rows.map(r => nb(`${r.l ? rb(r.l) + ' ' : ''}${rb(amount(r.a, r))}`)).join(b.sep ? ` ${rb(b.sep)} ` : b.stack ? '<br>' : '、'));
     },
     ox: (b, kid, hand) => {
       if (b.pick) return kid.push('○を つける もの：' + b.items.filter(i => i[1]).map(i => '「' + rb(i[0]) + '」').join(''));

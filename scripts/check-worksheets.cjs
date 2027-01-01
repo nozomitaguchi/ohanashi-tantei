@@ -10,6 +10,20 @@ const KANJI = /[一-龯]/;
 const stripRuby = s => String(s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '');
 // 紙に のる 字数（ふりがなは 数えない）
 const countText = s => String(s).replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1').replace(/\s/g, '').length;
+// 答えの 数と たんいを つづけて 読んだ ときに、ふりがなが 合うか。7日（なのか）・2人（ふたり）は yomi に、本・ひき・ふん などは 答えに 合う 形（3ぼん・10ぽん）で 書く。
+const SPECIAL = { 'にち': { 2: 'ふつか', 3: 'みっか', 4: 'よっか', 5: 'いつか', 6: 'むいか', 7: 'なのか', 8: 'ようか', 9: 'ここのか', 10: 'とおか', 14: 'じゅうよっか', 20: 'はつか', 24: 'にじゅうよっか' }, 'にん': { 1: 'ひとり', 2: 'ふたり' } };
+const SOUNDS = [['ほん', 'ぼん', 'ぽん'], ['ひき', 'びき', 'ぴき'], ['はい', 'ばい', 'ぱい'], ['ふん', 'ぷん', 'ぷん']];
+function checkUnit(n, r, story, where) {
+  if (!/^\d+$/.test(String(n))) return;
+  n = Number(n);
+  const u = String(r.uw || r.u || ''), [, word, yomi] = u.match(/^\[([^|]+)\|([^\]]+)\]$/) || [u, u, u], d = n % 10;
+  // 1日は「いちにち」も「ついたち」も あるので、書いた 人が きめる。
+  if (SPECIAL[yomi] && !(yomi === 'にち' && n === 1)) assert.equal(r.yomi, SPECIAL[yomi][n], `${where} ${n}${word}の 読み（yomi）`);
+  const row = SOUNDS.find(s => s.includes(yomi));
+  if (row) assert.equal(yomi, d === 3 || (d === 4 && row[0] === 'ふん') ? row[1] : n && [0, 1, 6, 8].includes(d) ? row[2] : row[0], `${where} ${n} に つづく たんいの 形`);
+  // 答えの 線の となりの「日」「人」には ふりがなを つけない（render.js の unit）。そのぶん、問題の 文に 読みが ある こと。
+  if (word === '日' || word === '人') assert.ok(story.includes(`なん[${word}|${yomi}]`) || story.includes('何' + word), `${where} 問題の 文に「なん${word}」の 読みが ない`);
+}
 const ADULT = new Set(['a', 'n', 'alt', 'e', 'checks', 'k', 'note', 'vals', 'short', 'cls', 'g', 'step', 'hints', 'b', 'deco', 'pts', 'lines', 'moves', 'start', 'rungs', 'name', 'from', 'to', 'icon', 'type']);
 function childText(node, out) {
   if (typeof node === 'string') out.push(node);
@@ -57,8 +71,9 @@ for (const issue of P.ISSUES) {
         assert.equal(v, P.evalExpr(r.e), where);
         if (r.alt) assert.equal(P.evalExpr(r.alt), v, where + ' 別の式');
         assert.ok(r.u || r.uw, where + ' たんい');
+        checkUnit(v, r, b.p + s.s, where);
       }
-      if (b.k === 'ans') for (const r of b.rows || [b]) assert.ok(r.a !== undefined && r.a !== '', where);
+      if (b.k === 'ans') for (const r of b.rows || [b]) { assert.ok(r.a !== undefined && r.a !== '', where); checkUnit(r.a, r, b.p + s.s, where); }
       if (b.k === 'write' || b.k === 'hidden') assert.ok(b.a, where + ' 解答例');
       if (b.k === 'ox' && !b.pick) assert.ok(b.items.some(i => i[1]) && b.items.some(i => !i[1]), where + ' ○と×の両方');
       if (b.k === 'order') assert.deepEqual(b.items.map(i => i[1]).sort(), b.items.map((_, i) => i + 1), where);

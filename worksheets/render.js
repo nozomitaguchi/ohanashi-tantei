@@ -769,7 +769,7 @@
     pick: (b, kid) => kid.push(b.a == null ? 'どれを えらんでも いいよ。' : arr(b.a).map(i => rb(b.opts[i])).join('、')),
     match: (b, kid) => b.l.forEach((x, i) => kid.push(`${rb(x)} — ${rb(b.r[b.a[i]])}`)),
     table: (b, kid) => b.rows.filter(r => r.some(c => c && typeof c === 'object')).forEach(r => kid.push((typeof r[0] === 'string' ? rb(r[0]) + '：' : '') +
-      r.map((c, i) => c && typeof c === 'object' ? nb((b.head && b.head[i] && typeof r[0] === 'string' ? rb(b.head[i]) + ' ' : '') + rb(c.a) + rb(c.u || '')) : null).filter(Boolean).join('／'))),
+      r.map((c, i) => c && typeof c === 'object' ? nb((b.head && b.head[i] && typeof r[0] === 'string' ? rb(b.head[i]) + (/^\d+$/.test(b.head[i]) ? ' → ' : ' ') : '') + rb(c.a) + rb(c.u || '')) : null).filter(Boolean).join('／'))),
     pattern: (b, kid, hand) => {
       if (b.free) return arr(b.a).forEach(hand);
       kid.push(b.noidx ? b.seq.map((v, i) => b.blanks.includes(i) ? `【${v}】` : v).join('、') : b.blanks.map(i => nb(`${i + 1}ばんめ：${rb(b.seq[i])}`)).join('、'));

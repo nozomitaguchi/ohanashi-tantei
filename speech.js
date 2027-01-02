@@ -42,7 +42,8 @@
         return sokuon(n) ? sokuon(n) + c : plainForm;
       case 'さつ': case 'てん': case 'つう': case 'しゅうかん': case 'しゅう':   // いっさつ・はっさつ・じゅっさつ。6は「っ」に ならない（ろくさつ・ろくてん）
         return n % 10 !== 6 && sokuon(n) ? sokuon(n) + c : plainForm;
-      case 'かげつ': return sokuon(n) ? sokuon(n) + c : plainForm;   // いっかげつ・ろっかげつ
+      case 'かげつ': case 'きょく': return sokuon(n) ? sokuon(n) + c : plainForm;   // いっかげつ・ろっかげつ、じゅういっきょく
+      case 'くみ': return n % 10 === 0 && sokuon(n) ? sokuon(n) + c : plainForm;   // じゅっくみ。「1くみ」は 教室の「いちくみ」。ひとまとまりの ときは、データに「ひとくみ」と 書く
       case 'ほん': case 'ぼん': case 'ぽん': case 'ひき': case 'びき': case 'ぴき': case 'ふん': case 'ぷん': case 'はい': case 'ばい': case 'ぱい': {
         const base = { 'ぼん': 'ほん', 'ぽん': 'ほん', 'びき': 'ひき', 'ぴき': 'ひき', 'ぷん': 'ふん', 'ばい': 'はい', 'ぱい': 'はい' }[c] || c;
         if (n && n % 100 === 0) return kanaNumber(n).replace(/く$/, 'っ') + P_ROW[base];
@@ -63,13 +64,13 @@
       case 'きれ': return n === 1 ? 'ひときれ' : n === 2 ? 'ふたきれ' : n === 4 ? 'よきれ' : plainForm;
       case 'ねん': case 'ねんせい': case 'ねんかん': case 'えん':   // 4ねん・4えん・14えん は「よ」
         return n % 10 === 4 ? kanaNumber(n).replace(/よん$/, 'よ') + c : plainForm;
-      case 'まい': case 'わ': case 'ページ': case 'くみ': case 'れつ':
+      case 'まい': case 'わ': case 'ページ': case 'れつ':
       case 'だん': case 'だんめ': case 'ばん': case 'ばんめ': case 'りょう': case 'もん':
         return plainForm;
       default: return null;
     }
   }
-  const COUNTER_WORDS = ['かげつ', 'しゅうかん', 'しゅう', 'ねんせい', 'ねんかん', 'ねん', 'つぶん', 'つぶ', 'マス', 'ます', 'かいめ', 'だんめ', 'ばんめ', 'ページ', 'りょう', 'こ', 'かい', 'さつ', 'てん', 'ほん', 'ぼん', 'ぽん', 'ひき', 'びき', 'ぴき', 'ふん', 'ぷん', 'はい', 'ばい', 'ぱい',
+  const COUNTER_WORDS = ['かげつ', 'きょく', 'しゅうかん', 'しゅう', 'ねんせい', 'ねんかん', 'ねん', 'つぶん', 'つぶ', 'マス', 'ます', 'かいめ', 'だんめ', 'ばんめ', 'ページ', 'りょう', 'こ', 'かい', 'さつ', 'てん', 'ほん', 'ぼん', 'ぽん', 'ひき', 'びき', 'ぴき', 'ふん', 'ぷん', 'はい', 'ばい', 'ぱい',
     'じ', 'がつ', 'にん', 'つう', 'つ', 'まい', 'わ', 'きれ', 'えん', 'にち', 'くみ', 'れつ', 'だん', 'ばん', 'もん'];
   const COUNTER_RE = new RegExp('(\\d+)(' + COUNTER_WORDS.sort((a, b) => b.length - a.length).join('|') + ')', 'g');
   const numbersToKana = text => text.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0))
@@ -119,7 +120,7 @@
       .replace(/\{sai(\d)\}(?=\s*[ぁ-ん])/g, '$1')   // 文の なかの さいころは、めの かずを 読む（絵だけの ときは「さいころ」。かぞえる 問題の こたえを 言わない）
       .replace(/\{(\w+)(?::([ksl]))?\}/g, (all, k, v) => P && P.ICONS[k] ? (v === 'l' ? 'おおきい ' : v === 's' ? 'ちいさい ' : '') + P.ICONS[k][0] + (v === 'k' ? 'の かげ' : '') : '');
     s = s.replace(/「、」/g, ' てん').replace(/「。」/g, ' まる').replace(/「[ 　]*」/g, ' かぎかっこ');   // 文字の しるしの 名前
-    s = blanks(s.replace(/[○●□■△▲]{4,}/g, ''));   // ずらっと ならべて かいた 絵は 読まない
+    s = blanks(s.replace(/[○●□■△▲]{4,}/g, '').replace(/(\d)\s*（[ 　]*）\s*(?=\d)/g, '$1 かっこ '));   // ずらっと ならべて かいた 絵は 読まない。「9（　）4」は「きゅう かっこ よん」
     return s.replace(/([①-⑩])(?=[ぁ-んァ-ヶ一-龯[])(?!(?:の|は|が|を|に|と|も|で|から|まで|へ|だけ|より|なら)(?:[\s、。「」]|$))/g, '$1、')   // 「①いえを でました。」は「いちばん、いえを…」。「①の」「②から」は つづけて 読む
       .replace(/【(\d+)】/g, '$1').replace(/【([^】]*)】/g, '$1。').replace(/[『]/g, '「').replace(/[』]/g, '」')
       .replace(/\((\d+)\)/g, '$1ばん').replace(/(\S)([①-⑩])(?=\s*$)/, (all, a, c) => /[ぁ-んァ-ヶー]/.test(a) ? `${a}、その ${CIRC.indexOf(c) + 1}` : all)
@@ -311,7 +312,7 @@
     logic: m => m.replace(/：/g, 'は、').replace(/／/g, '。'), amida: m => m.replace(/\s*→\s*/g, 'は、').replace(/\s*／\s*/g, '。'),
     match: m => { const [a, b] = m.split(/\s+—\s+/).map(x => x.trim()); return /^\d+$/.test(a + b) ? `${a}と ${b}` : a === b ? '' : `${a}は、${b}`; },
     spell: m => m.replace(/[【】]/g, '').replace(/／/g, '、'), search: m => m.replace(/・/g, '、'), bond: m => m.replace(/／/g, '。').replace(/^([①-⑩]) /, '$1、'),
-    hidden: m => /＝/.test(m) ? m.replace(/、/g, '。') : m, fill: m => m.replace(/([①-⑩]) /g, '$1、').replace(/　/g, '。')
+    table: m => m.replace(/(\d+)\s*→\s*(\d+)/g, '$1は $2'), hidden: m => /＝/.test(m) ? m.replace(/、/g, '。') : m, fill: m => m.replace(/([①-⑩]) /g, '$1、').replace(/　/g, '。')
   };
   const NO_ANSWER_VOICE = new Set(['maze', 'pattern', 'bingo', 'chart', 'clocks', 'paint', 'scene']);
   const answerLine = (b, l) => (ANSWER_LINE[b.k] || (x => x))(fromHTML(l)).replace(/しき　/g, 'しき、').replace(/　こたえ　/g, '。こたえ、');

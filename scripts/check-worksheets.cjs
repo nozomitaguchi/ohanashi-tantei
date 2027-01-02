@@ -227,6 +227,8 @@ for (const issue of P.ISSUES) {
     assert.ok(P.answersOf(s).some(a => a.lines.length || a.extra), at + ' 解答');
     // 絵と なまえを ならべた こたえ（{mikan} みかん）が、ガイドで「みかん みかん」に ならない こと
     for (const l of P.answersOf(s).flatMap(a => a.lines)) assert.ok(!NAMES.some(n => l.includes(n + n) || l.includes(n + ' ' + n)), `${at} 解答に 同じ なまえが 2回: ${l}`);
+    // 「1[人|ひとり]」は「いちひとり」と 読めて しまう。「ひとり」と かくか、[1人|ひとり] に する
+    assert.ok(!/[0-9０-９]\s*\[人\|(?:ひとり|ふたり)\]/.test(JSON.stringify(s)), at + ' 数字の すぐ うしろの [人|ひとり]');
     // 声かけ：ほうこく（report）と きょうの ひとこと（ask）は 2つで ひと組。おうちの方むけの文には 記法を使わない。
     if (s.report || s.ask) {
       talks++;

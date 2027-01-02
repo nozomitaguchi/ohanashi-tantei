@@ -169,7 +169,7 @@ module.exports = function kinds(P, seed) {
   }, b => b.a.some((v, x) => v !== x) && b.l.every((e, x) => e !== b.r[b.a[x]] && !/ ＋ 0|^0/.test(e)))).concat({ k: 'write', p: 'こたえが 12に なる しきを、3つ つくりましょう。', a: '例：6 ＋ 6、9 ＋ 3、15 − 3', lines: 3, labels: ['①', '②', '③'] }), tip: ['先に全部の答えを小さく書いておくと、相手がすぐに見つかります。', '同じ答えになる式は、ほかにもたくさんあります。'] });
 
   /* ---- ことばづくり ---- */
-  const spellOne = ([p, list, extra]) => { const items = list.map(([icon, b]) => { const w = P.ICONS[icon][0]; return { icon, w, b: b || range([...w].length) }; }); return { k: 'spell', p, items, bank: shuffle([...new Set(items.flatMap(i => i.b.map(n => [...i.w][n])).concat(extra))]) }; };
+  const spellOne = ([p, list, extra]) => { const items = list.map(([icon, b]) => { const w = P.ICONS[icon][0]; return { icon, w, b: b || range([...w].length) }; }); const need = items.flatMap(i => i.b.map(n => [...i.w][n])), bank = shuffle([...new Set(need.concat(extra))]); return { k: 'spell', p, ...(new Set(need).size < need.length ? { hint: '（おなじ じを 2かい つかっても いいよ）' } : {}), items, bank }; };
   const spell = (t, list, more) => ({ t, set: 'ことばづくり', aim: 'こくご：ことばを つくる おとと 文字を むすびつける', lead: 'えの なまえに なるように、あいて いる ところへ じを いれよう。',
     q: [...list.map(spellOne), ...more], tip: ['名前をゆっくり言って、音の数を指で数えてから文字を選びます。', 'まよったら、先にほかの絵を終わらせます。'] });
 

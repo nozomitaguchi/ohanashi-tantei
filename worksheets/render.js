@@ -216,6 +216,12 @@
       return b.who[h.w] + subj + (xs.length > 1 ? xs.map(x => x + 'でも').join(' ') : xs[0] + 'では') + ' ありません。';
     });
   }
+  // じゅんばん（order）の ヒントに 合う ならびを ぜんぶ。facts = [[i, j]（i は j より 前）| ['next', i, j]（i の すぐ つぎが j）| ['not', i, r]（i は r ばんめでは ない）]。かえすのは それぞれの じゅんばん
+  function solveOrder(b) {
+    const n = b.items.length, out = [], ok = r => b.facts.every(f => f[0] === 'not' ? r[f[1]] !== f[2] : f[0] === 'next' ? r[f[2]] === r[f[1]] + 1 : r[f[0]] < r[f[1]]);
+    (function go(r) { if (r.length === n) { if (ok(r)) out.push(r); return; } for (let v = 1; v <= n; v++) if (!r.includes(v)) go(r.concat(v)); })([]);
+    return out;
+  }
   const REL = { '上': [1, 0, '[上|うえ]'], '下': [-1, 0, '[下|した]'], '右': [0, 1, '[右|みぎ]'], '左': [0, -1, '[左|ひだり]'] };
   const colName = (c, n) => n === 3 ? ['[左|ひだり]', 'まん[中|なか]', '[右|みぎ]'][c] : '[左|ひだり]から ' + (c + 1) + 'ばんめ';
   function roomHints(b) {
@@ -269,7 +275,18 @@
   const count = (list, v) => list.filter(x => x === v).length;
 
   /* ---------- 小さな部品 ---------- */
-  const line = cls => `<span class="ln ${cls || ''}"></span>`;
+  const line = (cls, n) => `<span class="ln ${cls || ''}"${need(n)}></span>`;
+  // 書く ところの はばは、答えの 字の 数に 合わせる（紙の --cw = 1字の はば。年長さんほど 広い）。数字は 1字より せまく 数える
+  const chars = list => Math.max(0, ...arr(list).map(a => [...plain(a).replace(/（.*?）|\s/g, '')].reduce((t, c) => t + (/\d/.test(c) ? .7 : 1), 0)));
+  const need = n => n ? ` style="--n:${+n.toFixed(1)}"` : '';
+  // 文を 書く 線の 数。1行に 17字（1年生が らくに 書ける 大きさ）として、解答例の 1つめの 文が 入る だけ 引く。lines が 多ければ そちら（ことばを 書く だけの ときは 1本で たりる）
+  const wrLines = b => {
+    const first = plain(arr(b.a)[0] || '').replace(/^(?:自由。?)?(?:（?(?:例|れい)[：:])?/, '').split('／')[0];
+    return Math.max(b.lines || 1, b.labels || /OK/.test(first) || !/。/.test(first) ? 1 : Math.ceil(chars(first) / 17));
+  };
+  // もんだいの ヒント（clues）：わたしは だれ？、じゅんばん すいり など。紙でも 画面でも、問題の すぐ 下に 出す
+  const cluesHTML = b => b.clues ? `<div class="hints num clues"><b>ヒント</b><ol>${b.clues.map(c => `<li>${rb(c)}</li>`).join('')}</ol></div>` : '';
+  const option = html => `<span class="po"><i class="ck"></i><span>${html}</span></span>`;   // えらぶ 問題の 答え：左の □に ○を つける
   // 答えを 書く 線の となりの たんい。「日」と「人」には、ふりがなを つけない：数を 書くと 読みが かわる（7日＝なのか、2人＝ふたり）ので、
   // 「にち」では まちがいに なり、「なのか」では 答えが わかって しまう。読みは、問題の「なん日（にち）」に ついて いる。
   const unit = r => `<span class="unit">${rb(String(r.u || '').replace(/^\[([日人])\|[^\]]+\]$/, '$1'))}</span>`;
@@ -379,7 +396,7 @@
   }
   const TRACE = { straight: 'M24 11H136', zig: 'M24 16L38 6 52 16 66 6 80 16 94 6 108 16 122 6 136 16', wave: 'M24 11q7-10 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0', yama: 'M24 17q28-22 56 0 28-22 56 0', kaku: 'M24 16V6H46V16H68V6H90V16H112V6H136' };
   const traceLine = l => `<svg viewBox="0 0 160 22" role="img" aria-label="なぞる せん">${iconAt(l.from, 1, 1, 20)}${iconAt(l.to, 139, 1, 20)}<path d="${TRACE[l.type]}" fill="none" stroke="#EEF0F2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${TRACE[l.type]}" fill="none" stroke="#8D95A0" stroke-width="1.100" stroke-dasharray="2.600 2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`.replace(/\.(\d)00/g, '.$1');
-  const paintRow = (r, on) => `<div class="paint">${r.l ? `<b>${rb(r.l)}</b>` : ''}${r.a ? '<span class="pe">ひだり</span>' : ''}${Array.from({ length: r.cells }, (_, i) => `<i class="${on && on.includes(i) ? 'on' : ''}"></i>`).join('')}${r.a ? '<span class="pe">みぎ</span>' : ''}</div>`;
+  const paintRow = (r, on) => `<div class="paint${r.cells > 10 ? ' two' : ''}">${r.l ? `<b${/^\d+$/.test(r.l) ? ' class="num"' : ''}>${rb(r.l)}</b>` : ''}${r.a ? '<span class="pe">ひだり</span>' : ''}${Array.from({ length: r.cells }, (_, i) => `<i class="${on && on.includes(i) ? 'on' : ''}"></i>`).join('')}${r.a ? '<span class="pe">みぎ</span>' : ''}</div>`;
   const chainText = w => plain(String(w).replace(/\{[^}]+\}/g, ''));
 
   /* ---------- 2027年1月に ふやした 型の 部品 ---------- */
@@ -431,7 +448,7 @@
     })(0);
     return n;
   }
-  const nuriTable = (b, on) => `<table class="nuri${b.g[0].length > 8 ? ' ten' : b.g[0].length > 6 ? ' many' : ''}"><tbody><tr><th></th>${[...b.g[0]].map((_, c) => `<th class="ct">${nuriRuns(nuriCol(b.g, c)).map(n => `<b>${n}</b>`).join('')}</th>`).join('')}</tr>${b.g.map(row => `<tr><th class="cl">${nuriRuns(row).map(n => `<b>${n}</b>`).join('')}</th>${[...row].map(c => `<td class="${on && c === '#' ? 'on' : ''}"></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const nuriTable = (b, on) => `<table class="nuri${b.g[0].length > 8 ? ' ten' : b.g[0].length > 6 ? ' many' : ''}${b.g.some(r => nuriRuns(r).length > 2) ? ' h3' : ''}"><tbody><tr><th></th>${[...b.g[0]].map((_, c) => `<th class="ct">${nuriRuns(nuriCol(b.g, c)).map(n => `<b>${n}</b>`).join('')}</th>`).join('')}</tr>${b.g.map(row => `<tr><th class="cl">${nuriRuns(row).map(n => `<b>${n}</b>`).join('')}</th>${[...row].map(c => `<td class="${on && c === '#' ? 'on' : ''}"></td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const searchCells = b => [...new Set(b.words.flatMap(w => searchHits(b, w[0])[0] || []).map(String))].map(t => t.split(',').map(Number));
   // てんを むすんで おなじ かたちを かく。n = 1れつの てんの 数、paths = [[[よこ, たて], …], …]（0はじまり）。ながい 線は、てんと てんの あいだごとに 分けて くらべる
   const gcd = (x, y) => y ? gcd(y, x % y) : x;
@@ -473,15 +490,15 @@
     hints: { html: b => `<div class="hints"><b>${rb(b.title || 'ヒント')}</b><ul>${b.items.map(i => `<li>${rb(i)}</li>`).join('')}</ul></div>` },
     memo: { html: b => `<div class="memo"><b>${rb(b.title)}</b><ul>${b.items.map(i => `<li>${rb(i)}</li>`).join('')}</ul></div>` },
     calc: {
-      html: b => (b.rows || [b]).map(r => `<div class="calc">${r.l ? `<span class="rl">${rb(r.l)}</span>` : ''}<span class="lab">しき</span>${line('grow')}<span class="lab">${r.uw ? 'こたえ・たんい' : 'こたえ'}</span>${line(r.uw ? 'mid' : 'short')}${unit(r)}</div>`).join(''),
+      html: b => (b.rows || [b]).map(r => `<div class="calc">${r.l ? `<span class="rl">${rb(r.l)}</span>` : ''}<span class="lab">しき</span>${line('grow')}<span class="lab">${r.uw ? 'こたえ・たんい' : 'こたえ'}</span>${line(r.uw ? 'mid' : 'short', r.uw ? chars(evalExpr(r.e) + r.uw) : 0)}${unit(r)}</div>`).join(''),
       answer: b => (b.rows || [b]).map(r => `${r.l ? plain(r.l) + '：' : ''}${fmtExpr(r.e)} ＝ ${evalExpr(r.e)}　答え：${amountText(evalExpr(r.e), r)}${r.alt ? `（${fmtExpr(r.alt)} ＝ ${evalExpr(r.alt)} でも OK）` : ''}`)
     },
     ans: {
-      html: b => `<div class="ansrow ${b.stack ? 'stack' : ''} ${b.sep ? 'sepd' : ''}">${(b.rows || [b]).map(r => `<span class="ai">${r.l ? `<span class="lab">${rb(r.l)}</span>` : ''}${line(r.w || (b.rows && !b.stack ? 'short' : 'mid'))}${unit(r)}</span>`).join(b.sep ? `<span class="sep">${rb(b.sep)}</span>` : '')}</div>`,
+      html: b => `<div class="ansrow ${b.stack ? 'stack' : ''} ${b.sep ? 'sepd' : ''}">${(b.rows || [b]).map(r => `<span class="ai">${r.l ? `<span class="lab${(b.rows || [b]).every(x => /^([○△□]|[あ-ん]|[①-⑳]|\d{1,2})$/.test(x.l)) ? ' sym' : ''}">${rb(r.l)}</span>` : ''}${line(r.w || (b.rows && !b.stack ? 'short' : 'mid'), chars((b.rows || [b]).map(x => x.a)))}${unit(r)}</span>`).join(b.sep ? `<span class="sep">${rb(b.sep)}</span>` : '')}</div>`,
       answer: b => [(b.rows || [b]).map(r => `${r.l ? plain(r.l).replace(/[→：]\s*$/, '') + '：' : ''}${amountText(r.a, r)}`).join(b.sep ? ' ' + plain(b.sep) + ' ' : b.stack ? '／' : '、')]
     },
     write: {
-      html: b => `<div class="wr">${b.pre ? `<p class="fixed">${rb(b.pre)}</p>` : ''}${Array.from({ length: b.lines || 1 }, (_, i) => `<div class="wl">${b.labels && b.labels[i] ? `<span class="lab">${rb(b.labels[i])}</span>` : ''}</div>`).join('')}${b.post ? `<p class="fixed">${rb(b.post)}</p>` : ''}</div>`,
+      html: b => `<div class="wr">${b.pre ? `<p class="fixed">${rb(b.pre)}</p>` : ''}${Array.from({ length: wrLines(b) }, (_, i) => `<div class="wl${i >= (b.lines || 1) ? ' more' : ''}">${b.labels && b.labels[i] ? `<span class="lab">${rb(b.labels[i])}</span>` : ''}</div>`).join('')}${b.post ? `<p class="fixed">${rb(b.post)}</p>` : ''}</div>`,
       answer: b => arr(b.a).map(plain)
     },
     ox: {
@@ -495,7 +512,7 @@
         '（' + b.items.slice().sort((x, y) => x[1] - y[1]).map(i => plain(i[0]).replace(/[。、]$/, '')).join(' → ') + '）']
     },
     pick: {
-      html: b => b.stack ? `<ul class="pickl">${b.opts.map(o => `<li>${rb(o)}</li>`).join('')}</ul>` : `<div class="pick">${b.opts.map(o => `<span>${rb(o)}</span>`).join('<i>・</i>')}</div>`,
+      html: b => `<div class="pick${b.stack ? ' stack' : ''}">${b.opts.map(o => option(rb(o))).join('')}</div>`,
       answer: b => [b.a == null ? 'どれを えらんでも OK' : arr(b.a).map(i => countIcons(b.opts[i])).join('、')]
     },
     match: {
@@ -505,24 +522,24 @@
     table: {
       html: b => tableHTML(b.head, b.rows, b.cls),
       answer: b => b.rows.filter(r => r.some(c => c && typeof c === 'object')).map(r => (typeof r[0] === 'string' ? plain(r[0]) + '：' : '') +
-        r.map((c, i) => c && typeof c === 'object' ? (b.head && b.head[i] && typeof r[0] === 'string' ? plain(b.head[i]) + ' ' : '') + plain(c.a) + plain(c.u || '') : null).filter(Boolean).join('／'))
+        r.map((c, i) => c && typeof c === 'object' ? (b.head && b.head[i] && typeof r[0] === 'string' ? plain(b.head[i]) + (/^\d+$/.test(b.head[i]) ? ' → ' : ' ') : '') + plain(c.a) + plain(c.u || '') : null).filter(Boolean).join('／'))
     },
     pattern: {
       html: b => `<table class="pat ${b.noidx ? 'num' : ''}"><tbody>${b.noidx ? '' : `<tr>${b.seq.map((_, i) => `<th>${i + 1}</th>`).join('')}</tr>`}<tr>${b.seq.map((v, i) => `<td>${b.free || (b.blanks || []).includes(i) ? '' : rb(v)}</td>`).join('')}</tr></tbody></table>`,
       answer: b => b.free ? arr(b.a).map(plain) : [b.noidx ? b.seq.map((v, i) => b.blanks.includes(i) ? `【${v}】` : v).join('、') : b.blanks.map(i => `${i + 1}ばんめ：${plain(b.seq[i])}`).join('、')].concat(arr(b.note).map(plain))
     },
     fill: {
-      html: b => `${b.bank ? `<div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>` : ''}<ol class="fill${b.syms ? ' syms' : ''}">${b.items.map((i, n) => `<li><span class="cn">${CIRC[n]}</span>${rb(i[0])}</li>`).join('')}</ol>`,
-      answer: b => [b.items.map((i, n) => CIRC[n] + ' ' + plain(i[1])).join('　')]
+      html: b => `${b.bank ? `<div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>` : ''}<ol class="fill${b.syms ? ' syms' : ''}"${need(chars(b.items.flatMap(i => plain(i[1]).split(/[・、／]/))))}>${b.items.map((i, n) => `<li>${b.items.length > 1 ? `<span class="cn">${CIRC[n]}</span>` : ''}${rb(i[0])}</li>`).join('')}</ol>`,
+      answer: b => [b.items.map((i, n) => (b.items.length > 1 ? CIRC[n] + ' ' : '') + plain(i[1])).join('　')]
     },
     sort: {
-      html: b => `<div class="bank cards">${b.bank.map(x => `<span>${rb(x)}</span>`).join('')}</div><table class="tb sortt"><tbody>${b.groups.map(g => `<tr><th>${rb(g[0])}</th><td></td></tr>`).join('')}</tbody></table>`,
+      html: b => `<div class="bank cards">${b.bank.map(x => `<span>${rb(x)}</span>`).join('')}</div><table class="tb sortt" style="--rows:${Math.ceil(chars(b.groups.map(g => g[1].map(plain).join('、'))) / 10.5)}"><tbody>${b.groups.map(g => `<tr><th>${rb(g[0])}</th><td></td></tr>`).join('')}</tbody></table>`,
       answer: b => b.groups.map(g => `${plain(g[0])}：${g[1].map(plain).join('・')}`)
     },
     logic: {
       html: b => `<div class="hints num"><b>ヒント</b><ol>${logicHints(b).map(h => `<li>${rb(h)}</li>`).join('')}</ol></div>${
         b.table ? `<p class="tx sm">わかった ところから、ひょうに「○」と「×」を かいて せいり しよう。</p>` + tableHTML([''].concat(b.what), b.who.map(w => [w].concat(b.what.map(() => ({})))), 'grid') : ''}
-        <div class="ansrow names">${b.who.map(w => `<span class="ai"><span class="lab">${rb(w)}</span>${line('mid')}</span>`).join('')}</div>`,
+        <div class="ansrow names">${b.who.map(w => `<span class="ai"><span class="lab">${rb(w)}</span>${line('mid', chars(b.what))}</span>`).join('')}</div>`,
       answer: b => { const s = solveLogic(b)[0] || []; return [b.who.map((w, i) => `${plain(w)}：${plain(b.what[s[i]])}`).join('／')]; }
     },
     rooms: {
@@ -554,7 +571,8 @@
       answer: b => ['空いているマス：' + b.blanks.slice().sort((x, y) => x - y).join('、')]
     },
     clocks: {
-      html: b => `<div class="clocks">${b.items.map((t, i) => `<figure>${clockSVG(t[0], t[1])}<figcaption>${CIRC[i]}<i></i>${b.hours ? 'じ' : ''}</figcaption></figure>`).join('')}</div>`,
+      // 紙では 3つずつ ならべる。4つの ときと、「10じ45ふん」の ように 答えが 長い ときは 2つずつに して、書く ところを 長く とる
+      html: b => `<div class="clocks${b.items.length % 3 || b.items.length > 3 && b.items.some(t => t[1] % 30) ? ' c2' : ''}">${b.items.map((t, i) => `<figure>${clockSVG(t[0], t[1])}<figcaption><b class="cno">${CIRC[i]}</b><i></i>${b.hours ? 'じ' : ''}</figcaption></figure>`).join('')}</div>`,
       answer: b => [b.items.map((t, i) => `${CIRC[i]} ${t[0]}時${t[1] ? (t[1] === 30 ? '30分（' + t[0] + '時半）' : t[1] + '分') : ''}`).join('　')]
     },
     bingo: {
@@ -583,7 +601,7 @@
       }
     },
     draw: {
-      html: b => `<div class="draw ${b.face ? 'face' : ''}" style="height:${b.h || 50}mm">${b.face ? '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><ellipse cx="50" cy="52" rx="40" ry="45" fill="none" stroke="#1E2430" stroke-width="1.2"/><path d="M12 40c-6-2-8 14 0 16M88 40c6-2 8 14 0 16" fill="none" stroke="#1E2430" stroke-width="1.2"/></svg>' : ''}</div>`,
+      html: b => `<div class="draw ${b.face ? 'face' : ''}" style="height:calc(${b.h || 50}mm + var(--dh, 0mm))">${b.face ? '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><ellipse cx="50" cy="52" rx="40" ry="45" fill="none" stroke="#1E2430" stroke-width="1.2"/><path d="M12 40c-6-2-8 14 0 16M88 40c6-2 8 14 0 16" fill="none" stroke="#1E2430" stroke-width="1.2"/></svg>' : ''}</div>`,
       answer: b => arr(b.a).map(plain)
     },
     combo: {
@@ -608,20 +626,20 @@
     walk: {
       // fig は「ます ＋ すすみかた」まで（.wside を 開いたまま 返す。html や 画面の 部品が つづきを 入れて 閉じる）
       fig: b => `${gridHTML(b.g, 'wg', (r, c) => r === b.start[0] && c === b.start[1] ? 'st' : '')}<div class="wside"><div class="moves"><span>すすみかた</span>${[...b.moves].map(m => `<i>${m}</i>`).join('')}</div>`,
-      html: b => `<div class="walk">${K.walk.fig(b)}<div class="pick">${walkOpts(b).map(k => `<span>${icon(k)}</span>`).join('<i>・</i>')}</div></div></div>`,
+      html: b => `<div class="walk">${K.walk.fig(b)}<div class="pick">${walkOpts(b).map(k => option(icon(k))).join('')}</div></div></div>`,
       answer: b => { const e = walkEnd(b); return [cellName(b.g[e[0]][e[1]]) + ' に つく']; },
       extra: b => { const path = walkPath(b).map(p => p.join(',')); return gridHTML(b.g, 'wg', (r, c) => (r === b.start[0] && c === b.start[1] ? 'st ' : '') + (path.includes(r + ',' + c) ? 'on' : '')); }
     },
     // まるに いろを ぬる。cells = まるの数、a = [左から なんばんめ（0はじまり）] か、count = ぬる数（どこでも よい）。rows で 何行でも
     paint: {
       html: b => (b.rows || [b]).map(r => paintRow(r, null)).join(''),
-      answer: b => (b.rows || [b]).map(r => (r.l ? plain(r.l) + '：' : '') + (r.a ? `左から ${r.a.map(i => i + 1).join('・')}ばんめを ぬる` : `${r.count}こ ぬる（どこを ぬっても OK）`)),
+      answer: b => (b.rows || [b]).map(r => (r.l ? plain(r.l) + '：' : '') + (r.a ? `左から ${r.a.map(i => i + 1).join('・')}ばんめを ぬる` : `${r.count}こ ぬる${r.count < r.cells ? '（どこを ぬっても OK）' : ''}`)),
       extra: b => (b.rows || [b]).map(r => paintRow(r, r.a || Array.from({ length: r.count }, (_, i) => i))).join('')
     },
     // なぞる。chars / items = [{w, icon, y}]（うすい字と あいた ます。y = 漢字の 読みを 1文字ずつ）、lines = [{from, to, type}]（せん）
     trace: {
       html: b => b.lines ? `<div class="tlines">${b.lines.map(traceLine).join('')}</div>`
-        : `<div class="trace">${(b.items || [...b.chars].map(c => ({ w: c }))).map(it => `<div class="trow${it.y ? ' yo' : ''}">${it.icon ? icon(it.icon) : ''}${[...it.w].map((c, i) => `<span class="tc g">${it.y ? `<i>${esc(it.y[i])}</i>` : ''}${esc(c)}</span>`).join('')}${Array.from({ length: (b.boxes == null ? 2 : b.boxes) * [...it.w].length }, () => '<span class="tc"></span>').join('')}</div>`).join('')}</div>`,
+        : `<div class="trace">${(b.items || [...b.chars].map(c => ({ w: c }))).map(it => `<div class="trow${it.y ? ' yo' : ''}">${it.icon ? icon(it.icon) : (b.items || []).some(x => x.icon) ? '<span class="ic"></span>' : ''}${[...it.w].map((c, i) => `<span class="tc g">${it.y ? `<i>${esc(it.y[i])}</i>` : ''}${esc(c)}</span>`).join('')}${Array.from({ length: (b.boxes == null ? 2 : b.boxes) * [...it.w].length }, () => '<span class="tc"></span>').join('')}</div>`).join('')}</div>`,
       answer: b => [b.lines ? 'せんから 大きく はみ出さずに、さいごまで なぞれて いれば OK' : 'なぞった あと、あいた ますに 自分でも 書けて いれば OK（形が 少し ちがっても だいじょうぶ）']
     },
     // てんつなぎ。pts = [[x, y]]（0〜100）、name = できる 形、step = いくつとびで つなぐか（2なら 2・4・6…）
@@ -644,7 +662,7 @@
     },
     // しりとり。seq の null が あなあき、bank から えらぶ、a = あなに 入る ことば（じゅんに）
     chain: {
-      html: b => `<div class="chain">${b.seq.map((w, i) => `${i ? '<i>→</i>' : ''}<span class="${w == null ? 'cb' : ''}">${w == null ? '' : rb(w)}</span>`).join('')}</div><div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>`,
+      html: b => `<div class="chain"${need(chars(b.bank))}>${b.seq.map((w, i) => `<em>${i ? '<i>→</i>' : ''}<span class="${w == null ? 'cb' : ''}">${w == null ? '' : rb(w)}</span></em>`).join('')}</div><div class="bank">${b.bank.map(rb).join('<i>・</i>')}</div>`,
       answer: b => { let n = 0; return [b.seq.map(w => w == null ? '【' + plain(b.a[n++]) + '】' : chainText(w)).join(' → ')]; }
     },
     // ---- 2027年1月に ふやした 型 ----
@@ -686,11 +704,16 @@
     frames: {
       html: b => `<div class="frames">${b.items.map(it => `<div>${it.l ? `<b>${rb(it.l)}</b>` : ''}<span class="tf">${Array.from({ length: 10 }, (_, i) => `<i class="${i < it.n ? 'f c' + (it.c || 0) : ''}"></i>`).join('')}</span></div>`).join('')}</div>`
     },
+    // できごとの ながれ。steps = [{l: いつ, v: 見せる 数（なければ あきの ます）, a: こたえ}, '2人 おりた', …]。ますと、ますの あいだの できごとを こうごに ならべる（紙だけ。画面の 部品は まだ ない）
+    flow: {
+      html: b => `<div class="flow">${b.steps.map(s => typeof s === 'string' ? `<span class="fa"><small>${rb(s)}</small><i></i></span>` : `<span class="fb"><small>${rb(s.l)}</small><b>${s.v == null ? '' : rb(s.v)}</b></span>`).join('')}</div>`,
+      answer: b => [b.steps.filter(s => s.a).map(s => `${plain(s.l)}：${plain(s.a)}`).join('／')]
+    },
     // そのほかの 図。svg = 中身（viewBox は 0 0 w h）、mm = 紙での はば、label = 何の 図か
     zu: { html: b => `<div class="zu"><svg viewBox="0 0 ${b.w} ${b.h}" style="width:${b.mm || 120}mm" role="img" aria-label="${esc(b.label)}">${b.svg}</svg></div>` }
   };
   function roomsTable(b, sol) {
-    let s = `<table class="rooms ${sol ? 'solved' : ''}"><tbody>`;
+    let s = `<table class="rooms ${sol ? 'solved' : ''}" style="--cols:${b.cols}"><tbody>`;
     for (let f = b.floors; f >= 1; f--) {
       s += '<tr>';
       for (let c = 0; c < b.cols; c++) {
@@ -823,7 +846,7 @@
       const body = (K[b.k] || K.text).html(b);
       if (!b.p) return `<div class="fig k-${b.k}">${body}</div>`;
       n++;
-      return `<section class="q k-${b.k}"><div class="qh"><span class="qn">${n}</span><p>${rb(b.p)}${b.hint ? `<small>${rb(b.hint)}</small>` : ''}</p></div>${body}</section>`;
+      return `<section class="q k-${b.k}"><div class="qh"><span class="qn">${n}</span><p>${rb(b.p)}${b.hint ? `<small>${rb(b.hint)}</small>` : ''}</p></div>${cluesHTML(b)}${body}</section>`;
     }).join('');
   }
   function sheetHTML(issue, e, pageNo) {
@@ -832,7 +855,7 @@
     const story = s.s ? `<div class="story ${s.letter ? 'letter' : ''}">${s.letter ? `<p class="to">${rb(s.letter.to)}へ</p>` : ''}${s.s.replace(/、\n/g, '、').split('\n').map(l => `<p>${rb(l)}</p>`).join('')}${s.letter ? `<p class="from">${rb(s.letter.from)}より</p>` : ''}</div>` : '';
     const talk = talkOf(s, pageNo);
     // 紙面の 下は、左から「ほうこく（お子さん）→ ひとこと（おうちの方）→ サイン」。親子の やりとりの じゅんに ならべる。
-    return `<article class="sheet ${e.kind} ${issue.big ? 'big' : ''}" ${s.tight ? 'data-tight="1"' : ''} id="p${pageNo}" data-title="${esc(plain(s.t))}">
+    return `<article class="sheet ${e.kind} ${issue.big ? 'big' : issue.month >= 4 && issue.month <= 7 ? 'mid' : ''}" ${s.tight ? 'data-tight="1"' : ''} id="p${pageNo}" data-title="${esc(plain(s.t))}">
       <header class="sh"><span class="where">${rb(where)}</span><span class="tag">${tag}</span></header>
       <div class="ttl"><span class="no"><b>${e.n}</b>まいめ</span><h2>${rb(s.t)}</h2></div>
       <p class="date">ひづけ：<i></i><ruby>月<rt>がつ</rt></ruby><i></i><ruby>日<rt>にち</rt></ruby></p>
@@ -857,7 +880,7 @@
       <img src="${base || ''}assets/hero-cat-detective.jpg" alt=""></div>
       <p class="cv-name">なまえ<span></span></p>
       <p class="cv-waza"><b>たんていの<br>3つの わざ</b>${WAZA.map((w, i) => `<span><i>${i + 1}</i>${w[0]}<small>${w[1]}</small></span>`).join('')}</p>
-      <h3>ちょうさの よてい</h3><p class="cv-note">おわったら □に ✔を つけよう。${issue.sections ? '' : '★は チャレンジだよ。'}</p>
+      <h3>ちょうさの よてい</h3><p class="cv-note">おわったら □に ✔を つけよう。${issue.sections ? '' : '★は チャレンジだよ。'} <span>えらぶ もんだいは、□に ○を つけてね。</span></p>
       ${lists}
       <p class="cv-foot">こたえと「おうちの方からの声かけ例」は、べつの PDF「解答例・声かけガイド」に あります。<br>ご家庭で自由に印刷してお使いください。 https://nozomitaguchi.github.io/ohanashi-tantei/</p></article>`;
   }
@@ -879,6 +902,7 @@
     return out;
   }
   function guideHTML(issue) {
+    const mixed = Boolean(issue.sections) && flat(issue).every(e => e.s.set);   // いろいろな しゅるいを まぜた 本（パズルドリル）
     const intro = `<header class="g-head"><p>おはなし探偵プリント　${issue.grade || '小1'}・${issue.label}</p><h1>解答例・声かけガイド</h1><p class="g-theme">『${esc(plain(issue.title))}』　${esc(plain(countText(issue)).replace(/ /g, ''))}</p></header>
       <section class="g-intro"><h2>このプリントが 大切にしていること</h2>
       <p>おはなし探偵プリントは、答えを出す練習である前に、<b>親子で「読んで・考えて・話す」10分</b>をつくるための道具です。お子さんは探偵になって、三つの「わざ」を使います。</p>
@@ -901,7 +925,7 @@
       <li><b>むずかしすぎる。</b>★チャレンジやおまけは、いっしょに考えるページです。答えを見ながら「なるほど」と話すだけでも力になります。</li>
       <li><b>かんたんすぎる。</b>「数を変えたらどうなる？」「おうちの人に問題を出してみて」と、作る側に回ってもらいます。</li></ul>
       ${issue.note ? `<p class="g-note">${esc(issue.note)}</p>` : ''}</section>
-      <p class="g-order">ガイドの見方：左が「解答例」、右が「声かけ例」です。「まめちしき」は、お子さんの「なんで？」に答えるための、おうちの方むけの知識です。<br>のっている順番：${issue.sections ? issue.sections.map(x => `「${esc(plain(x.title))}」`).join(' → ') : issue.weeks.map((w, i) => `第${i + 1}週「${esc(plain(w.title))}」`).join(' → ') + ' → おまけワーク'}</p>`;
+      <p class="g-order">ガイドの見方：${mixed ? 'はじめに、4つのレベルの「解答例」を、プリントの順にのせました。そのあとに、パズルの種類ごとの「声かけ」（ほうこくのお題、きょうの ひとこと、ほめどころ、考え方のヒント）があります。' : '左が「解答例」、右が「声かけ例」です。'}「まめちしき」は、お子さんの「なんで？」に答えるための、おうちの方むけの知識です。${mixed ? '' : `<br>のっている順番：${issue.sections ? issue.sections.map(x => `「${esc(plain(x.title))}」`).join(' → ') : issue.weeks.map((w, i) => `第${i + 1}週「${esc(plain(w.title))}」`).join(' → ') + ' → おまけワーク'}`}</p>`;
     const sub = (cls, label, items) => arr(items).length ? `<div class="g-sub ${cls}"><h5>${label}</h5>${arr(items).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '';
     // 「ほうこく」のお題と「きょうの ひとこと」は、そのプリントのために書いたものだけをのせる（共通の問いかけは紙面の下にあるので、ここではくり返さない）。
     // 同じ組み合わせが何まいも続くとき（文章題50の同じレベルなど）は、はじめに1回だけ、まとめてのせる。
@@ -910,25 +934,32 @@
     const sheets = flat(issue), talks = sheets.map((e, i) => talkOf(e.s, i + 2)), sets = sheets.map(e => (e.s.report && e.s.set) || '');
     const grouped = sets.map((k, i) => Boolean(k) && (k === sets[i - 1] || k === sets[i + 1]));
     const keys = talks.map((t, i) => t.own && !grouped[i] ? t.report + '\n' + t.ask : '');
-    const membersOf = i => { let a = i, b = i; while (sets[a - 1] === sets[i]) a--; while (sets[b + 1] === sets[i]) b++; return sheets.slice(a, b + 1).map(x => x.s); };
+    const membersOf = i => { if (mixed) return sheets.filter((_, n) => sets[n] === sets[i]).map(x => x.s); let a = i, b = i; while (sets[a - 1] === sets[i]) a--; while (sets[b + 1] === sets[i]) b++; return sheets.slice(a, b + 1).map(x => x.s); };
     const commonTips = i => { const m = membersOf(i); return arr(m[0].tip).filter(t => m.every(x => arr(x.tip).includes(t))); };
     const setBox = i => {
       const members = membersOf(i), seen = new Set(), common = commonTips(i);
       const rows = members.filter(m => !seen.has(m.report + '\n' + m.ask) && seen.add(m.report + '\n' + m.ask));
       const more = sub('know', 'まめちしき', members.map(m => m.know).find(Boolean)) + sub('life', 'くらしで ためそう', members.map(m => m.life).find(Boolean));
-      return `<section class="g-run g-set"><h3>「${esc(sets[i])}」${members.length}まいの声かけ<small>プリントの下には、このうちの1組がのっています</small></h3>
+      return `<section class="g-run g-set"><h3>「${esc(sets[i])}」${members.length > 1 || !mixed ? members.length + 'まい' : ''}の声かけ<small>${rows.length > 1 ? 'プリントの下には、このうちの1組がのっています' : ''}</small></h3>
         <table><thead><tr><th>お子さんの「ほうこく」のお題</th><th>きょうの ひとこと</th><th>ほめどころ</th></tr></thead>
         <tbody>${rows.map(m => `<tr><td>${esc(plain(m.report))}</td><td>${esc(quote(m.ask))}</td><td>${arr(m.praise).map(x => esc(quote(x))).join('<br>')}</td></tr>`).join('')}</tbody></table>
         ${common.length ? `<div class="g-sub tips"><h5>考え方のヒント</h5><ul>${common.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
         ${more ? `<div class="g-more">${more}</div>` : ''}</section>`;
     };
+    const ansOf = s => answersOf(s).map(a => `<div class="ga">${a.n ? `<span class="gn">(${a.n})</span>` : ''}<div>${a.lines.map(l => `<p>${esc(l)}</p>`).join('')}${a.extra}</div></div>`).join('');
+    if (mixed) {
+      const card = (e, i) => { const own = arr(e.s.tip).filter(t => !commonTips(i).includes(t));
+        return `<section class="g-item g-mini"><h3><span>${e.n}まいめ</span>${esc(plain(e.s.t))}</h3><div class="g-box"><div class="g-ans">${ansOf(e.s)}</div>${own.length ? `<ul class="g-own">${own.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div></section>`; };
+      const levels = issue.sections.map(x => `<h2 class="g-part">${esc(plain(x.title))}<small>解答例</small></h2><div class="g-minis cols">${sheets.map((e, i) => e.sec === x || plain(e.wt) === plain(x.title) ? card(e, i) : '').join('')}</div>`).join('');
+      return `<div class="guide">${intro}${levels}<h2 class="g-part">パズルの種類ごとの声かけ</h2>${sets.map((k, i) => sets.indexOf(k) === i ? setBox(i) : '').join('')}</div>`;
+    }
     const body = sheets.map((e, i) => {
       const s = e.s, talk = talks[i], first = keys[i] && keys[i] !== keys[i - 1];
       let run = 1; while (first && keys[i + run] === keys[i]) run++;
       const single = first && run === 1;
       const shared = first && run > 1 ? `<section class="g-run"><h3>ここからの${run}まいは、「ほうこく」のお題と「きょうの ひとこと」が共通です</h3><div class="g-run-cols">${sub('rep', 'お子さんの「ほうこく」のお題', plain(talk.report))}${sub('ask', 'きょうの ひとこと', quote(talk.ask))}</div></section>` : '';
       const head = e.sec ? `${esc(plain(e.wt))}・${e.n}まいめ` : e.kind === 'om' ? `おまけ・${e.n}まいめ` : `第${e.week}週・${e.n}まいめ`;
-      const ans = answersOf(s).map(a => `<div class="ga">${a.n ? `<span class="gn">(${a.n})</span>` : ''}<div>${a.lines.map(l => `<p>${esc(l)}</p>`).join('')}${a.extra}</div></div>`).join('');
+      const ans = ansOf(s);
       const badge = e.kind === 'ch' ? '<em>チャレンジ</em>' : '', aim = s.aim ? `<small>${esc(plain(s.aim))}</small>` : '';
       const title = `<h3><span>${head}</span>${esc(plain(s.t))}${badge}${aim}</h3>`;
       if (grouped[i]) {
@@ -957,29 +988,46 @@
     const mm = px => px * 297 / sheet.getBoundingClientRect().height;
     const free = () => mm(foot.getBoundingClientRect().top - body.lastElementChild.getBoundingClientRect().bottom);
     const set = (k, v) => sheet.style.setProperty(k, v.toFixed(2) + 'mm');
-    ['--fs', '--gap', '--lh', '--sp', '--cx', '--rx', '--hx', '--chx', '--bx', '--top', '--rdx', '--dtx'].forEach(k => sheet.style.removeProperty(k));
+    ['--fs', '--gap', '--lh', '--sp', '--cx', '--rx', '--hx', '--chx', '--bx', '--rdx', '--dtx', '--ck', '--pt', '--dh', '--lt', '--cp', '--df', '--cb', '--am', '--nu', '--sq', '--gr', '--ox', '--wk'].forEach(k => sheet.style.removeProperty(k));
     sheet.classList.toggle('tight', sheet.dataset.tight === '1');
+    const more = [...sheet.querySelectorAll('.wl.more')];   // 足した 書く 線は、入りきらなければ うしろから はずす
+    more.forEach(e => { e.hidden = false; });
+    while (more.length && free() < KEEP) more.pop().hidden = true;
     if (free() < KEEP - 2) sheet.classList.add('tight');
     if (!sheet.classList.contains('tight')) {
-      for (const fs of sheet.classList.contains('big') ? [20, 19, 18, 17] : [16, 15.5, 15, 14.5, 14]) { sheet.style.setProperty('--fs', fs + 'pt'); if (free() >= KEEP + 4) break; sheet.style.removeProperty('--fs'); }
+      for (const fs of sheet.classList.contains('big') ? [20, 19, 18, 17] : [18, 17, 16, 15.5, 15, 14.5, 14].slice(sheet.classList.contains('mid') ? 0 : 1)) {   // 年長さん・1学期・そのあと、の じゅんに 字を 小さく
+        sheet.style.setProperty('--fs', fs + 'pt'); if (free() >= KEEP + 4) break; sheet.style.removeProperty('--fs'); }
     }
     const grow = (sel, key, max, share) => {
       const n = sheet.querySelectorAll(sel).length, f = free() - KEEP;
       if (n && f > 0) set(key, Math.min(max, f * share / n));
     };
     grow('table.maze tr', '--cx', sheet.querySelector('table.maze.m8, table.maze.m7') ? 8 : 11, .9);
-    grow('table.rooms tr', '--rx', 14, .7);
+    grow('table.rooms tr', '--rx', 26, .7);
     grow('table.chart tr', '--chx', 3.4, .8);
     grow('table.bingo tr', '--bx', 8, .6);
     grow('.hid p', '--hx', 9, .6);
-    grow('.body .road', '--rdx', 45, .8);
-    grow('.body svg.dots', '--dtx', 40, .8);
+    grow('.body .road', '--rdx', 60, .85);
+    grow('.body svg.dots', '--dtx', 60, .8);
+    grow('.clocks:not(.c2) figure:nth-child(3n+1) svg, .clocks.c2 figure:nth-child(2n+1) svg', '--ck', 11, .7);   // よこ 1れつごとに 数える
+    grow('table.tb.grid tr', '--gr', 4, .6);
+    grow('.letters tr', '--lt', sheet.querySelector('.letters tr:nth-child(7)') ? 3.5 : 5, .8);
+    grow('table.nuri tr', '--nu', sheet.querySelector('table.nuri.ten, table.nuri.many') ? 4.5 : 3.4, .85);
+    grow('.spell', '--sq', 3, .25);
+    grow('.diff figure:first-child tr', '--df', sheet.classList.contains('big') ? 1.5 : 3.5, .8);
+    grow('.copy', '--cp', sheet.classList.contains('big') ? 6 : 14, .8);
+    grow('.draw:not(.face)', '--dh', 34, .8);
+    const cubes = [...sheet.querySelectorAll('.cubes svg')].map(s => s.viewBox.baseVal);   // つみきの 図：1こぶんの 大きさを、よこに ならぶ はんいで 広げる
+    if (cubes.length && free() > KEEP) set('--cb', Math.max(0, Math.min(.36, (free() - KEEP) * .6 / Math.max(...cubes.map(v => v.height)), (168 - 12 * (cubes.length - 1)) / cubes.reduce((t, v) => t + v.width, 0) - .92)));
+    grow('.paint', '--pt', 3.4, .5);
+    grow('.amida', '--am', 30, .6);
+    grow('.walk tr', '--wk', sheet.classList.contains('big') ? 0 : 3, .7);
+    grow('table.ox tr', '--ox', 2.4, .5);
     grow('.body .ln, .body .wl', '--lh', 4, .4);
     grow('.story', '--sp', 3, .25);
-    let f = free() - KEEP;
-    if (f > 0) set('--gap', Math.min(18, f / Math.max(1, body.children.length - 1)));
-    f = free() - KEEP;
-    if (f > 6) set('--top', f * .4);   // それでも あまる ときは、上下に ふりわける
+    // 問題は 上から つめて ならべる。問題と 問題の あいだは ほどほどに あけて、あまりは いちばん 下に のこす
+    const f = free() - KEEP;
+    if (f > 0) set('--gap', Math.min(6, f / Math.max(1, body.children.length - 1)));
   }
   /* ---------- 号の ならび（やさしい じゅん） ---------- */
   // 一覧（アプリの ホームと プリントの ページ）は、この 棚に 分けて ならべる。上の 棚ほど やさしく、棚の 中も 月の じゅんに 少しずつ むずかしく なる。
@@ -999,7 +1047,7 @@
 
   const fitAll = scope => (scope || document).querySelectorAll('.sheet:not(.cover)').forEach(fitSheet);
 
-  const api = { fitSheet, fitAll, shelves, ymOf, findIssue, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, quote, ICONS,
+  const api = { fitSheet, fitAll, shelves, ymOf, findIssue, countText, ISSUES, K, flat, workHTML, guideHTML, answersOf, sheetHTML, coverHTML, evalExpr, fmtExpr, cluesHTML, solveOrder, solveLogic, solveRooms, solveMaze, combos, logicHints, roomHints, plain, rb, quote, ICONS,
     icon, iconAt, rng, gridHTML, diffCells, walkPath, walkEnd, walkOpts, roadMaze, roadSVG, amidaMap, sceneSlots, chainText, spellText, bondParts, bondHoles, searchHits, searchCells, nuriCells, nuriCount, unitLines, copyLines, talkOf, WAZA, screenAnswer, bareKanji, CIRC };
   root.OTPrint = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

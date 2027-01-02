@@ -28,6 +28,16 @@
       if (!d[to]) d[to] = d[k];
       delete d[k]; moved = true;
     }
+    // まぜなおした 号（データの from = 前の 何まいめか。0はじまり）。前の 中身で ついた「とけた」と はなまるを、いまの ばしょに うつす。なくなった プリントの ものは けす。
+    for (const i of P.ISSUES) {
+      const list = P.flat(i), at = n => i.id + '/' + n;
+      if (!list.some(e => e.s.from != null)) continue;
+      const old = list.map((e, n) => d[at(n)] && !d[at(n)].rev ? d[at(n)] : null);
+      if (!old.some(Boolean)) continue;
+      old.forEach((r, n) => { if (r) delete d[at(n)]; });
+      list.forEach((e, n) => { const r = e.s.from != null && old[e.s.from]; if (r && !d[at(n)]) d[at(n)] = { ...r, rev: e.s.rev }; });
+      moved = true;
+    }
     try {
       if (moved) localStorage.setItem(KEY, JSON.stringify(d));
       if (P.ISSUES.some(i => i.was && i.was === localStorage.getItem(LAST))) localStorage.removeItem(LAST);
@@ -126,7 +136,7 @@
     show(`<div class="ot-section-head"><span class="ot-eyebrow">${issue.label} / ${P.flat(issue).length}まい</span><button class="ot-ghost-btn" id="sheet-back">もどる</button></div>
       <div class="q-head"><h1 class="level-heading">${rb(issue.title)}</h1>${OTVoice.buttonHTML('list-listen', 'きく')}</div><p class="page-lead">${S.LEAD.issue}</p>
       ${groupsOf(issue).map(g => `<h2 class="sheet-group">${rb(g.title)}</h2><div class="sheet-list">${g.items.map(({ e, i }) =>
-        `<button class="sheet-item ${got(issue, i, e) ? 'is-done' : ''} ${signed(issue, i, e) ? 'is-signed' : ''}" data-i="${i}"><span class="sheet-no">${got(issue, i, e) ? '✓' : e.kind === 'ch' ? '★' : e.n}</span><span class="sheet-name">${rb(e.s.t)}</span>${signed(issue, i, e) ? `<span class="sheet-sign" role="img" aria-label="サインを もらった">${HANAMARU}</span>` : ''}</button>`).join('')}</div>`).join('')}
+        `<button class="sheet-item ${got(issue, i, e) ? 'is-done' : ''} ${signed(issue, i, e) ? 'is-signed' : ''}" data-i="${i}"><span class="sheet-no">${got(issue, i, e) ? '✓' : e.kind === 'ch' && !e.sec ? '★' : e.n}</span><span class="sheet-name">${rb(e.s.t)}</span>${signed(issue, i, e) ? `<span class="sheet-sign" role="img" aria-label="サインを もらった">${HANAMARU}</span>` : ''}</button>`).join('')}</div>`).join('')}
       <p class="sheet-print"><a href="print.html#${issue.id}">この 号の プリント（PDF）を 見る</a></p>`);
     app.querySelector('#sheet-back').onclick = () => go([]);
     app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(sheetRoute(issue, Number(b.dataset.i))));
@@ -759,7 +769,7 @@
       const fig = from.cloneNode(true), ink = [...from.querySelectorAll('canvas')];
       // かいた えは、たてと よこの わりあいを かえずに 小さく する
       fig.querySelectorAll('canvas').forEach((c, i) => { c.getContext('2d').drawImage(ink[i], 0, 0); c.parentElement.style.cssText = `aspect-ratio:${c.width}/${c.height};height:auto;min-height:0`; });
-      fig.querySelectorAll('.help, .self-note, .num-pad, .letter-bank, .ot-choice-list, .reveal, .self-answer').forEach(x => (x.closest('p') || x).remove());
+      fig.querySelectorAll('.help, .self-note, .num-pad, .letter-bank, .ot-choice-list, .amida-pick, .reveal, .self-answer').forEach(x => (x.closest('p') || x).remove());
       fig.querySelectorAll('.is-active').forEach(x => x.classList.remove('is-active'));
       fig.querySelectorAll('button').forEach(x => { x.disabled = true; });
       fig.querySelectorAll('[tabindex]').forEach(x => { x.removeAttribute('tabindex'); x.removeAttribute('role'); });
@@ -772,7 +782,7 @@
       tries = 0;
       OhanashiUI.settle();   // つぎの もんだいに かわった すぐあとの タップは うけながす（2度おしで とばさない）
       solve.innerHTML = `<div class="q-head"><span class="session-status">もんだい ${pos + 1} / ${steps.length}</span>${OTVoice.buttonHTML('q-listen', 'もんだいを きく')}</div><h2 class="ot-step-heading" tabindex="-1">${rb(b.p || (b.label ? b.label + '　' : '') + PROMPT[b.k])}</h2>
-        ${b.hint ? `<p class="muted q-hint">${rb(b.hint)}</p>` : ''}${seenHTML(seen)}<div class="widget fig-scroll"></div><div class="actions"><button class="ot-primary-btn" id="sheet-check"></button></div>`;
+        ${b.hint ? `<p class="muted q-hint">${rb(b.hint)}</p>` : ''}${seenHTML(seen)}${P.cluesHTML(b)}<div class="widget fig-scroll"></div><div class="actions"><button class="ot-primary-btn" id="sheet-check"></button></div>`;
       const check = solve.querySelector('#sheet-check');
       const changed = () => { check.disabled = !widget.ready(); };
       widget = (S.modeOf(b, s) === 'self' ? selfCheck : W[b.k])(b, solve.querySelector('.widget'), changed, s);

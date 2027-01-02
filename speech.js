@@ -288,12 +288,12 @@
   }
   /* まえの もんだい：画面は 問題を 1つずつ 出すので、前の 問題の 図や 答えを 使う 問題（データの see: 1 や see: [1, 2]。紙の (1)・(2) の 番号）では、とけた あとの 前の 問題を 上に のこす。
    * 紙は 1まいに ぜんぶ 見えて いるので、プリントでは 何も しない。見せかたは 3とおり：
-   *   text … 問題の 文（「あと なんこ」のように、文が ないと 何の ことか わからない もの）／ lines … 答えの 行（ことばで わかる もの）／ どちらでも ない ときは、といた あとの 図 */
+   *   text … 問題の 文（「あと なんこ」のように、文が ないと 何の ことか わからない もの）／ lines … 答えの 行（ことばで わかる もの）／ どちらでも ない ときは、といた あとの 図（seeFig: true なら いつも 図） */
   const SEEN_LINES = { calc: [0, 1], ans: [0, 1], pick: [0, 1], search: [0, 1], amida: [0, 1], match: [0], order: [1, 2], sort: [0], table: [0] };
   const SEEN_SAY = new Set(['ox', 'bars', 'spell']);   // 図の 中の ことばも、おすと 読む
   function seen(b, sheet) {
     return arr(b.see).map(n => {
-      const q = sheet.q.filter(x => x.p)[n - 1], range = q.k === 'table' && modeOf(q, sheet) !== 'self' ? null : SEEN_LINES[q.k];
+      const q = sheet.q.filter(x => x.p)[n - 1], range = b.seeFig || (q.k === 'table' && modeOf(q, sheet) !== 'self') ? null : SEEN_LINES[q.k];
       return { n, b: q, text: q.k === 'calc' || q.k === 'pick' || q.k === 'write' || (q.k === 'ans' && (q.rows || [q]).length < 2), lines: range ? P.screenAnswer(q).kid.slice(...range) : null };
     });
   }
@@ -304,7 +304,7 @@
   function question(b, sheet) {
     const mode = modeOf(b, sheet), help = helpText(b, mode);
     const inside = !BODY[b.k] || (mode === 'self' && !SELF_BODY.has(b.k)) ? [] : BODY[b.k](b).filter(Boolean).map(s => ({ ...s, sel: s.sel.split(', ').map(x => '.widget ' + x).join(', ') }));
-    return said([...(b.p ? [seg(b.p.replace(/\{\w+:k\}/g, ''), 'h2')] : [seg(b.label || '', 'h2'), seg(PROMPT[b.k], 'h2')]), b.hint ? seg(b.hint, '.q-hint') : null, ...seenSegs(b, sheet), ...inside, help ? seg(help, '.widget .help', { help: true }) : null]);
+    return said([...(b.p ? [seg(b.p.replace(/\{\w+:k\}/g, ''), 'h2')] : [seg(b.label || '', 'h2'), seg(PROMPT[b.k], 'h2')]), b.hint ? seg(b.hint, '.q-hint') : null, ...seenSegs(b, sheet), ...(b.clues ? hintSegs(b.clues).map(s => ({ ...s, sel: s.sel.replace('.hints', '.clues') })) : []), ...inside, help ? seg(help, '.widget .help', { help: true }) : null]);
   }
   // こたえ：ことばの ある 行だけを 読む。数だけの 行（めいろの 道じゅん など）は、見れば わかるので 読まない。
   const ANSWER_LINE = {

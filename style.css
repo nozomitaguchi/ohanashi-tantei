@@ -216,6 +216,7 @@ html{touch-action:manipulation}
 .self-answer,.sheet-answer{margin-top:10px;padding:10px 14px;border-left:4px solid var(--ot-sage);background:var(--ot-sage-soft);border-radius:0 10px 10px 0;font-size:1rem;font-weight:700;line-height:2.1;text-align:left}
 .self-answer p,.sheet-answer p{margin:0}
 .self-answer .ic,.sheet-answer .ic{width:1.9em;height:1.9em;vertical-align:-.55em}
+.self-answer .paint,.sheet-answer .paint{flex-wrap:wrap;gap:8px}
 /* こたえに そえる、おうちの方むけの 説明（ふりがなの ない 漢字まじりの 文） */
 .for-parent{margin-top:8px;padding:6px 12px 8px;border:1px dashed var(--ot-border-strong);border-radius:8px;background:rgba(255,255,255,.72);color:var(--ot-ink-soft);font-family:var(--ot-font-body);font-size:.82rem;font-weight:400;line-height:1.75;word-break:normal;overflow-wrap:normal}
 .for-parent b{display:block;font-size:.72rem;color:#8A5D0A;letter-spacing:.04em}
@@ -286,7 +287,7 @@ html{touch-action:manipulation}
 .icon-choices .ot-choice-btn { width: auto; min-width: 72px; justify-content: center; text-align: center; }
 .icon-choices .ic, .ot-choice-btn .ic { width: 44px; height: 44px; vertical-align: middle; }
 .ot-choice-btn .ic.small { width: 30px; height: 30px; } .ot-choice-btn .ic.large { width: 66px; height: 66px; }
-.ot-sheet .paint { flex-wrap: wrap; gap: 10px; }
+.ot-sheet .paint { flex-wrap: wrap; gap: 10px; } .ot-sheet .paint b.num { font-size: 1.5rem; }
 .ot-sheet .paint .pdot { width: 46px; height: 46px; cursor: pointer; }
 .ot-sheet svg.dots { height: auto; width: min(100%, 360px); }
 .dots [data-d] { cursor: pointer; outline: none; }
@@ -327,7 +328,7 @@ html{touch-action:manipulation}
 .ot-sheet .bonds { gap: 20px 40px; } .ot-sheet .bond svg { width: 92px; height: 24px; }
 .ot-sheet .bond .bc { width: 50px; height: 50px; font-size: 1.4rem; } .ot-sheet .bond .bp { gap: 12px; }
 .ot-sheet .bond .fld { min-width: 0; width: 50px; height: 50px; padding: 0; border-radius: 50%; font-size: 1.4rem; } .ot-sheet .bond.be > .fld { width: 66px; border-radius: 10px; }
-.ot-sheet .bond.be { gap: 10px; } .ot-sheet .bond.be b { height: 50px; font-size: 1.6rem; } .ot-sheet .bond .bk { margin: 0 -18px; }
+.ot-sheet .bond.be { gap: 10px; padding-left: 18px; } .ot-sheet .bond.be b { height: 50px; font-size: 1.6rem; } .ot-sheet .bond .bk { margin: 0 -18px; }
 .ot-sheet .bond .bk .bc { width: 46px; height: 46px; } .ot-sheet .bond .bk svg { margin-top: -6px; }
 .ot-sheet .find { flex-wrap: wrap; gap: 14px 22px; } .ot-sheet .letters td { width: 50px; height: 50px; font-size: 28px; } .ot-sheet .letters .cell-btn { min-height: 48px; }
 .ot-sheet .find .fw { flex-direction: row; flex-wrap: wrap; gap: 6px 14px; } .ot-sheet .find .fw .ic { width: 44px; height: 44px; }
@@ -340,7 +341,7 @@ html{touch-action:manipulation}
 .ot-sheet .cubes { gap: 12px clamp(8px, 4%, 34px); } .ot-sheet .cubes:not(:has(figure:nth-child(4))) { flex-wrap: nowrap; } .ot-sheet .cubes figure { flex: 0 1 auto; min-width: 0; } .ot-sheet .cubes svg { width: calc(var(--w) * 2.9px); max-width: 100%; height: auto; }
 .ot-sheet .zu svg { width: min(100%, 460px) !important; margin: 0; }
 .ot-sheet .nuri td { width: clamp(36px, 10.5vw, 54px); height: clamp(36px, 10.5vw, 54px); } .ot-sheet .nuri.many td { width: clamp(32px, 9vw, 46px); height: clamp(32px, 9vw, 46px); } /* 10ますの 表は、はばに あわせて ますを ちぢめる（いつも ま四角） */
-.ot-sheet .nuri.ten:has(.cell-btn) { table-layout: fixed; width: 100%; max-width: 500px; } .ot-sheet .nuri.ten tr > :first-child { width: 34px; } .ot-sheet .nuri.ten td { width: auto; height: auto; } .ot-sheet .nuri.ten .cell-btn { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 1; }
+.ot-sheet .nuri.ten:has(.cell-btn) { table-layout: fixed; width: 100%; max-width: 500px; } .ot-sheet .nuri.ten tr > :first-child { width: 34px; } .ot-sheet .nuri.ten.h3 tr > :first-child { width: 50px; } .ot-sheet .nuri.ten td { width: auto; height: auto; } .ot-sheet .nuri.ten .cell-btn { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 1; }
 .ot-sheet .nuri th { font-size: 20px; padding: 0 5px; } .ot-sheet .nuri { touch-action: none; -webkit-user-select: none; user-select: none; }
 @media(max-height:480px){ .ot-sheet .nuri.many td { width: 38px; height: 38px; } }
 @media(max-width:420px){ .ot-sheet .letters td { width: 42px; height: 42px; font-size: 24px; } .ot-sheet .letters .cell-btn { min-height: 40px; } .ot-sheet .track span { height: 50px; font-size: .95rem; } .ot-sheet .track .ic { width: 24px; height: 24px; } .ot-sheet .sc, .ot-sheet .sw .fld { flex-basis: 42px; width: 42px; height: 42px; font-size: 27px; } .ot-sheet .sw { gap: 4px; }

@@ -28,6 +28,7 @@ const FONTS = [['Klee One', 'klee-one', [400, 600]], ['Zen Maru Gothic', 'zen-ma
   await page.goto('file://' + path.join(root, 'print.html'));
   const issues = (await page.evaluate(() => OTPrint.ISSUES.map(i => ({ id: i.id, was: i.was, label: i.label, grade: i.grade || '小1' })))).filter(i => !wanted.length || wanted.includes(i.id));
   let problems = 0;
+  const ROOMY = 45;   // これより 下が あいて いたら 知らせる（mm。README「紙面のきまり」）
   for (const issue of issues) for (const doc of ['work', 'guide']) {
     await page.goto('file://' + path.join(root, 'print.html') + `?issue=${issue.id}&doc=${doc}`);
     await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); OTPrint.fitAll(document); await new Promise(r => setTimeout(r, 50)); });
@@ -37,14 +38,15 @@ const FONTS = [['Klee One', 'klee-one', [400, 600]], ['Zen Maru Gothic', 'zen-ma
         const body = s.querySelector('.body'), foot = s.querySelector('.sf');
         const cut = Math.max(s.scrollHeight - s.clientHeight, body ? body.scrollHeight - body.clientHeight : 0, s.scrollWidth - s.clientWidth);
         const wide = [...s.querySelectorAll('.body *')].some(e => e.getBoundingClientRect().right > s.getBoundingClientRect().right - 30);
-        const free = body && foot ? Math.round(foot.getBoundingClientRect().top - Math.max(...[...body.children].map(c => c.getBoundingClientRect().bottom), body.getBoundingClientRect().top)) : 0;
+        const free = body && foot ? Math.round((foot.getBoundingClientRect().top - Math.max(...[...body.children].map(c => c.getBoundingClientRect().bottom), body.getBoundingClientRect().top)) * 297 / s.getBoundingClientRect().height) : 0;   // 下に あまった 高さ（mm）
         return { page: i + 1, title: s.dataset.title, cut, wide, free, fs: s.style.getPropertyValue('--fs') || (s.classList.contains('tight') ? 'tight' : '') };
       })
     }), doc);
     if (report.fonts.length) { problems++; console.warn(`  ! フォントが読みこめていません: ${report.fonts.join(', ')}`); }
     for (const o of report.over) {
       if (o.cut > 1 || o.wide) { problems++; console.warn(`  ! ${issue.id} p${o.page}「${o.title}」が はみ出しています（たて ${o.cut}px${o.wide ? '・よこ' : ''}）`); }
-      else if (process.env.OT_VERBOSE) console.log(`    p${o.page} 余白 ${o.free}px ${o.fs} ${o.title}`);
+      else if (process.env.OT_VERBOSE) console.log(`    p${o.page} 余白 ${o.free}mm ${o.fs} ${o.title}`);
+      if (o.free >= ROOMY) console.log(`    ${issue.id} p${o.page}「${o.title}」は 下が ${o.free}mm あいています（問題を 足すか、ほかの 形に）`);
     }
     const file = path.join(out, `ohanashi-tantei-print-${issue.id}${doc === 'guide' ? '-guide' : ''}.pdf`);
     await page.pdf({

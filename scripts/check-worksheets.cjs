@@ -26,7 +26,7 @@ function checkUnit(n, r, story, where) {
   // 答えの 線の となりの「日」「人」には ふりがなを つけない（render.js の unit）。そのぶん、問題の 文に 読みが ある こと。
   if (word === '日' || word === '人') assert.ok(story.includes(`なん[${word}|${yomi}]`) || story.includes('何' + word), `${where} 問題の 文に「なん${word}」の 読みが ない`);
 }
-const ADULT = new Set(['a', 'n', 'alt', 'e', 'checks', 'k', 'note', 'vals', 'short', 'cls', 'g', 'step', 'hints', 'b', 'deco', 'pts', 'lines', 'moves', 'start', 'rungs', 'name', 'from', 'to', 'icon', 'type', 'svg']);
+const ADULT = new Set(['a', 'n', 'alt', 'e', 'checks', 'k', 'note', 'vals', 'short', 'cls', 'g', 'step', 'hints', 'facts', 'b', 'deco', 'pts', 'lines', 'moves', 'start', 'rungs', 'name', 'from', 'to', 'icon', 'type', 'svg']);
 function childText(node, out) {
   if (typeof node === 'string') out.push(node);
   else if (Array.isArray(node)) node.forEach(v => childText(v, out));
@@ -64,12 +64,21 @@ for (const issue of P.ISSUES) {
   }
   assert.ok(fs.existsSync(`pdf/ohanashi-tantei-print-${issue.id}.pdf`) && fs.existsSync(`pdf/ohanashi-tantei-print-${issue.id}-guide.pdf`), issue.id + ' の PDF がありません（node scripts/build-pdf.cjs）');
   if (issue.was) for (const g of ['', '-guide']) { const pdf = id => `pdf/ohanashi-tantei-print-${id}${g}.pdf`; assert.ok(fs.existsSync(pdf(issue.was)) && fs.readFileSync(pdf(issue.was)).equals(fs.readFileSync(pdf(issue.id))), `${pdf(issue.was)} が、${pdf(issue.id)} と 同じ 中身で ありません（node scripts/build-pdf.cjs ${issue.id}）`); }
-  for (const entry of P.flat(issue)) {
+  const list = P.flat(issue);
+  if (issue.sections) {   // テーマべつの本：となりの まいと 同じ 形に ならない こと（パズルドリルは、1つの レベルに 同じ しゅるいを 2まい 入れない ことも）
+    const kindOf = e => e.s.way || e.s.set;
+    list.forEach((e, i) => { if (i) assert.notEqual(kindOf(e), kindOf(list[i - 1]), `${issue.id} ${i}まいめと ${i + 1}まいめが 同じ 形「${kindOf(e)}」`); });
+    if (issue.id.startsWith('drill-')) issue.sections.forEach(x => { const sets = x.sheets.map(y => y.set); assert.equal(new Set(sets).size, sets.length, `${issue.id} ${x.title} に 同じ しゅるいの パズルが ある`); });
+    const from = list.map(e => e.s.from).filter(v => v != null); assert.equal(new Set(from).size, from.length, issue.id + ' from の かさなり');
+  }
+  for (const entry of list) {
     const s = entry.s, at = `${issue.id}「${P.plain(s.t)}」`;
     sheets++;
+    // 文章題50：worksheets/books.js の 問題の 文は、お話の 数に 合わせて 書いて ある。questions.js の 数を 変えたら、books.js の 文と 式の ひかえも 直す
+    if (s.qid != null) assert.equal(s.formula, expectedFormula(questions[s.qid]).map(v => v === '＋' ? '+' : v === '−' ? '-' : v).join(''), at + ' お話の 式が かわった（books.js の 文を 直す）');
     assert.ok(s.t && s.aim && !/[\[\]|{}]/.test(s.aim) && Array.isArray(s.q) && s.q.length, at);
     assert.ok(Array.isArray(s.tip) && s.tip.length >= (issue.sections ? 1 : 2) && s.tip.every(Boolean), at + ' 声かけ例');
-    checkSee(s, at);
+    if (!issue.autoRuby) checkSee(s, at);   // 文章題50の 本は 画面では とかない
     // 子どもが読むところには、ふりがなのない漢字を残さない。記法の閉じ忘れも見つける。
     // report（お子さんの「ほうこく」のお題）は 子どもが読むので、ふりがなの きまりは 本文と同じ。
     for (const text of childText({ t: s.t, lead: s.lead, s: s.s, letter: s.letter, q: s.q, report: s.report }, [])) {
@@ -95,6 +104,8 @@ for (const issue of P.ISSUES) {
       if (b.k === 'write' || b.k === 'hidden') assert.ok(b.a, where + ' 解答例');
       if (b.k === 'ox' && !b.pick) assert.ok(b.items.some(i => i[1]) && b.items.some(i => !i[1]), where + ' ○と×の両方');
       if (b.k === 'order') assert.deepEqual(b.items.map(i => i[1]).sort(), b.items.map((_, i) => i + 1), where);
+      if (b.clues) assert.ok(b.clues.length >= 2 && b.clues.every(c => /。$/.test(c)), where + ' ヒント');
+      if (b.k === 'order' && b.clues) assert.deepEqual(P.solveOrder(b), [b.items.map(i => i[1])], where + ' ヒントから じゅんばんが 1つに きまらない');
       if (b.k === 'match') { assert.equal(b.l.length, b.r.length, where); assert.deepEqual(b.a.slice().sort(), b.l.map((_, i) => i), where); assert.ok(b.a.some((v, i) => v !== i), where + ' ならびが そのまま'); }
       if (b.k === 'pick' && b.a != null) assert.ok([].concat(b.a).every(i => i >= 0 && i < b.opts.length), where);
       if (b.k === 'pattern' && !b.free) assert.ok(b.blanks.length && b.blanks.every(i => i >= 0 && i < b.seq.length), where);
